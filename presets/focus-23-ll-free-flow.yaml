@@ -30,9 +30,22 @@ notes: |
   bed level, absolute peak setting and mono-tone phase are provisional.
   No source-versus-Farfield-render validation has yet been completed.
 
+  Narration-based Focus 23 entry confirmed by listener at 16:40 (1000 s).
+  Reassessment against the existing Focus 21 tape profile shows that
+  the 0.75 Hz lower pair is inherited acoustic material, not a
+  unique Focus 23 design. The ~199.2 Hz LEFT line persists in
+  Focus 23 windows while the ~200.7 Hz RIGHT component is not
+  consistently present, especially in Free Flow; the proposed
+  steady 1.5 Hz pair is a source-window arrangement, NOT a
+  verified continuous binaural stimulus. Recurring 110/220 Hz
+  activity has a synchronized time schedule across both programs
+  and may reflect program music/modulation; those fixed lines
+  are provisional, not supported as continuous F23 oscillators.
+  Full evidence: docs/tape-analysis/focus23-narration-aligned-report.md.
+
   This 10-minute hold does not reproduce the original changing schedule,
   narration, music, transition cues or exit. The Focus label originates in
-  the recording title, not a demonstrated unique binaural frequency.
+  the narrator-confirmed entry and recording title, not a demonstrated unique binaural frequency.
 sample_rate: 44100
 default_total: "10:00"
 output:

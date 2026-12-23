@@ -1,5 +1,21 @@
 # Focus 23 — two Lifeline excerpts: source-level acoustic screening
 
+> **Narration-anchored correction (December 23, 2026):** The listener reports
+> explicit Focus 23 entry at **18:55** in LL Intro and **16:40** in LL Free Flow.
+> The 45-second/15-second-hop source-only screening in
+> [`focus23-narration-aligned-report.md`](focus23-narration-aligned-report.md)
+> and [`focus23-narration-aligned-evidence.json`](focus23-narration-aligned-evidence.json)
+> takes these as provenance anchors. Earlier ~4 Hz theta pairs disappear
+> from the sampled deep core; the ~199.2 Hz LEFT line persists but its
+> proposed ~200.7 Hz RIGHT partner is **not a stable binocular/binaural pair**,
+> particularly in Free Flow. The ~0.75 Hz ground pair is already present
+> in Farfield Focus 21 and cannot be called a unique Focus 23 discovery.
+> The recurring 110/220 Hz structure is time-dependent and could be common
+> music or modulation rather than a set of independently intended oscillators.
+> Existing 10-minute YAMLs remain **provisional listening arrangements**;
+> their unchanged synthesis parameters are **not confirmed** as source-faithful.
+
+
 **Status:** source-backed tonal and stereo measurements, **best-effort** candidate synthesis. **No claim of source-to-Farfield-render fidelity, exact production method, physiological state, or upstream approval.**
 
 This contribution analyzes two private 256 kbps MP3 recordings independently. The measurements are public-safe numerical summaries; no source audio, excerpts, decoded PCM, isolated stems, or derived listening files are included. The original titles identify the intended Focus 23 sections, but identifying a recording's Focus designation is not the same as proving a unique audio stimulus.
