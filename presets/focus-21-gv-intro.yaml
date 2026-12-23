@@ -1,0 +1,104 @@
+name: focus-21-gv-intro
+title: Focus 21 — GV Intro, source-derived deep-body sketch (best-effort, unverified)
+fidelity: best-effort
+notes: 'BEST-EFFORT, UNVERIFIED. Original source: GV-Intro-F21.mp3, SHA-256 190c2136856d61cebb42bd2a8a5e2fe9774a66e98e429384cb1b552b6cb4277a.
+
+  This steady 10-minute hold represents a low-activity 20:00-22:00 interval, not the
+  complete narrated program.
+
+  Measured from a private, lossy 256 kb/s MP3. Carrier frequencies are medians of
+  twelve 10-second
+
+  fits in the 1200-1320 s window; the full recording was screened at 60-second windows.
+
+  The persistent ~4 Hz and higher ~16 Hz families are source-associated acoustic observations,
+
+  not a universal Focus 21 brain-state mapping or evidence of the original synthesis
+  technique.
+
+  Background is a source-derived slope/approximate level, rendered using two nearly
+  stationary
+
+  independent streams. The L/R carrier-level asymmetries, exact phase, oscillator
+  drift, intermittent
+
+  content, voice/music and transition cues are NOT fully reproduced in this initial
+  arrangement.
+
+  Periodic 60/120/180 Hz lines occur in the source and are not included: their intentional
+
+  status is uncertain and they could arise from electrical/transfer hum.
+
+  Stereo movement in the source was not independently established for this deep interval;
+
+  the 99-second/0.1 dB bed crossfade is a near-static computational approximation,
+  not a measurement.
+
+  The output peak target is a playback arrangement, not calibrated original level.
+
+  No source-to-render validation or perceptual identity is claimed; do not promote
+  fidelity tier.
+
+  In the theta pairs the left is the high ear, whereas the beta pairs are predominantly
+  right-high; the weak delta pair has limited SNR.
+
+  '
+sample_rate: 44100
+default_total: '10:00'
+output:
+  peak_dbfs: -12.0
+defaults:
+  harmonics:
+  - 1.0
+segments:
+- duration: hold
+  groups:
+  - name: anchor
+    level_db: -11.14
+    pairs:
+    - left: 50.09892
+      right: 49.29951
+  - name: delta
+    level_db: -19.18
+    pairs:
+    - left: 99.30613
+      right: 100.8228
+  - name: theta200
+    level_db: 0.0
+    pairs:
+    - left: 202.19289
+      right: 198.2704
+  - name: theta250
+    level_db: -0.94
+    pairs:
+    - left: 254.67401
+      right: 250.22056
+  - name: theta300
+    level_db: -7.6
+    pairs:
+    - left: 301.85196
+      right: 298.07606
+  - name: beta600
+    level_db: -16.11
+    pairs:
+    - left: 592.60311
+      right: 609.23526
+  - name: beta800
+    level_db: -19.23
+    pairs:
+    - left: 790.99617
+      right: 807.52379
+  - name: beta1000
+    level_db: -23.08
+    pairs:
+    - left: 995.93694
+      right: 1012.44138
+  bed:
+    level_db: 9.54
+    color: brown
+    slope_db_per_decade: -21.5
+    stereo:
+      mode: crossfade
+      lfo_period_s: 99.0
+      depth_db: 0.1
+emerge: false

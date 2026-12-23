@@ -1,0 +1,1357 @@
+{
+  "schema_version": "1.0",
+  "status": "source-derived tonal fits; procedural steady-body profiles require Farfield render-based validation",
+  "method": {
+    "source": "user-supplied 256 kbit/s stereo MP3",
+    "downsample": "FFmpeg soxr 28-bit antialias at 4000 Hz for frequency measurements",
+    "window": "1200-1320 s, twelve disjoint 10-second Hann coherent sin/cos amplitude fits; 6x FFT zero padding used for frequency candidate refinement only",
+    "native": "Selected 120-second MP3 windows measured at original 44.1 kHz via Welch PSD (65536 Hann, 50% overlap); continuum slope fitted over 500-10000Hz",
+    "caveats": [
+      "Selected source windows are low-variation, not proven entirely narration-free",
+      "narrow line-level estimates are not isolated original stems",
+      "some carriers drift and the preset represents short-window medians",
+      "background may include music and recording-chain noise",
+      "output levels and stereo noise phase are provisional until actual Farfield render analysis"
+    ]
+  },
+  "source_tracks": {
+    "focus-21-gv-intro": {
+      "source_identifier": "GV-Intro-F21.mp3",
+      "sha256": "190c2136856d61cebb42bd2a8a5e2fe9774a66e98e429384cb1b552b6cb4277a",
+      "codec": "mp3",
+      "encoded_bitrate_bps": 256000,
+      "decoded_sample_rate_hz": 44100,
+      "source_duration_s": 2343.474969,
+      "fitting_window_s": [
+        1200,
+        1320
+      ],
+      "source_tonal_fits": {
+        "anchor": {
+          "source_median_freq_LR_Hz": [
+            50.09892,
+            49.29951
+          ],
+          "source_freq_sd_left_Hz": 0.0132,
+          "source_peak_dBFS_LR": [
+            -50.77,
+            -53.91
+          ],
+          "source_median_local_SNR_dB_LR": [
+            24.0,
+            23.0
+          ],
+          "signed_beat_R_minus_L_Hz": -0.79941,
+          "median_pair_level_dBFS_peak": -52.34,
+          "proposed_relative_level_dB": -11.14
+        },
+        "delta": {
+          "source_median_freq_LR_Hz": [
+            99.30613,
+            100.8228
+          ],
+          "source_freq_sd_left_Hz": 0.05732,
+          "source_peak_dBFS_LR": [
+            -61.14,
+            -59.62
+          ],
+          "source_median_local_SNR_dB_LR": [
+            6.1,
+            5.7
+          ],
+          "signed_beat_R_minus_L_Hz": 1.51668,
+          "median_pair_level_dBFS_peak": -60.38,
+          "proposed_relative_level_dB": -19.18
+        },
+        "theta200": {
+          "source_median_freq_LR_Hz": [
+            202.19289,
+            198.2704
+          ],
+          "source_freq_sd_left_Hz": 0.00481,
+          "source_peak_dBFS_LR": [
+            -41.1,
+            -41.3
+          ],
+          "source_median_local_SNR_dB_LR": [
+            25.5,
+            26.0
+          ],
+          "signed_beat_R_minus_L_Hz": -3.92249,
+          "median_pair_level_dBFS_peak": -41.2,
+          "proposed_relative_level_dB": 0.0
+        },
+        "theta250": {
+          "source_median_freq_LR_Hz": [
+            254.67401,
+            250.22056
+          ],
+          "source_freq_sd_left_Hz": 0.00331,
+          "source_peak_dBFS_LR": [
+            -41.75,
+            -42.54
+          ],
+          "source_median_local_SNR_dB_LR": [
+            26.9,
+            25.4
+          ],
+          "signed_beat_R_minus_L_Hz": -4.45345,
+          "median_pair_level_dBFS_peak": -42.14,
+          "proposed_relative_level_dB": -0.94
+        },
+        "theta300": {
+          "source_median_freq_LR_Hz": [
+            301.85196,
+            298.07606
+          ],
+          "source_freq_sd_left_Hz": 0.0111,
+          "source_peak_dBFS_LR": [
+            -47.84,
+            -49.76
+          ],
+          "source_median_local_SNR_dB_LR": [
+            22.6,
+            19.5
+          ],
+          "signed_beat_R_minus_L_Hz": -3.7759,
+          "median_pair_level_dBFS_peak": -48.8,
+          "proposed_relative_level_dB": -7.6
+        },
+        "beta600": {
+          "source_median_freq_LR_Hz": [
+            592.60311,
+            609.23526
+          ],
+          "source_freq_sd_left_Hz": 0.0292,
+          "source_peak_dBFS_LR": [
+            -56.26,
+            -58.37
+          ],
+          "source_median_local_SNR_dB_LR": [
+            27.2,
+            24.0
+          ],
+          "signed_beat_R_minus_L_Hz": 16.63215,
+          "median_pair_level_dBFS_peak": -57.31,
+          "proposed_relative_level_dB": -16.11
+        },
+        "beta800": {
+          "source_median_freq_LR_Hz": [
+            790.99617,
+            807.52379
+          ],
+          "source_freq_sd_left_Hz": 0.03813,
+          "source_peak_dBFS_LR": [
+            -65.5,
+            -55.36
+          ],
+          "source_median_local_SNR_dB_LR": [
+            25.2,
+            33.8
+          ],
+          "signed_beat_R_minus_L_Hz": 16.52762,
+          "median_pair_level_dBFS_peak": -60.43,
+          "proposed_relative_level_dB": -19.23
+        },
+        "beta1000": {
+          "source_median_freq_LR_Hz": [
+            995.93694,
+            1012.44138
+          ],
+          "source_freq_sd_left_Hz": 0.11296,
+          "source_peak_dBFS_LR": [
+            -65.18,
+            -63.38
+          ],
+          "source_median_local_SNR_dB_LR": [
+            28.1,
+            27.5
+          ],
+          "signed_beat_R_minus_L_Hz": 16.50444,
+          "median_pair_level_dBFS_peak": -64.28,
+          "proposed_relative_level_dB": -23.08
+        }
+      },
+      "source_masked_noise_band_FS2_meanLR": 0.0003414974910932743,
+      "estimated_bed_level_relative_to_tone_dB": 9.54,
+      "native_window_stats": [
+        {
+          "start_seconds": 300,
+          "sample_rate": 44100,
+          "bands": {
+            "20-80": {
+              "band_power_FS2_LR": [
+                1.890828174781817e-05,
+                1.4065229082422502e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -47.23,
+                -48.52
+              ],
+              "ILD_power_dB": 1.29,
+              "median_msc": 0.006
+            },
+            "80-200": {
+              "band_power_FS2_LR": [
+                0.00012305782712985353,
+                0.0001481560638945216
+              ],
+              "band_rms_dbfs_LR": [
+                -39.1,
+                -38.29
+              ],
+              "ILD_power_dB": -0.81,
+              "median_msc": 0.006
+            },
+            "200-500": {
+              "band_power_FS2_LR": [
+                0.00015641274261293955,
+                0.00011617008532184623
+              ],
+              "band_rms_dbfs_LR": [
+                -38.06,
+                -39.35
+              ],
+              "ILD_power_dB": 1.29,
+              "median_msc": 0.005
+            },
+            "500-1000": {
+              "band_power_FS2_LR": [
+                3.945650326936884e-06,
+                4.758449266270613e-06
+              ],
+              "band_rms_dbfs_LR": [
+                -54.04,
+                -53.23
+              ],
+              "ILD_power_dB": -0.81,
+              "median_msc": 0.004
+            },
+            "1000-4000": {
+              "band_power_FS2_LR": [
+                3.1921638209336566e-06,
+                3.3536049377194554e-06
+              ],
+              "band_rms_dbfs_LR": [
+                -54.96,
+                -54.74
+              ],
+              "ILD_power_dB": -0.21,
+              "median_msc": 0.005
+            },
+            "4000-10000": {
+              "band_power_FS2_LR": [
+                3.7517825218311207e-07,
+                5.62443886813116e-07
+              ],
+              "band_rms_dbfs_LR": [
+                -64.26,
+                -62.5
+              ],
+              "ILD_power_dB": -1.76,
+              "median_msc": 0.005
+            },
+            "10000-18000": {
+              "band_power_FS2_LR": [
+                8.854802161494063e-08,
+                1.232627194494268e-07
+              ],
+              "band_rms_dbfs_LR": [
+                -70.53,
+                -69.09
+              ],
+              "ILD_power_dB": -1.44,
+              "median_msc": 0.007
+            }
+          },
+          "noise_slope_db_per_decade_LR": [
+            -21.93730769919783,
+            -20.92614309255517
+          ],
+          "rms_dbfs_LR": [
+            -35.0483512878418,
+            -34.947540283203125
+          ]
+        },
+        {
+          "start_seconds": 1200,
+          "sample_rate": 44100,
+          "bands": {
+            "20-80": {
+              "band_power_FS2_LR": [
+                1.911454280839704e-05,
+                1.4045406869962042e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -47.19,
+                -48.52
+              ],
+              "ILD_power_dB": 1.34,
+              "median_msc": 0.007
+            },
+            "80-200": {
+              "band_power_FS2_LR": [
+                0.00016294784904360288,
+                0.0001991704417962127
+              ],
+              "band_rms_dbfs_LR": [
+                -37.88,
+                -37.01
+              ],
+              "ILD_power_dB": -0.87,
+              "median_msc": 0.048
+            },
+            "200-500": {
+              "band_power_FS2_LR": [
+                0.0002555482232745386,
+                0.00022247941560882192
+              ],
+              "band_rms_dbfs_LR": [
+                -35.93,
+                -36.53
+              ],
+              "ILD_power_dB": 0.6,
+              "median_msc": 0.273
+            },
+            "500-1000": {
+              "band_power_FS2_LR": [
+                1.176806806540356e-05,
+                1.3888483144803827e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -49.29,
+                -48.57
+              ],
+              "ILD_power_dB": -0.72,
+              "median_msc": 0.349
+            },
+            "1000-4000": {
+              "band_power_FS2_LR": [
+                1.0520972035261216e-05,
+                9.87093503487758e-06
+              ],
+              "band_rms_dbfs_LR": [
+                -49.78,
+                -50.06
+              ],
+              "ILD_power_dB": 0.28,
+              "median_msc": 0.523
+            },
+            "4000-10000": {
+              "band_power_FS2_LR": [
+                1.9610297439443832e-06,
+                2.242852514440229e-06
+              ],
+              "band_rms_dbfs_LR": [
+                -57.08,
+                -56.49
+              ],
+              "ILD_power_dB": -0.58,
+              "median_msc": 0.102
+            },
+            "10000-18000": {
+              "band_power_FS2_LR": [
+                1.4642213667186066e-07,
+                1.9046334854574602e-07
+              ],
+              "band_rms_dbfs_LR": [
+                -68.34,
+                -67.2
+              ],
+              "ILD_power_dB": -1.14,
+              "median_msc": 0.111
+            }
+          },
+          "noise_slope_db_per_decade_LR": [
+            -21.92316537324458,
+            -21.23807016667502
+          ],
+          "rms_dbfs_LR": [
+            -33.27141189575195,
+            -32.98518753051758
+          ]
+        },
+        {
+          "start_seconds": 1740,
+          "sample_rate": 44100,
+          "bands": {
+            "20-80": {
+              "band_power_FS2_LR": [
+                1.8703611124498426e-05,
+                1.420809555527029e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -47.28,
+                -48.47
+              ],
+              "ILD_power_dB": 1.19,
+              "median_msc": 0.006
+            },
+            "80-200": {
+              "band_power_FS2_LR": [
+                0.00012220550948682796,
+                0.00014823498023126824
+              ],
+              "band_rms_dbfs_LR": [
+                -39.13,
+                -38.29
+              ],
+              "ILD_power_dB": -0.84,
+              "median_msc": 0.006
+            },
+            "200-500": {
+              "band_power_FS2_LR": [
+                0.0001785605348653661,
+                0.00013224793445684854
+              ],
+              "band_rms_dbfs_LR": [
+                -37.48,
+                -38.79
+              ],
+              "ILD_power_dB": 1.3,
+              "median_msc": 0.005
+            },
+            "500-1000": {
+              "band_power_FS2_LR": [
+                6.868264767755364e-06,
+                6.579338118967428e-06
+              ],
+              "band_rms_dbfs_LR": [
+                -51.63,
+                -51.82
+              ],
+              "ILD_power_dB": 0.19,
+              "median_msc": 0.005
+            },
+            "1000-4000": {
+              "band_power_FS2_LR": [
+                3.224117964327035e-06,
+                3.896947927173442e-06
+              ],
+              "band_rms_dbfs_LR": [
+                -54.92,
+                -54.09
+              ],
+              "ILD_power_dB": -0.82,
+              "median_msc": 0.005
+            },
+            "4000-10000": {
+              "band_power_FS2_LR": [
+                3.875345286410805e-07,
+                5.736728751264636e-07
+              ],
+              "band_rms_dbfs_LR": [
+                -64.12,
+                -62.41
+              ],
+              "ILD_power_dB": -1.7,
+              "median_msc": 0.005
+            },
+            "10000-18000": {
+              "band_power_FS2_LR": [
+                9.304545931704247e-08,
+                1.2773430082746307e-07
+              ],
+              "band_rms_dbfs_LR": [
+                -70.31,
+                -68.94
+              ],
+              "ILD_power_dB": -1.38,
+              "median_msc": 0.007
+            }
+          },
+          "noise_slope_db_per_decade_LR": [
+            -21.87661227667139,
+            -20.873082012460042
+          ],
+          "rms_dbfs_LR": [
+            -34.682106018066406,
+            -34.52925109863281
+          ]
+        }
+      ],
+      "synthesis_bed_slope_dB_per_decade": -21.5,
+      "source_independence_caveat": "These tracks are different source arrangements with differing pitches and ear polarity."
+    },
+    "focus-21-gv-free-flow": {
+      "source_identifier": "GV-Free-Flow-21.mp3",
+      "sha256": "da455d5071537a20f8aa2341fe66c74a18f54a1ee7064bb40c3ecc99ad7af9bd",
+      "codec": "mp3",
+      "encoded_bitrate_bps": 256000,
+      "decoded_sample_rate_hz": 44100,
+      "source_duration_s": 2398.306,
+      "fitting_window_s": [
+        1200,
+        1320
+      ],
+      "source_tonal_fits": {
+        "anchor": {
+          "source_median_freq_LR_Hz": [
+            49.28315,
+            50.0821
+          ],
+          "source_freq_sd_left_Hz": 0.01385,
+          "source_peak_dBFS_LR": [
+            -47.57,
+            -44.76
+          ],
+          "source_median_local_SNR_dB_LR": [
+            20.4,
+            23.4
+          ],
+          "signed_beat_R_minus_L_Hz": 0.79895,
+          "median_pair_level_dBFS_peak": -46.16,
+          "proposed_relative_level_dB": -3.35
+        },
+        "delta": {
+          "source_median_freq_LR_Hz": [
+            100.74092,
+            99.15347
+          ],
+          "source_freq_sd_left_Hz": 0.16205,
+          "source_peak_dBFS_LR": [
+            -62.34,
+            -61.13
+          ],
+          "source_median_local_SNR_dB_LR": [
+            6.7,
+            7.2
+          ],
+          "signed_beat_R_minus_L_Hz": -1.58745,
+          "median_pair_level_dBFS_peak": -61.73,
+          "proposed_relative_level_dB": -18.92
+        },
+        "theta200": {
+          "source_median_freq_LR_Hz": [
+            198.09323,
+            202.01417
+          ],
+          "source_freq_sd_left_Hz": 0.01099,
+          "source_peak_dBFS_LR": [
+            -43.65,
+            -41.97
+          ],
+          "source_median_local_SNR_dB_LR": [
+            25.9,
+            27.8
+          ],
+          "signed_beat_R_minus_L_Hz": 3.92095,
+          "median_pair_level_dBFS_peak": -42.81,
+          "proposed_relative_level_dB": 0.0
+        },
+        "theta250": {
+          "source_median_freq_LR_Hz": [
+            250.00792,
+            254.45744
+          ],
+          "source_freq_sd_left_Hz": 0.01643,
+          "source_peak_dBFS_LR": [
+            -45.46,
+            -43.53
+          ],
+          "source_median_local_SNR_dB_LR": [
+            24.8,
+            28.8
+          ],
+          "signed_beat_R_minus_L_Hz": 4.44952,
+          "median_pair_level_dBFS_peak": -44.5,
+          "proposed_relative_level_dB": -1.69
+        },
+        "theta300": {
+          "source_median_freq_LR_Hz": [
+            297.81068,
+            301.58313
+          ],
+          "source_freq_sd_left_Hz": 0.01636,
+          "source_peak_dBFS_LR": [
+            -54.75,
+            -51.53
+          ],
+          "source_median_local_SNR_dB_LR": [
+            18.2,
+            22.7
+          ],
+          "signed_beat_R_minus_L_Hz": 3.77245,
+          "median_pair_level_dBFS_peak": -53.14,
+          "proposed_relative_level_dB": -10.33
+        },
+        "beta600": {
+          "source_median_freq_LR_Hz": [
+            607.88346,
+            591.37453
+          ],
+          "source_freq_sd_left_Hz": 0.08863,
+          "source_peak_dBFS_LR": [
+            -65.33,
+            -64.37
+          ],
+          "source_median_local_SNR_dB_LR": [
+            22.5,
+            24.8
+          ],
+          "signed_beat_R_minus_L_Hz": -16.50893,
+          "median_pair_level_dBFS_peak": -64.85,
+          "proposed_relative_level_dB": -22.04
+        },
+        "beta800": {
+          "source_median_freq_LR_Hz": [
+            799.68214,
+            783.19091
+          ],
+          "source_freq_sd_left_Hz": 0.07767,
+          "source_peak_dBFS_LR": [
+            -62.95,
+            -63.68
+          ],
+          "source_median_local_SNR_dB_LR": [
+            30.0,
+            30.6
+          ],
+          "signed_beat_R_minus_L_Hz": -16.49122,
+          "median_pair_level_dBFS_peak": -63.31,
+          "proposed_relative_level_dB": -20.5
+        },
+        "beta1000": {
+          "source_median_freq_LR_Hz": [
+            1006.53625,
+            989.7429
+          ],
+          "source_freq_sd_left_Hz": 0.0697,
+          "source_peak_dBFS_LR": [
+            -67.36,
+            -66.16
+          ],
+          "source_median_local_SNR_dB_LR": [
+            29.0,
+            31.8
+          ],
+          "signed_beat_R_minus_L_Hz": -16.79335,
+          "median_pair_level_dBFS_peak": -66.76,
+          "proposed_relative_level_dB": -23.95
+        }
+      },
+      "source_masked_noise_band_FS2_meanLR": 0.000150602898434045,
+      "estimated_bed_level_relative_to_tone_dB": 7.6,
+      "native_window_stats": [
+        {
+          "start_seconds": 720,
+          "sample_rate": 44100,
+          "bands": {
+            "20-80": {
+              "band_power_FS2_LR": [
+                5.8135754014716073e-05,
+                5.6636516891986344e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -42.36,
+                -42.47
+              ],
+              "ILD_power_dB": 0.11,
+              "median_msc": 0.006
+            },
+            "80-200": {
+              "band_power_FS2_LR": [
+                0.0001038145240515008,
+                6.540454703376705e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -39.84,
+                -41.84
+              ],
+              "ILD_power_dB": 2.01,
+              "median_msc": 0.006
+            },
+            "200-500": {
+              "band_power_FS2_LR": [
+                8.013228590685083e-05,
+                0.00010413014969909125
+              ],
+              "band_rms_dbfs_LR": [
+                -40.96,
+                -39.82
+              ],
+              "ILD_power_dB": -1.14,
+              "median_msc": 0.004
+            },
+            "500-1000": {
+              "band_power_FS2_LR": [
+                4.447506945775888e-06,
+                5.104279078904467e-06
+              ],
+              "band_rms_dbfs_LR": [
+                -53.52,
+                -52.92
+              ],
+              "ILD_power_dB": -0.6,
+              "median_msc": 0.004
+            },
+            "1000-4000": {
+              "band_power_FS2_LR": [
+                1.0311674895504616e-06,
+                5.531829957701853e-07
+              ],
+              "band_rms_dbfs_LR": [
+                -59.87,
+                -62.57
+              ],
+              "ILD_power_dB": 2.7,
+              "median_msc": 0.004
+            },
+            "4000-10000": {
+              "band_power_FS2_LR": [
+                9.361100102001275e-08,
+                4.135567950573086e-08
+              ],
+              "band_rms_dbfs_LR": [
+                -70.29,
+                -73.83
+              ],
+              "ILD_power_dB": 3.55,
+              "median_msc": 0.005
+            },
+            "10000-18000": {
+              "band_power_FS2_LR": [
+                2.043343285923966e-08,
+                1.1224244315455349e-08
+              ],
+              "band_rms_dbfs_LR": [
+                -76.9,
+                -79.5
+              ],
+              "ILD_power_dB": 2.6,
+              "median_msc": 0.008
+            }
+          },
+          "noise_slope_db_per_decade_LR": [
+            -27.100547226370537,
+            -28.703530222007977
+          ],
+          "rms_dbfs_LR": [
+            -35.98072814941406,
+            -36.14141845703125
+          ]
+        },
+        {
+          "start_seconds": 1200,
+          "sample_rate": 44100,
+          "bands": {
+            "20-80": {
+              "band_power_FS2_LR": [
+                5.519588734273842e-05,
+                5.741054841601825e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -42.58,
+                -42.41
+              ],
+              "ILD_power_dB": -0.17,
+              "median_msc": 0.005
+            },
+            "80-200": {
+              "band_power_FS2_LR": [
+                0.00010241913523216517,
+                6.793362856741779e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -39.9,
+                -41.68
+              ],
+              "ILD_power_dB": 1.78,
+              "median_msc": 0.007
+            },
+            "200-500": {
+              "band_power_FS2_LR": [
+                7.151651883036104e-05,
+                9.893928482475171e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -41.46,
+                -40.05
+              ],
+              "ILD_power_dB": -1.41,
+              "median_msc": 0.008
+            },
+            "500-1000": {
+              "band_power_FS2_LR": [
+                2.783587587515167e-06,
+                2.0487217743516796e-06
+              ],
+              "band_rms_dbfs_LR": [
+                -55.55,
+                -56.89
+              ],
+              "ILD_power_dB": 1.33,
+              "median_msc": 0.006
+            },
+            "1000-4000": {
+              "band_power_FS2_LR": [
+                1.1751505448747298e-06,
+                6.453796480981744e-07
+              ],
+              "band_rms_dbfs_LR": [
+                -59.3,
+                -61.9
+              ],
+              "ILD_power_dB": 2.6,
+              "median_msc": 0.028
+            },
+            "4000-10000": {
+              "band_power_FS2_LR": [
+                9.88694161969248e-08,
+                5.071812251489151e-08
+              ],
+              "band_rms_dbfs_LR": [
+                -70.05,
+                -72.95
+              ],
+              "ILD_power_dB": 2.9,
+              "median_msc": 0.008
+            },
+            "10000-18000": {
+              "band_power_FS2_LR": [
+                2.039012354464971e-08,
+                1.1805131229114912e-08
+              ],
+              "band_rms_dbfs_LR": [
+                -76.91,
+                -79.28
+              ],
+              "ILD_power_dB": 2.37,
+              "median_msc": 0.013
+            }
+          },
+          "noise_slope_db_per_decade_LR": [
+            -25.159131709539405,
+            -26.141595292354598
+          ],
+          "rms_dbfs_LR": [
+            -36.22159957885742,
+            -36.19343566894531
+          ]
+        },
+        {
+          "start_seconds": 1410,
+          "sample_rate": 44100,
+          "bands": {
+            "20-80": {
+              "band_power_FS2_LR": [
+                5.449877015454435e-05,
+                5.57250831713027e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -42.64,
+                -42.54
+              ],
+              "ILD_power_dB": -0.1,
+              "median_msc": 0.004
+            },
+            "80-200": {
+              "band_power_FS2_LR": [
+                9.92834304972337e-05,
+                6.457642946940123e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -40.03,
+                -41.9
+              ],
+              "ILD_power_dB": 1.87,
+              "median_msc": 0.006
+            },
+            "200-500": {
+              "band_power_FS2_LR": [
+                6.973160294185602e-05,
+                9.609234635802943e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -41.57,
+                -40.17
+              ],
+              "ILD_power_dB": -1.39,
+              "median_msc": 0.005
+            },
+            "500-1000": {
+              "band_power_FS2_LR": [
+                2.7125944600282307e-06,
+                2.0163260035563482e-06
+              ],
+              "band_rms_dbfs_LR": [
+                -55.67,
+                -56.95
+              ],
+              "ILD_power_dB": 1.29,
+              "median_msc": 0.005
+            },
+            "1000-4000": {
+              "band_power_FS2_LR": [
+                1.136927087921681e-06,
+                5.97552471261506e-07
+              ],
+              "band_rms_dbfs_LR": [
+                -59.44,
+                -62.24
+              ],
+              "ILD_power_dB": 2.79,
+              "median_msc": 0.005
+            },
+            "4000-10000": {
+              "band_power_FS2_LR": [
+                9.012176234716262e-08,
+                4.119234420238946e-08
+              ],
+              "band_rms_dbfs_LR": [
+                -70.45,
+                -73.85
+              ],
+              "ILD_power_dB": 3.4,
+              "median_msc": 0.005
+            },
+            "10000-18000": {
+              "band_power_FS2_LR": [
+                1.988784085912748e-08,
+                1.1197059474450897e-08
+              ],
+              "band_rms_dbfs_LR": [
+                -77.01,
+                -79.51
+              ],
+              "ILD_power_dB": 2.49,
+              "median_msc": 0.008
+            }
+          },
+          "noise_slope_db_per_decade_LR": [
+            -25.62375250947479,
+            -26.81719298371245
+          ],
+          "rms_dbfs_LR": [
+            -36.35685348510742,
+            -36.3656005859375
+          ]
+        }
+      ],
+      "synthesis_bed_slope_dB_per_decade": -26.0,
+      "source_independence_caveat": "These tracks are different source arrangements with differing pitches and ear polarity."
+    },
+    "focus-21-x27-free-flow": {
+      "source_identifier": "X27-Free-Flow-F21.mp3",
+      "sha256": "85c71768b1009d301d5038b6494bfb501b9896ad6778c39a6b70db57e61ab9e6",
+      "codec": "mp3",
+      "encoded_bitrate_bps": 256000,
+      "decoded_sample_rate_hz": 44100,
+      "source_duration_s": 2699.027625,
+      "fitting_window_s": [
+        1200,
+        1320
+      ],
+      "source_tonal_fits": {
+        "theta200": {
+          "source_median_freq_LR_Hz": [
+            197.97382,
+            201.97303
+          ],
+          "source_freq_sd_left_Hz": 0.00279,
+          "source_peak_dBFS_LR": [
+            -45.51,
+            -50.37
+          ],
+          "source_median_local_SNR_dB_LR": [
+            25.3,
+            23.0
+          ],
+          "signed_beat_R_minus_L_Hz": 3.99921,
+          "median_pair_level_dBFS_peak": -47.94,
+          "proposed_relative_level_dB": 0.0
+        },
+        "theta250": {
+          "source_median_freq_LR_Hz": [
+            247.96993,
+            251.96844
+          ],
+          "source_freq_sd_left_Hz": 0.00192,
+          "source_peak_dBFS_LR": [
+            -47.66,
+            -52.25
+          ],
+          "source_median_local_SNR_dB_LR": [
+            26.2,
+            23.9
+          ],
+          "signed_beat_R_minus_L_Hz": 3.99851,
+          "median_pair_level_dBFS_peak": -49.96,
+          "proposed_relative_level_dB": -2.02
+        },
+        "theta300": {
+          "source_median_freq_LR_Hz": [
+            297.96208,
+            301.96137
+          ],
+          "source_freq_sd_left_Hz": 0.00184,
+          "source_peak_dBFS_LR": [
+            -49.37,
+            -53.75
+          ],
+          "source_median_local_SNR_dB_LR": [
+            26.9,
+            25.5
+          ],
+          "signed_beat_R_minus_L_Hz": 3.9993,
+          "median_pair_level_dBFS_peak": -51.56,
+          "proposed_relative_level_dB": -3.62
+        },
+        "beta600": {
+          "source_median_freq_LR_Hz": [
+            591.92574,
+            607.92369
+          ],
+          "source_freq_sd_left_Hz": 0.00021,
+          "source_peak_dBFS_LR": [
+            -48.31,
+            -53.07
+          ],
+          "source_median_local_SNR_dB_LR": [
+            46.6,
+            50.0
+          ],
+          "signed_beat_R_minus_L_Hz": 15.99795,
+          "median_pair_level_dBFS_peak": -50.69,
+          "proposed_relative_level_dB": -2.75
+        },
+        "beta750": {
+          "source_median_freq_LR_Hz": [
+            746.90628,
+            762.90418
+          ],
+          "source_freq_sd_left_Hz": 0.00023,
+          "source_peak_dBFS_LR": [
+            -55.47,
+            -60.12
+          ],
+          "source_median_local_SNR_dB_LR": [
+            48.4,
+            42.3
+          ],
+          "signed_beat_R_minus_L_Hz": 15.99791,
+          "median_pair_level_dBFS_peak": -57.8,
+          "proposed_relative_level_dB": -9.86
+        },
+        "beta900": {
+          "source_median_freq_LR_Hz": [
+            891.88782,
+            907.88623
+          ],
+          "source_freq_sd_left_Hz": 0.00047,
+          "source_peak_dBFS_LR": [
+            -61.01,
+            -65.59
+          ],
+          "source_median_local_SNR_dB_LR": [
+            45.3,
+            35.4
+          ],
+          "signed_beat_R_minus_L_Hz": 15.99841,
+          "median_pair_level_dBFS_peak": -63.3,
+          "proposed_relative_level_dB": -15.36
+        }
+      },
+      "source_masked_noise_band_FS2_meanLR": 0.0001878305119292364,
+      "estimated_bed_level_relative_to_tone_dB": 13.69,
+      "native_window_stats": [
+        {
+          "start_seconds": 990,
+          "sample_rate": 44100,
+          "bands": {
+            "20-80": {
+              "band_power_FS2_LR": [
+                0.00012415985796206813,
+                9.867109182605874e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -39.06,
+                -40.06
+              ],
+              "ILD_power_dB": 1.0,
+              "median_msc": 0.006
+            },
+            "80-200": {
+              "band_power_FS2_LR": [
+                0.00010676087023103395,
+                6.532820236489906e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -39.72,
+                -41.85
+              ],
+              "ILD_power_dB": 2.13,
+              "median_msc": 0.006
+            },
+            "200-500": {
+              "band_power_FS2_LR": [
+                4.044130360490188e-05,
+                2.7171593876002264e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -43.93,
+                -45.66
+              ],
+              "ILD_power_dB": 1.73,
+              "median_msc": 0.006
+            },
+            "500-1000": {
+              "band_power_FS2_LR": [
+                9.524527053916922e-06,
+                3.4016995182512453e-06
+              ],
+              "band_rms_dbfs_LR": [
+                -50.21,
+                -54.68
+              ],
+              "ILD_power_dB": 4.47,
+              "median_msc": 0.004
+            },
+            "1000-4000": {
+              "band_power_FS2_LR": [
+                1.2544940058158452e-07,
+                1.3974787602201527e-07
+              ],
+              "band_rms_dbfs_LR": [
+                -69.02,
+                -68.55
+              ],
+              "ILD_power_dB": -0.47,
+              "median_msc": 0.008
+            },
+            "4000-10000": {
+              "band_power_FS2_LR": [
+                5.8486320261609535e-08,
+                7.366522869341547e-08
+              ],
+              "band_rms_dbfs_LR": [
+                -72.33,
+                -71.33
+              ],
+              "ILD_power_dB": -1.0,
+              "median_msc": 0.012
+            },
+            "10000-18000": {
+              "band_power_FS2_LR": [
+                2.0808115756095668e-07,
+                1.7569760810829012e-07
+              ],
+              "band_rms_dbfs_LR": [
+                -66.82,
+                -67.55
+              ],
+              "ILD_power_dB": 0.73,
+              "median_msc": 0.009
+            }
+          },
+          "noise_slope_db_per_decade_LR": [
+            -19.366898163171925,
+            -18.036354706947574
+          ],
+          "rms_dbfs_LR": [
+            -35.12721633911133,
+            -36.759254455566406
+          ]
+        },
+        {
+          "start_seconds": 1200,
+          "sample_rate": 44100,
+          "bands": {
+            "20-80": {
+              "band_power_FS2_LR": [
+                0.00012348716951493532,
+                9.768775793284057e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -39.08,
+                -40.1
+              ],
+              "ILD_power_dB": 1.02,
+              "median_msc": 0.007
+            },
+            "80-200": {
+              "band_power_FS2_LR": [
+                0.00010575439079139881,
+                6.432082157732232e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -39.76,
+                -41.92
+              ],
+              "ILD_power_dB": 2.16,
+              "median_msc": 0.006
+            },
+            "200-500": {
+              "band_power_FS2_LR": [
+                3.97594095510027e-05,
+                2.700710551603339e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -44.01,
+                -45.69
+              ],
+              "ILD_power_dB": 1.68,
+              "median_msc": 0.006
+            },
+            "500-1000": {
+              "band_power_FS2_LR": [
+                9.526045127142027e-06,
+                3.398557998434324e-06
+              ],
+              "band_rms_dbfs_LR": [
+                -50.21,
+                -54.69
+              ],
+              "ILD_power_dB": 4.48,
+              "median_msc": 0.005
+            },
+            "1000-4000": {
+              "band_power_FS2_LR": [
+                1.2407569191723538e-07,
+                1.3772662518452606e-07
+              ],
+              "band_rms_dbfs_LR": [
+                -69.06,
+                -68.61
+              ],
+              "ILD_power_dB": -0.45,
+              "median_msc": 0.007
+            },
+            "4000-10000": {
+              "band_power_FS2_LR": [
+                5.8056057024534814e-08,
+                7.302461514716855e-08
+              ],
+              "band_rms_dbfs_LR": [
+                -72.36,
+                -71.37
+              ],
+              "ILD_power_dB": -1.0,
+              "median_msc": 0.011
+            },
+            "10000-18000": {
+              "band_power_FS2_LR": [
+                2.0873320506196956e-07,
+                1.7646830218608252e-07
+              ],
+              "band_rms_dbfs_LR": [
+                -66.8,
+                -67.53
+              ],
+              "ILD_power_dB": 0.73,
+              "median_msc": 0.009
+            }
+          },
+          "noise_slope_db_per_decade_LR": [
+            -19.286746412526707,
+            -18.0289466493685
+          ],
+          "rms_dbfs_LR": [
+            -35.165122985839844,
+            -36.80387496948242
+          ]
+        },
+        {
+          "start_seconds": 1500,
+          "sample_rate": 44100,
+          "bands": {
+            "20-80": {
+              "band_power_FS2_LR": [
+                0.00012271948274140965,
+                9.890838399556623e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -39.11,
+                -40.05
+              ],
+              "ILD_power_dB": 0.94,
+              "median_msc": 0.006
+            },
+            "80-200": {
+              "band_power_FS2_LR": [
+                0.00010594579304091731,
+                6.500466782589573e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -39.75,
+                -41.87
+              ],
+              "ILD_power_dB": 2.12,
+              "median_msc": 0.006
+            },
+            "200-500": {
+              "band_power_FS2_LR": [
+                4.0553881398132054e-05,
+                2.7377965831162462e-05
+              ],
+              "band_rms_dbfs_LR": [
+                -43.92,
+                -45.63
+              ],
+              "ILD_power_dB": 1.71,
+              "median_msc": 0.006
+            },
+            "500-1000": {
+              "band_power_FS2_LR": [
+                1.0729123824171545e-05,
+                4.804747265663312e-06
+              ],
+              "band_rms_dbfs_LR": [
+                -49.69,
+                -53.18
+              ],
+              "ILD_power_dB": 3.49,
+              "median_msc": 0.007
+            },
+            "1000-4000": {
+              "band_power_FS2_LR": [
+                1.777888031386601e-06,
+                2.062138220757148e-06
+              ],
+              "band_rms_dbfs_LR": [
+                -57.5,
+                -56.86
+              ],
+              "ILD_power_dB": -0.64,
+              "median_msc": 0.026
+            },
+            "4000-10000": {
+              "band_power_FS2_LR": [
+                5.9062509466030404e-08,
+                7.396136361136745e-08
+              ],
+              "band_rms_dbfs_LR": [
+                -72.29,
+                -71.31
+              ],
+              "ILD_power_dB": -0.98,
+              "median_msc": 0.013
+            },
+            "10000-18000": {
+              "band_power_FS2_LR": [
+                2.075382848871508e-07,
+                1.7487975410755296e-07
+              ],
+              "band_rms_dbfs_LR": [
+                -66.83,
+                -67.57
+              ],
+              "ILD_power_dB": 0.74,
+              "median_msc": 0.01
+            }
+          },
+          "noise_slope_db_per_decade_LR": [
+            -19.887895958889608,
+            -18.645129809304557
+          ],
+          "rms_dbfs_LR": [
+            -35.11795425415039,
+            -36.675994873046875
+          ]
+        }
+      ],
+      "synthesis_bed_slope_dB_per_decade": -19.0,
+      "source_independence_caveat": "These tracks are different source arrangements with differing pitches and ear polarity."
+    }
+  }
+}

@@ -4,6 +4,7 @@ from tests.support import load_preset, preset_metadata
 
 BEST_EFFORT = [
     "focus-11-gamma-pink", "focus-11-gamma-theta-pink", "focus-11-older-flac",
+    "focus-21-gv-intro", "focus-21-gv-free-flow", "focus-21-x27-free-flow",
 ]
 
 

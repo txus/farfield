@@ -1,0 +1,95 @@
+name: focus-21-x27-free-flow
+title: Focus 21 — X27 Free Flow, source-derived deep-body sketch (best-effort, unverified)
+fidelity: best-effort
+notes: 'BEST-EFFORT, UNVERIFIED. Original source: X27-Free-Flow-F21.mp3, SHA-256 85c71768b1009d301d5038b6494bfb501b9896ad6778c39a6b70db57e61ab9e6.
+
+  This steady 10-minute hold represents a low-activity 20:00-22:00 interval, not the
+  complete narrated program.
+
+  Measured from a private, lossy 256 kb/s MP3. Carrier frequencies are medians of
+  twelve 10-second
+
+  fits in the 1200-1320 s window; the full recording was screened at 60-second windows.
+
+  The persistent ~4 Hz and higher ~16 Hz families are source-associated acoustic observations,
+
+  not a universal Focus 21 brain-state mapping or evidence of the original synthesis
+  technique.
+
+  Background is a source-derived slope/approximate level, rendered using two nearly
+  stationary
+
+  independent streams. The L/R carrier-level asymmetries, exact phase, oscillator
+  drift, intermittent
+
+  content, voice/music and transition cues are NOT fully reproduced in this initial
+  arrangement.
+
+  Periodic 60/120/180 Hz lines occur in the source and are not included: their intentional
+
+  status is uncertain and they could arise from electrical/transfer hum.
+
+  Stereo movement in the source was not independently established for this deep interval;
+
+  the 99-second/0.1 dB bed crossfade is a near-static computational approximation,
+  not a measurement.
+
+  The output peak target is a playback arrangement, not calibrated original level.
+
+  No source-to-render validation or perceptual identity is claimed; do not promote
+  fidelity tier.
+
+  The theta and beta pairs are right-high; the existing measured-tape Focus 21 preset
+  has a different tonal grid. Strong 60 Hz harmonics are intentionally omitted pending
+  source validation.
+
+  '
+sample_rate: 44100
+default_total: '10:00'
+output:
+  peak_dbfs: -12.0
+defaults:
+  harmonics:
+  - 1.0
+segments:
+- duration: hold
+  groups:
+  - name: theta200
+    level_db: 0.0
+    pairs:
+    - left: 197.97382
+      right: 201.97303
+  - name: theta250
+    level_db: -2.02
+    pairs:
+    - left: 247.96993
+      right: 251.96844
+  - name: theta300
+    level_db: -3.62
+    pairs:
+    - left: 297.96208
+      right: 301.96137
+  - name: beta600
+    level_db: -2.75
+    pairs:
+    - left: 591.92574
+      right: 607.92369
+  - name: beta750
+    level_db: -9.86
+    pairs:
+    - left: 746.90628
+      right: 762.90418
+  - name: beta900
+    level_db: -15.36
+    pairs:
+    - left: 891.88782
+      right: 907.88623
+  bed:
+    level_db: 13.69
+    color: brown
+    slope_db_per_decade: -19.0
+    stereo:
+      mode: crossfade
+      lfo_period_s: 99.0
+      depth_db: 0.1
+emerge: false
