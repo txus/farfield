@@ -1,0 +1,75 @@
+name: focus-23-ll-free-flow
+title: "Focus 23 — LL Free Flow deep-body excerpt (best-effort, unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Provisional source-specific stationary arrangement
+  from LL-Free-Flow-F23.mp3, a 256 kbps stereo MP3. Original SHA-256:
+  59a89fb198671789487f35ff2011d6b629e01731006303685db972512bf4ee78.
+
+  Principal fitting interval [1500,1620) seconds (25:00-27:00), with
+  held-out comparison [1980,2100) (33:00-35:00). A whole-recording 60 s-hop
+  survey was also performed. Unlike the Intro recording, the deep section's
+  low 49.749 Hz anchor is strongly left-dominant. Its proposed 50.498 Hz
+  opposite-ear member is much weaker, particularly in the held-out window;
+  therefore the apparent 0.75 Hz pair is NOT securely established there.
+  The 199.246 Hz left-dominant tone is clearer than the approximately
+  200.63-200.73 Hz right candidate. Both are represented with measured
+  imbalance and the latter's uncertain frequency/occupancy disclosed.
+
+  Nearby 109.889/110.584 Hz and approximately 220/221 Hz lines change greatly
+  across fitting and comparison intervals and may include musical content.
+  They are intentionally only a source-window arrangement, not a claim that
+  all original Focus 23 recordings have these lines continuously.
+  No original production oscillator/harmonic relationship is asserted.
+
+  The persistent narrow 120 Hz component may be recording-chain hum and is
+  omitted; its intent is not identifiable from these sources. The bed is
+  highly decorrelated. A nearly stationary 120 s low-depth crossfade is an
+  approximate way to produce independent streams using Farfield's existing
+  renderer, not a measured 120-second stereo motion. Noise shape, relative
+  bed level, absolute peak setting and mono-tone phase are provisional.
+  No source-versus-Farfield-render validation has yet been completed.
+
+  This 10-minute hold does not reproduce the original changing schedule,
+  narration, music, transition cues or exit. The Focus label originates in
+  the recording title, not a demonstrated unique binaural frequency.
+sample_rate: 44100
+default_total: "10:00"
+output:
+  peak_dbfs: -12.0
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: freeflow_low_anchor_left_dominant
+        level_db: 0.0
+        ear_levels_db: {left: 6.50, right: -6.50}
+        pairs: [{left: 49.7491, right: 50.4979}]
+      - name: freeflow_199hz_left_dominant
+        level_db: -9.20
+        ear_levels_db: {left: 5.80, right: -5.80}
+        pairs: [{left: 199.2465, right: 200.6277}]
+      - name: intermittent_109p889_both_ears
+        level_db: -6.45
+        ear_levels_db: {left: -0.45, right: 0.45}
+        pairs: [{mono: 109.8886}]
+      - name: intermittent_110p584_left_dominant
+        level_db: -11.50
+        ear_levels_db: {left: 6.90, right: -6.90}
+        pairs: [{mono: 110.5839}]
+      - name: intermittent_219p702_left_dominant
+        level_db: -14.20
+        ear_levels_db: {left: 6.30, right: -6.30}
+        pairs: [{mono: 219.7023}]
+      - name: intermittent_221p064_left_dominant
+        level_db: -6.20
+        ear_levels_db: {left: 3.80, right: -3.80}
+        pairs: [{mono: 221.0635}]
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: 17.0
+      shape: {peak_hz: 110.0, rise_db_per_decade: 10.0, fall_db_per_decade: -23.5}
+      stereo: {mode: crossfade, lfo_period_s: 120.0, depth_db: 0.1}
+emerge: false

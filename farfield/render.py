@@ -403,6 +403,10 @@ def _render_layer(
             b1,
         )
         buf *= (gain * window)[:, None]
+        # Opt-in fixed ear-level offsets. Keeping the legacy zero-gain path
+        # unchanged preserves existing preset render samples and defaults.
+        if group.ear_levels_db != (0.0, 0.0):
+            buf *= np.array([db_to_gain(v) for v in group.ear_levels_db])[None, :]
         start = layer.start_sample + b0
         out[start : start + blen] += buf
 
