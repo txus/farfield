@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Focused parser and synthesis checks for provisional Focus 23 presets.
+"""Focused Farfield smoke checks for the revised two-layer F23 core holds.
 
-These are not acceptance tests against the private original recordings.
+These establish parseability, opt-in ear gain and deterministic rendering;
+they cannot establish source-to-render fidelity without private source audio.
 """
 from pathlib import Path
 
@@ -18,14 +19,16 @@ NAMES = ("focus-23-ll-intro", "focus-23-ll-free-flow")
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_focus23_presets_are_best_effort_steady_holds(name: str) -> None:
+def test_focus23_presets_are_best_effort_two_layer_holds(name: str) -> None:
     session = load_session(PRESETS / f"{name}.yaml", total_duration_s=2)
     assert session.fidelity == "best-effort"
     assert "unverified" in session.title.lower()
     assert "best-effort" in session.notes.lower()
     assert session.emerge is None
     assert resolve(session).total_samples == 2 * session.sample_rate
-    assert len(session.segments[0].groups) == 6
+    assert len(session.segments[0].groups) == 2
+    assert all(g.pairs_spec is not None for g in session.segments[0].groups)
+    assert "110/220" in session.notes
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -39,7 +42,7 @@ def test_focus23_short_synthesis_is_stereo_and_reproducible(name: str) -> None:
     np.testing.assert_array_equal(first, second)
 
 
-def test_focus23_intro_low_pair_has_right_high_frequency() -> None:
+def test_intro_low_pair_right_high_frequency() -> None:
     session = load_session(PRESETS / "focus-23-ll-intro.yaml", total_duration_s=1)
     group = session.segments[0].groups[0]
     assert group.pairs_spec is not None
@@ -50,10 +53,13 @@ def test_focus23_intro_low_pair_has_right_high_frequency() -> None:
     assert group.ear_levels_db == pytest.approx((1.30, -1.30))
 
 
-def test_focus23_free_flow_low_pair_right_member_is_attenuated() -> None:
+def test_free_flow_unverified_right_199hz_member_is_attenuated() -> None:
     session = load_session(PRESETS / "focus-23-ll-free-flow.yaml", total_duration_s=1)
-    group = session.segments[0].groups[0]
-    assert group.ear_levels_db == pytest.approx((6.50, -6.50))
+    second = session.segments[0].groups[1]
+    assert second.pairs_spec is not None
+    assert second.pairs_spec[0].left == pytest.approx(199.2465)
+    assert second.ear_levels_db[0] - second.ear_levels_db[1] == pytest.approx(18.0)
+    assert "NOT detected persistently" in session.notes
 
 
 def test_ear_level_offsets_change_left_right_gain_without_rewriting_frequency() -> None:
@@ -80,14 +86,20 @@ def test_ear_gain_defaults_preserve_original_output() -> None:
     base = {
         "name": "unchanged-with-zero-ear-gains",
         "sample_rate": 44100,
-        "segments": [{"duration": "0:01", "groups": [{"name": "tone", "pairs": [{"mono": 100.0}]}]}],
+        "segments": [{
+            "duration": "0:01",
+            "groups": [{"name": "tone", "pairs": [{"mono": 100.0}]}],
+        }],
     }
     explicit = {
         **base,
-        "segments": [{"duration": "0:01", "groups": [{
-            "name": "tone", "pairs": [{"mono": 100.0}],
-            "ear_levels_db": {"left": 0.0, "right": 0.0},
-        }]}],
+        "segments": [{
+            "duration": "0:01",
+            "groups": [{
+                "name": "tone", "pairs": [{"mono": 100.0}],
+                "ear_levels_db": {"left": 0.0, "right": 0.0},
+            }],
+        }],
     }
     np.testing.assert_array_equal(
         render_session(load_session_dict(base), seed=1),
@@ -99,10 +111,13 @@ def test_ear_gain_defaults_preserve_original_output() -> None:
 def test_invalid_ear_offsets_rejected(offset: object) -> None:
     raw = {
         "name": "invalid",
-        "segments": [{"duration": "0:01", "groups": [{
-            "name": "tone", "pairs": [{"mono": 100.0}],
-            "ear_levels_db": offset,
-        }]}],
+        "segments": [{
+            "duration": "0:01",
+            "groups": [{
+                "name": "tone", "pairs": [{"mono": 100.0}],
+                "ear_levels_db": offset,
+            }],
+        }],
     }
     with pytest.raises(ValueError, match="ear_levels_db"):
         load_session_dict(raw)

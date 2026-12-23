@@ -1,88 +1,57 @@
 name: focus-23-ll-free-flow
-title: "Focus 23 — LL Free Flow deep-body excerpt (best-effort, unverified)"
+title: "Focus 23 — LL Free Flow core (best-effort, unverified)"
 fidelity: best-effort
 notes: |
-  BEST-EFFORT, UNVERIFIED. Provisional source-specific stationary arrangement
-  from LL-Free-Flow-F23.mp3, a 256 kbps stereo MP3. Original SHA-256:
-  59a89fb198671789487f35ff2011d6b629e01731006303685db972512bf4ee78.
+  BEST-EFFORT, UNVERIFIED. Proposed source-specific steady-state Focus 23
+  reconstruction, not an original production stem or a unique Focus mapping.
+  Source: LL-Free-Flow-F23.mp3 (44.1 kHz, stereo, 256 kbps MP3).
+  SHA-256: 59a89fb198671789487f35ff2011d6b629e01731006303685db972512bf4ee78.
+  Narration-confirmed Focus 23 entry at 16:40 (1000 decoded seconds).
+  Earlier-level theta pairs largely disappear in the later sustained section.
 
-  Principal fitting interval [1500,1620) seconds (25:00-27:00), with
-  held-out comparison [1980,2100) (33:00-35:00). A whole-recording 60 s-hop
-  survey was also performed. Unlike the Intro recording, the deep section's
-  low 49.749 Hz anchor is strongly left-dominant. Its proposed 50.498 Hz
-  opposite-ear member is much weaker, particularly in the held-out window;
-  therefore the apparent 0.75 Hz pair is NOT securely established there.
-  The 199.246 Hz left-dominant tone is clearer than the approximately
-  200.63-200.73 Hz right candidate. Both are represented with measured
-  imbalance and the latter's uncertain frequency/occupancy disclosed.
+  The 49.749 Hz LEFT ground anchor persists and resembles the known Focus 21
+  carrier family. Its 50.498 Hz RIGHT counterpart is weak/intermittent,
+  especially in held-out material; the profile deliberately attenuates it
+  rather than claiming a continuous well-balanced 0.75 Hz binaural pair.
+  The persistent approximately 199.246 Hz LEFT line is post-entry-associated,
+  whereas the approximately 200.7 Hz RIGHT line is NOT detected persistently
+  across the 71 overlapping core screening windows. A much weaker right
+  candidate is retained only as an explicitly uncertain acoustic arrangement;
+  this is not a demonstrated continuously active 1.5 Hz binaural pair.
 
-  Nearby 109.889/110.584 Hz and approximately 220/221 Hz lines change greatly
-  across fitting and comparison intervals and may include musical content.
-  They are intentionally only a source-window arrangement, not a claim that
-  all original Focus 23 recordings have these lines continuously.
-  No original production oscillator/harmonic relationship is asserted.
+  Fitting window [1500,1620), held-out [1980,2100) decoded seconds.
+  The strong timed 110/220 Hz family is omitted from the steady hold because
+  it changes with the common program schedule and may be music/harmonics.
+  A narrow 120 Hz line may be recording-chain hum and is likewise omitted.
 
-  The persistent narrow 120 Hz component may be recording-chain hum and is
-  omitted; its intent is not identifiable from these sources. The bed is
-  highly decorrelated. A nearly stationary 120 s low-depth crossfade is an
-  approximate way to produce independent streams using Farfield's existing
-  renderer, not a measured 120-second stereo motion. Noise shape, relative
-  bed level, absolute peak setting and mono-tone phase are provisional.
-  No source-versus-Farfield-render validation has yet been completed.
-
-  Narration-based Focus 23 entry confirmed by listener at 16:40 (1000 s).
-  Reassessment against the existing Focus 21 tape profile shows that
-  the 0.75 Hz lower pair is inherited acoustic material, not a
-  unique Focus 23 design. The ~199.2 Hz LEFT line persists in
-  Focus 23 windows while the ~200.7 Hz RIGHT component is not
-  consistently present, especially in Free Flow; the proposed
-  steady 1.5 Hz pair is a source-window arrangement, NOT a
-  verified continuous binaural stimulus. Recurring 110/220 Hz
-  activity has a synchronized time schedule across both programs
-  and may reflect program music/modulation; those fixed lines
-  are provisional, not supported as continuous F23 oscillators.
-  Full evidence: docs/tape-analysis/focus23-narration-aligned-report.md.
-
-  This 10-minute hold does not reproduce the original changing schedule,
-  narration, music, transition cues or exit. The Focus label originates in
-  the narrator-confirmed entry and recording title, not a demonstrated unique binaural frequency.
+  Spectral shape, fixed ear offsets and overall level are best-effort.
+  High-side noise slope -38 dB/decade was calibrated with an INDEPENDENT
+  mathematical prototype against the mixed source band spectrum, and is not
+  yet verified by actual Farfield output. The source contains narration,
+  music, and other changing layers; the preset does not recreate the full
+  program, level transitions, cues, or waking sequence. Actual Farfield
+  source-versus-render validation and personal listening are still needed.
 sample_rate: 44100
 default_total: "10:00"
 output:
-  peak_dbfs: -12.0
+  peak_dbfs: -19.5
 defaults:
   harmonics: [1.0]
 segments:
   - duration: hold
     groups:
-      - name: freeflow_low_anchor_left_dominant
+      - name: inherited_49hz_left_anchor_with_weak_right_candidate
         level_db: 0.0
         ear_levels_db: {left: 6.50, right: -6.50}
         pairs: [{left: 49.7491, right: 50.4979}]
-      - name: freeflow_199hz_left_dominant
-        level_db: -9.20
-        ear_levels_db: {left: 5.80, right: -5.80}
-        pairs: [{left: 199.2465, right: 200.6277}]
-      - name: intermittent_109p889_both_ears
-        level_db: -6.45
-        ear_levels_db: {left: -0.45, right: 0.45}
-        pairs: [{mono: 109.8886}]
-      - name: intermittent_110p584_left_dominant
-        level_db: -11.50
-        ear_levels_db: {left: 6.90, right: -6.90}
-        pairs: [{mono: 110.5839}]
-      - name: intermittent_219p702_left_dominant
-        level_db: -14.20
-        ear_levels_db: {left: 6.30, right: -6.30}
-        pairs: [{mono: 219.7023}]
-      - name: intermittent_221p064_left_dominant
-        level_db: -6.20
-        ear_levels_db: {left: 3.80, right: -3.80}
-        pairs: [{mono: 221.0635}]
+      - name: persistent_199hz_left_with_uncertain_weak_right
+        level_db: -12.40
+        ear_levels_db: {left: 9.00, right: -9.00}
+        pairs: [{left: 199.2465, right: 200.7277}]
     bed:
       algorithm: fft
       color: brown
       level_db: 17.0
-      shape: {peak_hz: 110.0, rise_db_per_decade: 10.0, fall_db_per_decade: -23.5}
+      shape: {peak_hz: 110.0, rise_db_per_decade: 10.0, fall_db_per_decade: -38.0}
       stereo: {mode: crossfade, lfo_period_s: 120.0, depth_db: 0.1}
 emerge: false
