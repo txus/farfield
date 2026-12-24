@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from audit_gaia_variants import classify_49_hz, fit_period, read_window, window_spectrum
+from scripts.audit_gaia_variants import classify_49_hz, fit_period, read_window, window_spectrum
 
 
 def test_mss_49_hz_pair_not_misclassified_as_shared_tone() -> None:
