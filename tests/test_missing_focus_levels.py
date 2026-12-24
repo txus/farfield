@@ -5,7 +5,6 @@ All test signals are synthesized. Private original recordings are never
 needed by the parser/renderer test suite, and tests do not claim source
 fidelity or independent physiological effects.
 """
-from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -17,9 +16,10 @@ from farfield.timeline import resolve
 
 PRESET_DIR = Path(__file__).resolve().parents[1] / "presets"
 SUSTAINED = (
-    "focus-25", "focus-27", "focus-34-35", "focus-34-45", "focus-49"
+    "focus-25", "focus-27", "focus-34-35", "focus-34-45", "focus-42",
+    "focus-49",
 )
-ALL = (*SUSTAINED, "focus-42")
+ALL = SUSTAINED
 
 
 def load(name: str, duration_s: float = 2.0):
@@ -34,7 +34,7 @@ def test_new_profiles_are_explicitly_unverified(name: str) -> None:
     assert "unverified" in session.title.lower()
     assert "best-effort" in session.notes.lower()
     assert session.emerge is None
-    assert session.sample_rate == 44100
+    assert session.sample_rate == (44100 if name in ("focus-25", "focus-34-45") else 48000)
 
 
 @pytest.mark.parametrize("name", SUSTAINED)
@@ -59,25 +59,38 @@ def test_focus25_additional_pair_is_not_mislabeled_a_new_beat() -> None:
     assert len(groups["inherited_upper_theta_triad"].pairs_spec) == 3
 
 
-def test_focus27_additional_pair_is_distinct_from_inherited_focus25() -> None:
+def test_focus27_uses_gaia_retuned_four_pair_grid() -> None:
     session = load("focus-27")
     groups = {group.name: group for group in session.segments[0].groups}
-    added = groups["focus27_associated_398_402"].pairs_spec[0]
-    assert added.left == pytest.approx(397.94)
-    assert added.right == pytest.approx(401.94)
-    assert len(groups["inherited_upper_theta_triad"].pairs_spec) == 3
+    assert len(groups) == 5
+    assert groups["gaia_theta_390_394"].pairs_spec[0].left == pytest.approx(390.0)
+    assert groups["gaia_theta_492_496"].pairs_spec[0].right == pytest.approx(495.883)
+    reversed_pair = groups["gaia_theta_990_986_reversed"].pairs_spec[0]
+    assert reversed_pair.left == pytest.approx(989.766)
+    assert reversed_pair.right == pytest.approx(985.766)
+    assert reversed_pair.left > reversed_pair.right
+    assert all(group.rotation is not None for group in groups.values())
 
-
-def test_focus34_35_odd_harmonics_are_mono_and_right_weighted() -> None:
+def test_focus34_35_uses_gaia_theta_and_beta_carrier_stacks() -> None:
     session = load("focus-34-35")
-    group_list = session.segments[0].groups
-    assert len(group_list) == 8
-    assert all(group.pairs_spec[0].kind == "mono" for group in group_list)
-    assert group_list[0].fm.rate_hz == pytest.approx(42.12)
-    assert group_list[0].fm.deviation_hz == pytest.approx(27.0)
-    assert all(group.ear_levels_db[0] < group.ear_levels_db[1]
-               for group in group_list[1:])
-
+    groups = {group.name: group for group in session.segments[0].groups}
+    assert len(groups) == 6
+    expected = {
+        "gaia_theta_196": (193.9976, 197.9982),
+        "gaia_theta_247": (244.9410, 248.9422),
+        "gaia_theta_294": (291.6647, 295.6651),
+        "gaia_beta_587": (579.0818, 595.5797),
+        "gaia_beta_784": (775.7445, 792.2450),
+        "gaia_beta_988": (979.5153, 996.0215),
+    }
+    for name, (left, right) in expected.items():
+        group = groups[name]
+        pair = group.pairs_spec[0]
+        assert pair.kind == "explicit"
+        assert pair.left == pytest.approx(left)
+        assert pair.right == pytest.approx(right)
+        assert group.rotation.period_s == pytest.approx(30.0)
+    assert groups["gaia_beta_587"].level_db < groups["gaia_theta_196"].level_db - 12
 
 def test_focus34_45_high_carrier_and_am_sidebands_are_mono() -> None:
     session = load("focus-34-45")
@@ -132,8 +145,11 @@ def test_source_measured_high_carrier_modulations_are_present() -> None:
     assert focus25["shared_2016hz_am36"].pairs_spec[0].mono == pytest.approx(2015.8)
     assert focus25["shared_2016hz_am36"].tremolo.rate_hz == pytest.approx(36.0)
     focus27 = {g.name: g for g in load("focus-27").segments[0].groups}
-    assert focus27["source_shared_2397hz_am42"].pairs_spec[0].mono == pytest.approx(2396.8)
-    assert focus27["source_shared_2397hz_am42"].tremolo.rate_hz == pytest.approx(42.0)
+    upper = focus27["gaia_high_2349_mixed_42_modulation"]
+    assert upper.pairs_spec[0].mono == pytest.approx(2349.31)
+    assert upper.tremolo.rate_hz == pytest.approx(42.0)
+    assert upper.fm.rate_hz == pytest.approx(42.0)
+    assert upper.rotation.period_s == pytest.approx(30.0)
 
 
 def test_opt_in_carrier_fm_has_antiphase_sidebands() -> None:
@@ -160,51 +176,52 @@ def test_opt_in_carrier_fm_has_antiphase_sidebands() -> None:
     assert abs(phase_closure) > 120.0
 
 
-def test_high_frequency_stereo_lines_are_not_claimed_fused_beats() -> None:
-    focus42 = {g.name: g for g in load("focus-42").segments[0].groups}
-    right = focus42["high_3024_right_weighted"]
-    left = focus42["high_3066_left_weighted"]
-    assert right.pairs_spec[0].mono == pytest.approx(3024.0)
-    assert left.pairs_spec[0].mono == pytest.approx(3066.0)
-    assert right.ear_levels_db[0] < right.ear_levels_db[1]
-    assert left.ear_levels_db[0] > left.ear_levels_db[1]
-    focus49 = {g.name: g for g in load("focus-49").segments[0].groups}
-    assert focus49["high_3480hz_left_weighted"].pairs_spec[0].mono == pytest.approx(3480.5)
-    assert focus49["high_3431hz_right_weighted"].pairs_spec[0].mono == pytest.approx(3431.5)
-    assert focus49["high_3480hz_left_weighted"].ear_levels_db[0] > 0
-    assert focus49["high_3431hz_right_weighted"].ear_levels_db[1] > 0
+def test_new_gaia_f42_f49_do_not_invent_high_frequency_binaural_pairs() -> None:
+    for name in ("focus-42", "focus-49"):
+        session = load(name)
+        assert all(pair.kind == "explicit" for group in session.segments[0].groups
+                   for pair in group.pairs_spec)
+        assert all(group.fm is None for group in session.segments[0].groups)
 
-
-def test_focus42_segment_schedule_preserves_polarity_changes() -> None:
+def test_gaia_f42_has_one_sustained_seven_hz_family_with_moving_texture() -> None:
     session = load("focus-42")
-    assert len(session.segments) == 3
-    assert resolve(session).total_samples == 1160 * session.sample_rate
-    for index, sign in enumerate((1, -1, 1)):
-        segment = session.segments[index]
-        bands = segment.pink.correlated_bands
-        high = [x for x in bands if x[0] == 8000.0 and x[1] == 16000.0][0]
-        assert high[3] == sign
+    assert len(session.segments) == 1
+    assert resolve(session).total_samples == 2 * session.sample_rate
+    groups = {g.name: g for g in session.segments[0].groups}
+    assert len(groups) == 7
+    assert "mono42" not in groups
+    for name in ("gaia_seven_494", "gaia_seven_587", "gaia_seven_784"):
+        pair = groups[name].pairs_spec[0]
+        assert abs(pair.right - pair.left) == pytest.approx(7.33, abs=0.012)
+        assert groups[name].rotation.period_s == pytest.approx(30.0)
+    assert groups["gaia_delta_98"].rotation is None
+    assert session.segments[0].texture.pan_period_s == pytest.approx(7.5)
 
-        # Render the exact stored segment's DSP in a short duration to test
-        # polarity without allocating the entire 19-minute source timeline.
-        short = replace(session, segments=(replace(segment, duration_s=2.0,
-                                                 overlap_s=0.0),))
-        audio = render_session(short, seed=3400 + index)
-        assert audio.shape == (2 * session.sample_rate, 2)
-        f = np.fft.rfftfreq(audio.shape[0], 1 / session.sample_rate)
-        spectrum = np.fft.rfft(audio, axis=0)
-        mask = (f >= 500) & (f <= 1500)
-        left, right = spectrum[mask, 0], spectrum[mask, 1]
-        corr = np.real(np.vdot(left, right)) / (
-            np.linalg.norm(left) * np.linalg.norm(right) + 1e-30
-        )
-        assert sign * corr > 0.6
-
-
-def test_focus49_has_no_claimed_binaural_difference() -> None:
+def test_gaia_f49_resolves_ground_pair_instead_of_mono_49_hz() -> None:
     session = load("focus-49")
-    assert all(pair.kind == "mono" for group in session.segments[0].groups
+    groups = {g.name: g for g in session.segments[0].groups}
+    assert len(groups) == 8
+    ground = groups["gaia_ground_0p30"].pairs_spec[0]
+    assert ground.kind == "explicit"
+    assert ground.left == pytest.approx(48.85)
+    assert ground.right == pytest.approx(49.15)
+    assert ground.right - ground.left == pytest.approx(0.30)
+    assert all(pair.kind != "mono" for group in groups.values()
                for pair in group.pairs_spec)
-    shared = session.segments[0].pink.correlated_bands
-    assert any(lo == 20.0 and hi == 2000.0 and fraction >= 0.99
-               for lo, hi, fraction, polarity in shared)
+    assert groups["gaia_ground_0p30"].rotation is None
+    assert groups["gaia_delta_98"].rotation is None
+    assert groups["gaia_alpha_392"].rotation.period_s == pytest.approx(30.0)
+
+
+@pytest.mark.parametrize("name", ("focus-27", "focus-34-35", "focus-42", "focus-49"))
+def test_gaia_profiles_share_measured_mss_stereo_motion(name: str) -> None:
+    session = load(name)
+    segment = session.segments[0]
+    assert segment.texture is not None
+    assert segment.texture.pan_period_s == pytest.approx(7.5)
+    assert segment.texture.pan_ild_amplitude_db > 0
+    assert any(group.rotation is not None and group.rotation.period_s == 30.0
+               for group in segment.groups)
+    assert segment.pink.stereo_mode == "independent"
+    assert all(polarity == 1 for lo, hi, fraction, polarity
+               in segment.pink.correlated_bands)

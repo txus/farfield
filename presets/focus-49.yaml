@@ -1,70 +1,90 @@
 name: focus-49
-title: "Focus 49 — mono-dominant core (best-effort, unverified)"
+title: "Focus 49 — Gaia Return to Wholeness core (best-effort, unverified)"
 fidelity: best-effort
 notes: |
-  BEST-EFFORT, UNVERIFIED. One 17-minute mono-dominant synthesis sketch
-  from both SLI Freeflow 49 and SLIV Intro F49. Original stereo MP3 SHA256:
-  SLI 7bbf64126b7fa3b6fe6bd0faed04b0780ef6d57942210adf7520e11ef5369f4b
-  SLIV d71af9a2c3b05da237dc77adf894d6f215fc32e4593fb81ec58c7585a0db1bfc.
-  Coarse acoustic onset after earlier F42-like material: ~16:44-16:48 SLI,
-  ~19:40-19:44 SLIV; stable sections run until ~34:20-34:30. These are
-  independently measured acoustic boundaries, NOT spoken transition cues.
+  BEST-EFFORT, UNVERIFIED. Reference: newer dedicated Gaia Step 10 guided
+  meditation "Return to Wholeness" (48-kHz stereo 24-bit FLAC,
+  SHA-256 a3de55b77f49811b087ee3a1a01300ab2a0eb7aa111dcf1b2fa735af5b7da350).
+  The main source section around 8–23 minutes retains the MSS-style
+  0.300-Hz ground, 1.5008-Hz delta, ~4.001-Hz theta triad and intermittent
+  ~10-Hz alpha family; earlier preparatory and later exit audio is omitted.
+  These are decoded-source acoustic times, not spoken Focus confirmations.
 
-  Both late sections are almost perfectly shared between ears below 2 kHz
-  and in 4-16 kHz. The SLI source has a stable ~49 Hz shared component;
-  it is substantially weaker in SLIV. Both carry nearly mono spectral
-  structures near 18.43 and 154.1 Hz. The groups here are low-level
-  source-associated spectral proxies, NOT established original separate
-  oscillators. In particular neither 49 Hz nor 18.43 Hz is a verified
-  BINAURAL BEAT because the same frequencies occur in both ears.
+  Corresponding L/R pairs are 48.850/49.150, 97.2484/98.7492,
+  193.9976/197.9982, 244.9410/248.9422, 291.6647/295.6651,
+  386.9951/396.9950, 488.8829/498.8806, 582.3309/592.3318 Hz.
+  Fitted levels relative to the strongest delta pair are -2.49, 0,
+  -3.22, -6.06, -8.83, -14.21, -17.08, -19.31 dB. Theta/alpha carriers
+  counter-rotate on a measured ~30-second cycle; low ground/delta pairs do
+  not show the same 30-second motion. A distinct high-band 7.5-second
+  stereo texture is visible throughout relatively quiet source windows.
 
-  Both sources also have much higher ~3431.5 Hz RIGHT-weighted and
-  ~3480.5 Hz LEFT-weighted lines (~49 Hz interaural separation).
-  Those high carriers are above the normal binaural-fusion region, so
-  their separation must NOT be labeled a conventional fused binaural beat.
-  They are modeled as separate shared oscillators with strongly opposite
-  per-ear gains; this is an audible spatial/source-mix approximation.
+  Crucially the lower ~49-Hz area is a RESOLVED 48.85-L/49.15-R pair,
+  yielding a ~0.30-Hz difference, NOT a genuinely shared 49-Hz mono line.
+  Older SLI/SLIV Focus 49 files have a different deep, mono-dominant mix
+  with 18.43/154.1-Hz common material and a weak true shared 49-Hz tone.
+  Those old observations remain valid for their editions, but the newer
+  dedicated Gaia reference supersedes that construction in this single
+  recommended preset. A 0.30-Hz binaural pair is not evidence for 49-Hz
+  binaural stimulation or a guaranteed physiological Focus level.
 
-  The two recordings differ roughly 8 dB in their stable deep-body RMS,
-  so this intentionally uses a representative continuum/tone balance,
-  not a numerical average of source waveforms. Band sharing is synthetic
-  and source-informed (not phase-identical). No private original samples,
-  narration, earlier Focus buildup or exit are included. Source evidence
-  and independently held-out windows are in the F49 research report.
-  Alternative Gaia Step 10 (Return to Wholeness) contains the MSS
-  48.85-L/49.15-R Hz ~0.30-Hz ground pair, plus ~1.5/4/10-Hz
-  carrier families, 30-s counter-rotation and a 7.5-s moving bed.
-  Its apparent 49-Hz peak is a RESOLVED 0.30-Hz stereo pair, not
-  the genuine SHARED 49.0-Hz spectral line present in the earlier
-  SLI/SLIV deep sources. It also lacks a comparably prominent
-  18.433/154.1-Hz mono family in the sampled core. This preset
-  remains an SLI/SLIV-specific representative. See the Gaia audit.
-
-sample_rate: 44100
-default_total: "17:00"
+  Relative bed and texture levels, source stereo noise-sharing law and
+  playback target peak are provisional and require native render and
+  held-out source tests. No source PCM, narration or proprietary stems are
+  included; this is not a complete guided timeline.
+sample_rate: 48000
+default_total: "16:00"
 output:
-  peak_dbfs: -21.0
+  peak_dbfs: -16.0
 defaults:
   harmonics: [1.0]
 segments:
   - duration: hold
     groups:
-      - {name: shared_low_18p43_source_proxy, level_db: 0.0, pairs: [{mono: 18.433}]}
-      - {name: shared_mid_154p1_source_proxy, level_db: -2.0, pairs: [{mono: 154.100}]}
-      - {name: shared_49hz_weak_variant_proxy, level_db: -10.0, pairs: [{mono: 49.000}]}
-      - {name: high_3431hz_right_weighted, level_db: -19.0, ear_levels_db: {left: -15.0, right: 15.0}, pairs: [{mono: 3431.500}]}
-      - {name: high_3480hz_left_weighted, level_db: -19.0, ear_levels_db: {left: 15.0, right: -15.0}, pairs: [{mono: 3480.500}]}
+      - {name: gaia_ground_0p30, level_db: -2.5, pairs: [{left: 48.850, right: 49.150}]}
+      - {name: gaia_delta_98, level_db: 0.0, pairs: [{left: 97.2484, right: 98.7492}]}
+      - name: gaia_theta_196
+        level_db: -3.2
+        pairs: [{left: 193.9976, right: 197.9982}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 71.0}
+      - name: gaia_theta_247
+        level_db: -6.1
+        pairs: [{left: 244.9410, right: 248.9422}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 25.0}
+      - name: gaia_theta_294
+        level_db: -8.8
+        pairs: [{left: 291.6647, right: 295.6651}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: -20.0}
+      - name: gaia_alpha_392
+        level_db: -14.2
+        pairs: [{left: 386.9951, right: 396.9950}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 47.0}
+      - name: gaia_alpha_494
+        level_db: -17.1
+        pairs: [{left: 488.8829, right: 498.8806}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 3.0}
+      - name: gaia_alpha_587
+        level_db: -19.3
+        pairs: [{left: 582.3309, right: 592.3318}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: -43.0}
     bed:
       algorithm: fft
       color: brown
-      level_db: 14.0
-      shape: {peak_hz: 150.0, rise_db_per_decade: 12.0, fall_db_per_decade: -28.0}
+      level_db: 7.0
+      shape: {peak_hz: 88.0, rise_db_per_decade: 16.0, fall_db_per_decade: -35.0}
       stereo:
         mode: independent
         interaural_level_db: 0.0
         correlated_bands:
-          - {band_hz: [20.0, 2000.0], shared_fraction: 0.999}
-          - {band_hz: [2000.0, 4000.0], shared_fraction: 0.60}
-          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.997}
-          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.98}
+          - {band_hz: [20.0, 100.0], shared_fraction: 0.73}
+          - {band_hz: [100.0, 300.0], shared_fraction: 0.72}
+          - {band_hz: [300.0, 1000.0], shared_fraction: 0.48}
+          - {band_hz: [1000.0, 2000.0], shared_fraction: 0.29}
+          - {band_hz: [2000.0, 4000.0], shared_fraction: 0.48}
+          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.71}
+          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.63}
+    texture:
+      band_hz: [1400.0, 7000.0]
+      level_db: -22.0
+      pan: {period_s: 7.5, ild_amplitude_db: 5.2, phase_deg: 161.0}
 emerge: false

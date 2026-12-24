@@ -1,44 +1,39 @@
 name: focus-27
-title: "Focus 27 — composite SLI/LL core (best-effort, unverified)"
+title: "Focus 27 — Gaia Afterlife MSS-style core (best-effort, unverified)"
 fidelity: best-effort
 notes: |
-  BEST-EFFORT, UNVERIFIED. Single representative 20-minute stationary
-  Focus 27 candidate based on SLI Free Flow, LL Free Flow and LLV Intro.
-  Acoustically identified starts: SLI 12:12-12:24, LL 15:28-15:40,
-  LLV 15:20-15:32. The earlier-level ground, high ~4 Hz triad and
-  502/506 Hz Focus 25-associated pair continue into the target section.
+  BEST-EFFORT, UNVERIFIED. Representative sustained arrangement of the newer
+  Gaia "Afterlife Landscape & Energetic Restoration Guided Meditation" stereo
+  48-kHz 24-bit FLAC (SHA-256
+  10bc9a33a5ece05ae33508e2a3d838a41506e487ff9268b9b5e99d7b26054b53).
+  The acoustic arrangement changes around minute eight; the 10–24 minute
+  core, not the earlier 0.3/1.5/4-Hz preparation, supplies these groups.
+  Source times are decoded-sample times, NOT transcribed Focus announcements.
 
-  The additional 397.94/401.94 Hz approximately 4 Hz pair is especially
-  evident in SLI, somewhat weaker/intermittent in LL, and less well
-  supported on the right in LLV. Included as an F27-associated
-  source-informed representative, NOT claimed equally constant in every
-  recording. A ~199.22/200.73 Hz pair seen in SLI is omitted because its
-  right member is not consistently supported across the LL recordings.
+  Gaia's target 4-Hz family is approximately L/R 390/394, 491.883/495.883,
+  585.332/589.332 and reversed 989.766/985.766 Hz. Relative group energies
+  at held source windows are 0, -1.58, -2.79, -4.73 dB. Carrier ILD
+  modulates with a 30-second sinusoidal cycle and successive phases near
+  48, 3, -42 and 93 degrees, respectively (file-relative, approximate).
+  This differs from the older LL/SLI ~398/402 and 502/506 family and is
+  the deliberately chosen *newer reference*, not a merged hybrid.
 
-  All three later-stage F27 sources have a prominent shared ~2396.7-2397
-  Hz upper carrier with +/-42 Hz symmetric sidebands (~9-10 dB down),
-  and sideband phase closure near zero: evidence of 42 Hz amplitude
-  modulation, NOT a 42 Hz binaural pair. Its left/right balance differs
-  by recording. Native-render calibration chooses the median across all
-  three sources, with a slight right tilt, rather than treating a single
-  recording as the universal stereo arrangement.
+  A ~2349.3-Hz high-frequency element carries sidebands at ±42 Hz and shows
+  30-second ear-level motion. Its complex sideband phases are inconsistent
+  with a single pure-AM law in independent source windows. The combined
+  low-depth AM+FM below is a testable *production hypothesis*, not a solved
+  inversion of the original synthesis. Its 42-Hz modulation is NOT a 42-Hz
+  binaural beat, and the high carrier is rendered as a shared oscillator.
 
-  Noise shape, ear balance and mixing levels are provisional. Different
-  source versions have distinct upper-band covariance and output levels;
-  frequency-local stereo fractions below approximate an intermediate mix.
-  Not a reconstructed original stem or a complete narrated progression.
-  See research Draft PR #5 for comparative source-only evidence.
-  Additional Gaia Step 6/7 evidence (48-kHz stereo FLAC) reveals an alternate
-  ~390/394, 491.9/495.9, 585.3/589.3 and 989.75/985.75 Hz ~4-Hz grid,
-  with a separate ~2349.3-Hz high carrier and +/-42-Hz sidebands. It also
-  has 30-s counter-rotating carriers and a 7.5-s moving high-band texture.
-  Its high-carrier sideband phases are not as consistently AM-like as those
-  of the SLI/LL 2397-Hz family. These sources must NOT be indiscriminately
-  layered together; this single preset still represents the SLI/LL group.
-  See docs/tape-analysis/gaia-advanced-variant-audit.md.
-
-sample_rate: 44100
-default_total: "20:00"
+  Farfield's measured MSS-era signal mechanisms motivate a 30-second
+  counter-rotation per tonal pair, a separate 7.5-second moving stereo
+  texture, and low-hump shaped noise with frequency-local positive sharing.
+  Noise spectrum, high-carrier modulation, relative bed/texture level, pan
+  depth and final peak are provisional pending native render-versus-source
+  validation; the 4-Hz carrier frequencies and relative carrier levels are
+  measured. No source audio, narration, music or original stems are included.
+sample_rate: 48000
+default_total: "18:00"
 output:
   peak_dbfs: -16.0
 defaults:
@@ -46,36 +41,46 @@ defaults:
 segments:
   - duration: hold
     groups:
-      - name: inherited_subdelta
+      - name: gaia_theta_390_394
         level_db: 0.0
-        pairs: [{left: 49.745, right: 50.495}]
-      - name: inherited_upper_theta_triad
-        level_db: -11.0
-        pairs:
-          - {left: 597.94, right: 601.94}
-          - {left: 752.90, right: 756.90}
-          - {left: 897.90, right: 901.90}
-      - name: inherited_focus25_502_506
-        level_db: -9.0
-        pairs: [{left: 501.94, right: 505.94}]
-      - name: focus27_associated_398_402
-        level_db: -12.0
-        pairs: [{left: 397.94, right: 401.94}]
-      - name: source_shared_2397hz_am42
-        level_db: -18.2
-        ear_levels_db: {left: -0.8, right: 0.8}
-        pairs: [{mono: 2396.8}]
-        tremolo: {rate_hz: 42.0, depth: 0.80}
+        pairs: [{left: 390.000, right: 394.000}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 48.0}
+      - name: gaia_theta_492_496
+        level_db: -1.6
+        pairs: [{left: 491.883, right: 495.883}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 3.0}
+      - name: gaia_theta_585_589
+        level_db: -2.8
+        pairs: [{left: 585.332, right: 589.332}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: -42.0}
+      - name: gaia_theta_990_986_reversed
+        level_db: -4.7
+        pairs: [{left: 989.766, right: 985.766}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 93.0}
+      - name: gaia_high_2349_mixed_42_modulation
+        level_db: -14.3
+        pairs: [{mono: 2349.310}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 101.0}
+        tremolo: {rate_hz: 42.0, depth: 0.50}
+        fm: {rate_hz: 42.0, deviation_hz: 10.0}
     bed:
       algorithm: fft
       color: brown
-      level_db: 10.0
-      shape: {peak_hz: 90.0, rise_db_per_decade: 12.0, fall_db_per_decade: -30.0}
+      level_db: 19.0
+      shape: {peak_hz: 88.0, rise_db_per_decade: 16.0, fall_db_per_decade: -35.0}
       stereo:
         mode: independent
-        interaural_level_db: -0.8
+        interaural_level_db: 0.0
         correlated_bands:
+          - {band_hz: [20.0, 100.0], shared_fraction: 0.85}
+          - {band_hz: [100.0, 300.0], shared_fraction: 0.72}
+          - {band_hz: [300.0, 1000.0], shared_fraction: 0.30}
+          - {band_hz: [1000.0, 2000.0], shared_fraction: 0.09}
           - {band_hz: [2000.0, 4000.0], shared_fraction: 0.25}
-          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.15}
-          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.84}
+          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.46}
+          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.28}
+    texture:
+      band_hz: [1400.0, 7000.0]
+      level_db: -15.0
+      pan: {period_s: 7.5, ild_amplitude_db: 6.0, phase_deg: 161.0}
 emerge: false

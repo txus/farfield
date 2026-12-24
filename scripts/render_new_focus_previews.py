@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """Render native Farfield previews for six best-effort Focus candidates.
 
-No original copyrighted recordings are read. The Focus 42 sample compresses
-its three observed stereo-polarity stages into 20 seconds apiece solely for
-an initial listening comparison; the YAML retains the measured-time order.
+No original copyrighted recordings are read. All six presets use one
+representative steady segment so each preview is a true first-minute render.
 """
 from __future__ import annotations
 
 import argparse
-from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
@@ -31,17 +29,6 @@ def source_digest(path: Path) -> str:
 
 def audition_session(path: Path, duration_s: float):
     session = load_session(path, total_duration_s=duration_s)
-    if session.name == "focus-42":
-        # This is only the preview schedule, never the source YAML's timing.
-        if len(session.segments) != 3:
-            raise ValueError("Focus 42 must provide three polarity segments")
-        session = replace(
-            session,
-            segments=tuple(
-                replace(segment, duration_s=duration_s / 3.0, overlap_s=0.0)
-                for segment in session.segments
-            ),
-        )
     return session
 
 
@@ -70,8 +57,7 @@ def main() -> int:
         manifest["profiles"].append({
             "name": name, "yaml_sha256": source_digest(path),
             "preview_wav": output_path.name,
-            "preview_schedule": "three 20s stages, time-compressed" if name == "focus-42"
-                                else "first 60s of steady hold",
+            "preview_schedule": "first 60s of steady hold",
             "peak_dbfs": round(20 * np.log10(max(float(np.max(np.abs(samples))), 1e-30)), 3),
             "frames": int(samples.shape[0]),
             "sample_rate_hz": session.sample_rate,

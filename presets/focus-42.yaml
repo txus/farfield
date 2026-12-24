@@ -1,100 +1,88 @@
 name: focus-42
-title: "Focus 42 — timed stereo-polarity core (best-effort, unverified)"
+title: "Focus 42 — Gaia Multidimensional Expressions core (best-effort, unverified)"
 fidelity: best-effort
 notes: |
-  BEST-EFFORT, UNVERIFIED. One timeline-preserving ~19-minute source-body
-  experiment based on SLIV Intro F42 after its ~16:32-16:48 acoustic
-  transition. The 42.000 Hz line is COHERENT IN BOTH EARS, not a 42 Hz
-  binaural difference. Additional source pairs are ~200/204, 254/250,
-  300/304 (4 Hz) and ~435/432, 867/864, 1299/1296 (3 Hz).
-  A much higher ~3024 Hz RIGHT-weighted and ~3066 Hz LEFT-weighted
-  pair is also measurable (~42 Hz separation), but the 3 kHz carriers
-  exceed Farfield's binaural-fusion ceiling. They are represented as
-  separate gain-offset *mono* tones rather than a claimed fused beat.
-  The 396.25/403.75 Hz lines are in BOTH ears, a within-ear 7.5 Hz
-  spacing rather than evidence of a binaural 7.5 Hz oscillator.
+  BEST-EFFORT, UNVERIFIED. Representative sustained stage of Gaia's
+  "Multidimensional Expressions Guided Meditation" (48-kHz stereo 24-bit FLAC,
+  SHA-256 2837b4367993a38b4309a6bf31e69aeaa97c3c91f51aa5abf06681032e5c4de0).
+  The course Step 9 covers BOTH Focus 42 and Focus 49. The observed ~9–23
+  minute core does NOT supply an independently confirmed narration boundary
+  between those labels. This profile uses the main Gaia Step 9 acoustic
+  recipe as a provisional F42 reference, NOT a uniquely isolated F42 state.
 
-  Deep-section stereo processing is NONSTATIONARY. The source's broad
-  500-2000 and upper 4-16 kHz background is almost in phase around 18-19
-  minutes, inverted around 20:00-28:30, then returns to largely positive
-  covariance at 29-36 minutes. The three segments below reproduce that
-  coarse shared-polarity sequence using independent noise with opt-in
-  frequency-local sharing/inversion, and are intentionally NOT a single
-  fixed-stereo hold. They do NOT reproduce exact source phase, narration,
-  time-varying music or the original correlated samples.
+  This source has an MSS-tuned ~1.5008-Hz delta pair at 97.2484/98.7492 Hz;
+  an approximately 4.001-Hz theta triad at 193.9976/197.9982,
+  244.9410/248.9422, 291.6647/295.6651 Hz; and a ~7.33-Hz family at
+  490.2186/497.5476, 583.6631/590.9992, 780.3283/787.6580 Hz.
+  Measured levels relative to delta are approximately 0, -3.32, -6.25,
+  -9.10, -17.43, -19.70, -21.73 dB. The theta and 7.33-Hz pairs show
+  30-second counter-rotation (not the delta pair), and the 3–6-kHz stereo
+  texture shows a distinct 7.5-second moving component.
 
-  Tonal ratios and continuum are provisional. This is not an objective
-  42 Hz binaural entrainment mapping; the 42 Hz line is a shared tone.
-  See Draft PR #5 and source-only stereo phase measurements.
-  Alternative Gaia Step 9 (F42 and F49) contains strong MSS-like
-  ~1.5-Hz delta, ~4-Hz theta and ~7.33-Hz moving pairs, with 30-s
-  carrier rotation and 7.5-s texture. No comparable standalone shared
-  42-Hz line exceeded the local 12-dB prominence guard in its sampled
-  12:15-24:15 windows. Its quiet-section upper-band stereo phase is
-  positive, unlike SLIV's pronounced inversion. The present timeline
-  deliberately models SLIV, not a universal hybrid with Gaia.
-  See docs/tape-analysis/gaia-advanced-variant-audit.md.
+  This NEWER reference supersedes the older SLIV F42 sound for this single
+  profile. SLIV's shared 42-Hz tone, 42-Hz-separated high carriers and
+  inverted high-band polarity are valid source-specific observations but
+  are NOT observed as a common, persistent source structure in this Gaia
+  core. Removing them here is an edition choice, NOT proof that the
+  original SLIV analysis was wrong.
 
-sample_rate: 44100
+  The older 42-Hz mono signal is not a measured binaural difference, and
+  the present 7.33-Hz family is a *separate binaural* construction. Noise
+  shape, relative bed/texture power, and exact pan law remain provisional
+  source-informed MSS-style extrapolations. No narration, source audio,
+  transition or return segment is included.
+sample_rate: 48000
+default_total: "16:00"
 output:
-  peak_dbfs: -18.0
+  peak_dbfs: -16.0
 defaults:
   harmonics: [1.0]
 segments:
-  # ~source 16:40-19:40: mostly in-phase high background
-  - duration: "3:10"
-    overlap: "0:10"
-    groups: &groups
-      - {name: mono42, level_db: 0.0, pairs: [{mono: 42.0}]}
-      - {name: theta_200_204, level_db: -26.0, pairs: [{left: 200.0, right: 204.0}]}
-      - {name: theta_254_250_reversed, level_db: -27.0, pairs: [{left: 254.0, right: 250.0}]}
-      - {name: theta_300_304, level_db: -27.0, pairs: [{left: 300.0, right: 304.0}]}
-      - {name: low_beta_435_432, level_db: -48.0, pairs: [{left: 435.0, right: 432.0}]}
-      - {name: low_beta_867_864, level_db: -50.0, pairs: [{left: 867.0, right: 864.0}]}
-      - {name: low_beta_1299_1296, level_db: -52.0, pairs: [{left: 1299.0, right: 1296.0}]}
-      - {name: within_ear_7p5, level_db: -45.0, pairs: [{mono: 396.25}, {mono: 403.75}]}
-      - {name: high_3024_right_weighted, level_db: -49.0, ear_levels_db: {left: -6.0, right: 6.0}, pairs: [{mono: 3024.0}]}
-      - {name: high_3066_left_weighted, level_db: -49.0, ear_levels_db: {left: 6.0, right: -6.0}, pairs: [{mono: 3066.0}]}
-    bed: &positive_bed
+  - duration: hold
+    groups:
+      - {name: gaia_delta_98, level_db: 0.0, pairs: [{left: 97.2484, right: 98.7492}]}
+      - name: gaia_theta_196
+        level_db: -3.3
+        pairs: [{left: 193.9976, right: 197.9982}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 66.0}
+      - name: gaia_theta_247
+        level_db: -6.3
+        pairs: [{left: 244.9410, right: 248.9422}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 22.0}
+      - name: gaia_theta_294
+        level_db: -9.1
+        pairs: [{left: 291.6647, right: 295.6651}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: -23.0}
+      - name: gaia_seven_494
+        level_db: -17.4
+        pairs: [{left: 490.2186, right: 497.5476}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 46.0}
+      - name: gaia_seven_587
+        level_db: -19.7
+        pairs: [{left: 583.6631, right: 590.9992}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 1.0}
+      - name: gaia_seven_784
+        level_db: -21.7
+        pairs: [{left: 780.3283, right: 787.6580}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: -47.0}
+    bed:
       algorithm: fft
       color: brown
-      level_db: -11.0
-      shape: {peak_hz: 88.0, rise_db_per_decade: 12.0, fall_db_per_decade: -24.0}
+      level_db: 7.0
+      shape: {peak_hz: 88.0, rise_db_per_decade: 16.0, fall_db_per_decade: -35.0}
       stereo:
         mode: independent
         interaural_level_db: 0.0
         correlated_bands:
-          - {band_hz: [500.0, 2000.0], shared_fraction: 0.97}
-          - {band_hz: [2000.0, 4000.0], shared_fraction: 0.15}
-          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.995}
-          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.99}
-
-  # ~source 19:40-28:40: inverted upper/mid stereo background, shared 42Hz tone
-  - duration: "9:10"
-    overlap: "0:10"
-    groups: *groups
-    bed:
-      <<: *positive_bed
-      stereo:
-        mode: independent
-        interaural_level_db: 0.0
-        correlated_bands:
-          - {band_hz: [500.0, 2000.0], shared_fraction: 0.98, shared_polarity: -1}
-          - {band_hz: [2000.0, 4000.0], shared_fraction: 0.08}
-          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.995, shared_polarity: -1}
-          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.99, shared_polarity: -1}
-
-  # ~source 28:40-36:00: predominantly positive, less consistently shared
-  - duration: "7:20"
-    groups: *groups
-    bed:
-      <<: *positive_bed
-      stereo:
-        mode: independent
-        interaural_level_db: 0.0
-        correlated_bands:
-          - {band_hz: [500.0, 2000.0], shared_fraction: 0.72}
-          - {band_hz: [2000.0, 4000.0], shared_fraction: 0.12}
-          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.70}
-          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.74}
+          - {band_hz: [20.0, 100.0], shared_fraction: 0.84}
+          - {band_hz: [100.0, 300.0], shared_fraction: 0.68}
+          - {band_hz: [300.0, 1000.0], shared_fraction: 0.28}
+          - {band_hz: [1000.0, 2000.0], shared_fraction: 0.07}
+          - {band_hz: [2000.0, 4000.0], shared_fraction: 0.33}
+          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.45}
+          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.28}
+    texture:
+      band_hz: [1400.0, 7000.0]
+      level_db: -26.0
+      pan: {period_s: 7.5, ild_amplitude_db: 4.8, phase_deg: 146.0}
 emerge: false
