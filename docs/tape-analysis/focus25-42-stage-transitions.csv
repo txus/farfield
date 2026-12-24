@@ -1,0 +1,13 @@
+<PARSED TEXT FOR SHEET: 1 / 1 TABS
+TAB NAME: docs--tape-analysis--focus25-42-stage-transitions.csv>
+index,focus,variant,filename,acoustic_entry_window,acoustic_return_window,signal_description,confidence,is_narration_confirmed
+0,F25,LL Intro,LL-Intro-F25.mp3,14:48–15:00,36:36–36:52,F21-like 16 Hz → F23-like upper 4 Hz + new balanced 502/506 Hz,High acoustic; no narration verification,False
+1,F25,LLV Free Flow,LLV-Free-Flow-F25.mp3,14:56–15:08,36:36–36:52,"Same later carrier family, slight retuning",High acoustic; no narration verification,False
+2,F27,SLI Free Flow,SLI-Free-Flow-F27.mp3,12:12–12:24,40:16–40:40,Upper 4 Hz + 502/506 + 398/402; weak 199/200.7,High acoustic; direct distinct family,False
+3,F27,LL Free Flow,LL-Free-Flow-F27.mp3,15:28–15:40,36:52–37:04,Upper 4 Hz + 502/506; 398/402 weaker,High crossover; medium F27-specific evidence,False
+4,F27,LLV Intro,LLV-Intro-F27.mp3,15:20–15:32,36:48–37:00,Upper 4 Hz + 502/506; 398/402 often below full-pair threshold,High crossover; weak F27-specific evidence,False
+5,F34–35,SLIIV Reset,SLIIV-Reset-F34-F35.mp3,20:40–20:50,30:50–31:10,Near-silent low-level extended texture; no independently confirmed beat pair,High attenuation change; mechanism unresolved,False
+6,F34–35,SLIIV Reset Freeflow,SLIIV-Reset-Freeflow-34-35.mp3,15:18–15:30,43:36–43:50,Quiet sustained spectrum with prominent right-heavy ~60.25 Hz odd-harmonic train,High attenuation change; carrier intent unresolved,False
+7,F34–35,X27 Free Flow,X27-Free-Flow-34-35.mp3,15:18–15:30,43:36–43:50,Decoded audio identical to previous 54-minute file,Exact duplicate decoded signal; not new evidence,False
+8,F34–45,X27 Intro,X27-Intro-F34-45.mp3,20:50–21:02,31:02–31:16,Quiet sustained atmosphere; faint 1.5 Hz-spaced ~1.43 kHz spectral clusters,High attenuation change; faint peaks not classified as beat oscillators,False
+9,F42,SLIV Intro,SLIV-Intro-F42-(Visit-AC-&-Sirius).mp3,16:32–16:48,36:12–36:40,Shared 42 Hz + 4 Hz and 3 Hz carriers; high-band stereo phase changes by stage,High acoustic; no narration verification,False

@@ -1,0 +1,534 @@
+{
+  "bands": [
+    [
+      40,
+      80
+    ],
+    [
+      200,
+      500
+    ],
+    [
+      500,
+      2000
+    ],
+    [
+      2000,
+      4000
+    ],
+    [
+      4000,
+      8000
+    ],
+    [
+      8000,
+      16000
+    ]
+  ],
+  "windows": [
+    {
+      "time_sec": 960,
+      "correlation_by_band": [
+        -0.036,
+        0.726,
+        0.921,
+        0.096,
+        0.858,
+        0.833
+      ],
+      "phase_42LR_radians": -0.064
+    },
+    {
+      "time_sec": 990,
+      "correlation_by_band": [
+        0.285,
+        -0.0,
+        -0.096,
+        -0.033,
+        -0.375,
+        -0.708
+      ],
+      "phase_42LR_radians": -0.019
+    },
+    {
+      "time_sec": 1020,
+      "correlation_by_band": [
+        0.991,
+        0.004,
+        0.001,
+        0.446,
+        -0.0,
+        0.007
+      ],
+      "phase_42LR_radians": -0.0
+    },
+    {
+      "time_sec": 1050,
+      "correlation_by_band": [
+        0.992,
+        0.019,
+        0.009,
+        0.445,
+        0.001,
+        -0.001
+      ],
+      "phase_42LR_radians": -0.002
+    },
+    {
+      "time_sec": 1080,
+      "correlation_by_band": [
+        0.993,
+        0.804,
+        0.972,
+        0.922,
+        0.999,
+        1.0
+      ],
+      "phase_42LR_radians": -0.009
+    },
+    {
+      "time_sec": 1110,
+      "correlation_by_band": [
+        0.997,
+        0.843,
+        0.998,
+        0.969,
+        1.0,
+        1.0
+      ],
+      "phase_42LR_radians": -0.001
+    },
+    {
+      "time_sec": 1140,
+      "correlation_by_band": [
+        0.999,
+        0.784,
+        0.994,
+        0.933,
+        1.0,
+        1.0
+      ],
+      "phase_42LR_radians": -0.001
+    },
+    {
+      "time_sec": 1170,
+      "correlation_by_band": [
+        1.0,
+        0.877,
+        0.947,
+        0.949,
+        0.988,
+        0.974
+      ],
+      "phase_42LR_radians": -0.0
+    },
+    {
+      "time_sec": 1200,
+      "correlation_by_band": [
+        1.0,
+        -0.053,
+        -0.982,
+        0.071,
+        -0.999,
+        -0.994
+      ],
+      "phase_42LR_radians": -0.0
+    },
+    {
+      "time_sec": 1230,
+      "correlation_by_band": [
+        1.0,
+        -0.044,
+        -0.979,
+        0.091,
+        -0.999,
+        -0.994
+      ],
+      "phase_42LR_radians": -0.0
+    },
+    {
+      "time_sec": 1260,
+      "correlation_by_band": [
+        1.0,
+        0.214,
+        -0.911,
+        0.179,
+        -0.993,
+        -0.962
+      ],
+      "phase_42LR_radians": -0.0
+    },
+    {
+      "time_sec": 1290,
+      "correlation_by_band": [
+        1.0,
+        -0.034,
+        -0.982,
+        0.082,
+        -0.999,
+        -0.994
+      ],
+      "phase_42LR_radians": 0.0
+    },
+    {
+      "time_sec": 1320,
+      "correlation_by_band": [
+        1.0,
+        -0.048,
+        -0.983,
+        0.076,
+        -0.999,
+        -0.994
+      ],
+      "phase_42LR_radians": -0.0
+    },
+    {
+      "time_sec": 1350,
+      "correlation_by_band": [
+        1.0,
+        -0.019,
+        -0.978,
+        0.078,
+        -0.998,
+        -0.992
+      ],
+      "phase_42LR_radians": -0.0
+    },
+    {
+      "time_sec": 1380,
+      "correlation_by_band": [
+        1.0,
+        -0.05,
+        -0.981,
+        0.086,
+        -0.974,
+        -0.933
+      ],
+      "phase_42LR_radians": 0.0
+    },
+    {
+      "time_sec": 1410,
+      "correlation_by_band": [
+        1.0,
+        -0.027,
+        -0.965,
+        0.22,
+        -0.998,
+        -0.989
+      ],
+      "phase_42LR_radians": -0.0
+    },
+    {
+      "time_sec": 1440,
+      "correlation_by_band": [
+        1.0,
+        -0.004,
+        -0.976,
+        0.078,
+        -0.998,
+        -0.992
+      ],
+      "phase_42LR_radians": 0.0
+    },
+    {
+      "time_sec": 1470,
+      "correlation_by_band": [
+        1.0,
+        0.001,
+        -0.977,
+        0.081,
+        -0.997,
+        -0.98
+      ],
+      "phase_42LR_radians": -0.0
+    },
+    {
+      "time_sec": 1500,
+      "correlation_by_band": [
+        1.0,
+        -0.037,
+        -0.981,
+        0.095,
+        -0.999,
+        -0.994
+      ],
+      "phase_42LR_radians": -0.0
+    },
+    {
+      "time_sec": 1530,
+      "correlation_by_band": [
+        1.0,
+        -0.065,
+        -0.981,
+        0.076,
+        -0.999,
+        -0.994
+      ],
+      "phase_42LR_radians": 0.0
+    },
+    {
+      "time_sec": 1560,
+      "correlation_by_band": [
+        1.0,
+        0.034,
+        -0.965,
+        0.13,
+        -0.998,
+        -0.99
+      ],
+      "phase_42LR_radians": 0.0
+    },
+    {
+      "time_sec": 1590,
+      "correlation_by_band": [
+        1.0,
+        -0.045,
+        -0.977,
+        0.076,
+        -0.998,
+        -0.987
+      ],
+      "phase_42LR_radians": -0.0
+    },
+    {
+      "time_sec": 1620,
+      "correlation_by_band": [
+        1.0,
+        -0.047,
+        -0.984,
+        0.081,
+        -0.999,
+        -0.994
+      ],
+      "phase_42LR_radians": 0.0
+    },
+    {
+      "time_sec": 1650,
+      "correlation_by_band": [
+        1.0,
+        -0.05,
+        -0.98,
+        0.1,
+        -0.999,
+        -0.993
+      ],
+      "phase_42LR_radians": 0.0
+    },
+    {
+      "time_sec": 1680,
+      "correlation_by_band": [
+        1.0,
+        0.037,
+        -0.971,
+        0.078,
+        -0.998,
+        -0.991
+      ],
+      "phase_42LR_radians": -0.0
+    },
+    {
+      "time_sec": 1710,
+      "correlation_by_band": [
+        1.0,
+        0.039,
+        -0.912,
+        0.369,
+        -0.989,
+        -0.931
+      ],
+      "phase_42LR_radians": -0.0
+    },
+    {
+      "time_sec": 1740,
+      "correlation_by_band": [
+        0.999,
+        0.899,
+        0.965,
+        0.956,
+        0.969,
+        0.953
+      ],
+      "phase_42LR_radians": 0.001
+    },
+    {
+      "time_sec": 1770,
+      "correlation_by_band": [
+        0.982,
+        0.015,
+        0.033,
+        0.408,
+        0.009,
+        -0.001
+      ],
+      "phase_42LR_radians": -0.014
+    },
+    {
+      "time_sec": 1800,
+      "correlation_by_band": [
+        0.984,
+        0.881,
+        0.989,
+        0.949,
+        0.998,
+        1.0
+      ],
+      "phase_42LR_radians": 0.016
+    },
+    {
+      "time_sec": 1830,
+      "correlation_by_band": [
+        0.98,
+        0.758,
+        0.939,
+        0.898,
+        0.998,
+        1.0
+      ],
+      "phase_42LR_radians": -0.018
+    },
+    {
+      "time_sec": 1860,
+      "correlation_by_band": [
+        0.982,
+        0.109,
+        0.633,
+        0.48,
+        0.328,
+        0.616
+      ],
+      "phase_42LR_radians": 0.009
+    },
+    {
+      "time_sec": 1890,
+      "correlation_by_band": [
+        0.991,
+        0.128,
+        0.79,
+        0.525,
+        0.656,
+        0.836
+      ],
+      "phase_42LR_radians": -0.001
+    },
+    {
+      "time_sec": 1920,
+      "correlation_by_band": [
+        0.992,
+        0.154,
+        0.842,
+        0.524,
+        0.661,
+        0.845
+      ],
+      "phase_42LR_radians": 0.001
+    },
+    {
+      "time_sec": 1950,
+      "correlation_by_band": [
+        0.992,
+        0.016,
+        0.048,
+        0.443,
+        -0.001,
+        0.002
+      ],
+      "phase_42LR_radians": -0.004
+    },
+    {
+      "time_sec": 1980,
+      "correlation_by_band": [
+        0.993,
+        0.02,
+        0.043,
+        0.448,
+        -0.009,
+        0.002
+      ],
+      "phase_42LR_radians": 0.002
+    },
+    {
+      "time_sec": 2010,
+      "correlation_by_band": [
+        0.992,
+        0.022,
+        0.037,
+        0.443,
+        -0.002,
+        0.003
+      ],
+      "phase_42LR_radians": -0.004
+    },
+    {
+      "time_sec": 2040,
+      "correlation_by_band": [
+        0.991,
+        -0.005,
+        0.197,
+        0.452,
+        0.065,
+        0.227
+      ],
+      "phase_42LR_radians": 0.003
+    },
+    {
+      "time_sec": 2070,
+      "correlation_by_band": [
+        0.992,
+        0.05,
+        0.498,
+        0.478,
+        0.319,
+        0.656
+      ],
+      "phase_42LR_radians": 0.003
+    },
+    {
+      "time_sec": 2100,
+      "correlation_by_band": [
+        0.993,
+        0.065,
+        0.736,
+        0.495,
+        0.375,
+        0.709
+      ],
+      "phase_42LR_radians": 0.0
+    },
+    {
+      "time_sec": 2130,
+      "correlation_by_band": [
+        0.992,
+        0.015,
+        0.231,
+        0.44,
+        -0.004,
+        0.038
+      ],
+      "phase_42LR_radians": -0.008
+    },
+    {
+      "time_sec": 2160,
+      "correlation_by_band": [
+        0.992,
+        0.739,
+        0.959,
+        0.856,
+        0.995,
+        0.999
+      ],
+      "phase_42LR_radians": -0.002
+    },
+    {
+      "time_sec": 2190,
+      "correlation_by_band": [
+        0.044,
+        -0.009,
+        -0.055,
+        -0.023,
+        -0.113,
+        -0.404
+      ],
+      "phase_42LR_radians": -1.977
+    }
+  ]
+}

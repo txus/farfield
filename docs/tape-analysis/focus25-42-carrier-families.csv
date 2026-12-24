@@ -1,0 +1,19 @@
+<PARSED TEXT FOR SHEET: 1 / 1 TABS
+TAB NAME: docs--tape-analysis--focus25-42-carrier-families.csv>
+index,focus,variant,beat_hz,L_R_carriers,confidence,relationship,notes,source_url
+0,F21,Prior measured tape,16 Hz,592 L / 608 R; 747 L / 763 R; 892 L / 908 R,Measured existing Farfield preset,Prior-Focus reference,600/755/900 nominal centers,https://github.com/txus/farfield/blob/main/presets/focus-21.yaml
+1,F23,Prior LL Intro source,4.0 Hz,597.94 L / 601.94 R; 752.88 L / 756.88 R; 897.88 L / 901.88 R,Source-measured prior upload,Inherited by later levels,Centers 600/755/900; different 4Hz beat,https://github.com/txus/farfield/pull/4
+2,F25,Both LL variants,0.75 Hz,≈49.74 L / 50.49 R,Source-measured,Inherited (F21 and F23),Not distinctive by itself,
+3,F25,Both LL variants,~4.0 Hz,≈597.94/601.94; ≈752.9/756.9; ≈897.9/901.9 (L/R),Source-measured,Inherited F23 high family,Detected through sustained later body,
+4,F25,Both LL variants,~4.0 Hz,≈501.94 L / 505.94 R (LLV ≈502.0 / 506.0),Source-measured in multiple held-out windows,Characteristic increase vs F23,F23 Intro lacks balanced persistent pair; F23 Free Flow has 502 L only,
+5,F27,"SLI, LL, LLV",~4.0 Hz,≈597.94/601.94; 752.9/756.9; 897.9/901.9 (L/R),Source-measured,Inherited F23 family,Strong across all F27 later sections,
+6,F27,"SLI, LL, LLV",~4.0 Hz,≈501.94 L / 505.94 R,Source-measured,Inherited F25 characteristic,Strong in SLI and LL; variable in LLV,
+7,F27,SLI strongest,~4.0 Hz,≈397.94 L / 401.94 R,Source-measured,F27-associated extra pair,Strong/steady in SLI; less stable in LL; weak or absent R in LLV,
+8,F27,SLI strongest,~1.5 Hz,≈199.22 L / 200.73 R,Source-measured but occupancy varies,Possible additional F27-associated pair,Present across SLI later windows; does NOT define all F27 recordings,
+9,F34–35,SLIIV Reset Freeflow = X27 Free Flow,Not a binaural beat,"≈60.25 Hz harmonic fundamental; ≈180.76, 301.27, 421.78, 542.29, 662.80, 783.31 Hz, etc.",Source-measured harmonic sequence,Distinct F34–35 free-flow audio feature,"Odd harmonics of ~60.253 Hz, strongly right-heavy; generator origin not established",
+10,F34–35,SLIIV Reset,No verified pair,Deep body ~74.5 dBFS total RMS; weak spectral content,Source-measured,Quiet sustained stage,Do not count near-noise-floor FFT peaks as deliberate oscillator grid,
+11,F34–45,X27 Intro,No verified pair,"Faint clusters ≈1432.8, 1434.3, 1437.3, 1441.8 Hz",Source-measured low absolute amplitude,Unresolved 1.43 kHz pattern,Line powers around -120 dBFS; could be modulation/mixing/codec artifacts,
+12,F42,SLIV Intro,0 Hz L/R difference,42.000 Hz shared L+R,Source-measured,Distinctive shared tone,"Mono/coherent tone, not 42 Hz binaural beat",
+13,F42,SLIV Intro,4.0 Hz,200 L/204 R; 254 L/250 R; 300 L/304 R,Source-measured,Different carrier polarity within group,Not the earlier 600/755/900 upper grid,
+14,F42,SLIV Intro,3.0 Hz,435 L/432 R; 867 L/864 R; 1299 L/1296 R,Source-measured,Distinct higher stack,2× and 3× harmonic-looking arrangement needs mechanism check,
+15,F42,SLIV Intro,≈7.5 Hz within-ear,≈396.25 and ≈403.75 Hz in both ears,Source-measured,Monaural/within-ear component,Do not mislabel as 7.5Hz binaural difference,
