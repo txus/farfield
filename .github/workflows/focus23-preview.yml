@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - name: Focused load and rendering checks
-        run: uv run python -m pytest -q tests/test_focus23_profiles.py
+        run: uv run python -m pytest -q tests/test_focus23_profiles.py tests/test_focus23_supplement.py
       - name: Install FFmpeg for optional 320 kbps MP3 copies
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Produce original procedural previews (no source audio)
@@ -38,6 +38,27 @@ jobs:
             uv run farfield describe "presets/${profile}.yaml" --duration 1:00 > ".farfield-work/focus23-preview/${profile}-description.txt"
             uv run farfield render "presets/${profile}.yaml" --duration 1:00 --seed 90210 --fade 2 -o ".farfield-work/focus23-preview/${profile}-60s.wav"
             ffmpeg -hide_banner -loglevel error -nostdin -y -i ".farfield-work/focus23-preview/${profile}-60s.wav" -c:a libmp3lame -b:a 320k -write_xing 0 ".farfield-work/focus23-preview/${profile}-60s-320cbr.mp3"
+          done
+          # Original-synthesis A/B hypotheses built FROM actual Farfield WAVs.
+          # Source recordings and privately sampled audio are never required.
+          for profile in focus-23-ll-intro focus-23-ll-free-flow; do
+            if [[ "$profile" == "focus-23-ll-intro" ]]; then
+              label=intro
+            else
+              label=free-flow
+            fi
+            for variant in tones all; do
+              suffix="$variant"
+              if [[ "$variant" == "all" ]]; then suffix=tones-and-background; fi
+              uv run python scripts/supplement_focus23_preview.py \\
+                --profile "$label" --variant "$variant" \\
+                --input ".farfield-work/focus23-preview/${profile}-60s.wav" \\
+                --output ".farfield-work/focus23-preview/${profile}-60s-${suffix}.wav"
+              ffmpeg -hide_banner -loglevel error -nostdin -y \\
+                -i ".farfield-work/focus23-preview/${profile}-60s-${suffix}.wav" \\
+                -c:a libmp3lame -b:a 320k \\
+                ".farfield-work/focus23-preview/${profile}-60s-${suffix}.mp3"
+            done
           done
           (cd .farfield-work/focus23-preview && sha256sum *.wav *.mp3 > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
