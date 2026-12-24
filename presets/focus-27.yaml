@@ -19,7 +19,9 @@ notes: |
   Hz upper carrier with +/-42 Hz symmetric sidebands (~9-10 dB down),
   and sideband phase closure near zero: evidence of 42 Hz amplitude
   modulation, NOT a 42 Hz binaural pair. Its left/right balance differs
-  by recording, so this single candidate uses a neutral ear balance.
+  by recording. Native-render calibration chooses the median across all
+  three sources, with a slight right tilt, rather than treating a single
+  recording as the universal stereo arrangement.
 
   Noise shape, ear balance and mixing levels are provisional. Different
   source versions have distinct upper-band covariance and output levels;
@@ -51,7 +53,8 @@ segments:
         level_db: -12.0
         pairs: [{left: 397.94, right: 401.94}]
       - name: source_shared_2397hz_am42
-        level_db: -28.0
+        level_db: -18.2
+        ear_levels_db: {left: -0.8, right: 0.8}
         pairs: [{mono: 2396.8}]
         tremolo: {rate_hz: 42.0, depth: 0.80}
     bed:
