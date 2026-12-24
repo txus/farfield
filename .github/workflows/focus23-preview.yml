@@ -50,13 +50,13 @@ jobs:
             for variant in tones all; do
               suffix="$variant"
               if [[ "$variant" == "all" ]]; then suffix=tones-and-background; fi
-              uv run python scripts/supplement_focus23_preview.py \\
-                --profile "$label" --variant "$variant" \\
-                --input ".farfield-work/focus23-preview/${profile}-60s.wav" \\
+              uv run python scripts/supplement_focus23_preview.py \
+                --profile "$label" --variant "$variant" \
+                --input ".farfield-work/focus23-preview/${profile}-60s.wav" \
                 --output ".farfield-work/focus23-preview/${profile}-60s-${suffix}.wav"
-              ffmpeg -hide_banner -loglevel error -nostdin -y \\
-                -i ".farfield-work/focus23-preview/${profile}-60s-${suffix}.wav" \\
-                -c:a libmp3lame -b:a 320k \\
+              ffmpeg -hide_banner -loglevel error -nostdin -y \
+                -i ".farfield-work/focus23-preview/${profile}-60s-${suffix}.wav" \
+                -c:a libmp3lame -b:a 320k \
                 ".farfield-work/focus23-preview/${profile}-60s-${suffix}.mp3"
             done
           done
