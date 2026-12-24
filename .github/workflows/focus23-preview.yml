@@ -1,0 +1,46 @@
+name: Focus 23 candidate listening previews
+
+on:
+  pull_request:
+    paths:
+      - 'presets/focus-23-ll-*.yaml'
+      - 'farfield/**'
+      - 'scripts/render_focus23_examples.sh'
+      - '.github/workflows/focus23-preview.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  native-audition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      BLIS_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      VECLIB_MAXIMUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Focused load and rendering checks
+        run: uv run python -m pytest -q tests/test_focus23_profiles.py
+      - name: Produce original procedural previews (no source audio)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .farfield-work/focus23-preview
+          for profile in focus-23-ll-intro focus-23-ll-free-flow; do
+            uv run farfield describe "presets/${profile}.yaml" --duration 1:00 > ".farfield-work/focus23-preview/${profile}-description.txt"
+            uv run farfield render "presets/${profile}.yaml" --duration 1:00 --seed 90210 --fade 2 -o ".farfield-work/focus23-preview/${profile}-60s.wav"
+            ffmpeg -hide_banner -loglevel error -nostdin -y -i ".farfield-work/focus23-preview/${profile}-60s.wav" -c:a libmp3lame -b:a 320k -write_xing 0 ".farfield-work/focus23-preview/${profile}-60s-320cbr.mp3"
+          done
+          (cd .farfield-work/focus23-preview && sha256sum *.wav *.mp3 > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: focus23-generated-previews
+          path: .farfield-work/focus23-preview/
+          if-no-files-found: error
+          retention-days: 7
