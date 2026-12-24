@@ -12,6 +12,8 @@ on:
       - 'farfield/**'
       - 'scripts/render_new_focus_previews.py'
       - 'tests/test_missing_focus_levels.py'
+      - 'tests/test_gaia_variants.py'
+      - 'scripts/audit_gaia_variants.py'
       - '.github/workflows/focus25-49-preview.yml'
 
 permissions:
@@ -31,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - name: Validate all six source-specific presets and ambient DSP
-        run: uv run python -m pytest -q tests/test_missing_focus_levels.py
+        run: uv run python -m pytest -q tests/test_missing_focus_levels.py tests/test_gaia_variants.py
       - name: Generate six native Farfield 60-second WAVs
         run: uv run python scripts/render_new_focus_previews.py --duration 60.0 --seed 90210
       - name: Install FFmpeg and encode 320 kbps MP3s
