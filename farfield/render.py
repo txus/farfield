@@ -469,7 +469,7 @@ def validate_timeline(timeline: Timeline) -> None:
                         f"highest carrier {highest:.1f} Hz exceeds the binaural "
                         f"fusion ceiling of {CARRIER_CEILING_HZ:.0f} Hz"
                     )
-                if highest >= min(sample_rate / 2.0, 20000.0):
+                if highest >= min(timeline.sample_rate / 2.0, 20000.0):
                     # A high mono component is valid only when it can be
                     # rendered below Nyquist and the 20 kHz audio limit.
                     raise ValueError(
