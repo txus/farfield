@@ -67,7 +67,7 @@ segments:
       algorithm: fft
       color: brown
       level_db: 9.0
-      shape: {peak_hz: 88.0, rise_db_per_decade: 16.0, fall_db_per_decade: -37.5}
+      shape: {peak_hz: 88.0, rise_db_per_decade: 16.0, fall_db_per_decade: -40.0}
       stereo:
         mode: independent
         interaural_level_db: 0.0
@@ -78,7 +78,7 @@ segments:
           - {band_hz: [1000.0, 2000.0], shared_fraction: 0.07}
           - {band_hz: [2000.0, 4000.0], shared_fraction: 0.33}
           - {band_hz: [4000.0, 8000.0], shared_fraction: 0.46}
-          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.28}
+          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.18}
     texture:
       band_hz: [1400.0, 7000.0]
       level_db: -24.0
