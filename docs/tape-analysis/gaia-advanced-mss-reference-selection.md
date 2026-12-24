@@ -45,6 +45,22 @@ Carrier numbers are **left/right frequencies in Hz**. The right-hand column expr
 
 **Provenance caution:** the F34/35 ~4/16.5-Hz family, F42 ~1.5/4/7.33-Hz family, and F49 ~0.3/1.5/4/10-Hz family each closely match subsets of Farfield's already measured **Focus 21 MSS** grid. This suggests reuse of source *families*, not new frequencies unique to the advanced Focus label, nor proof of byte-identical source masters. The different arrangements, time envelopes, carrier gains, stereo motion and noise processing still matter.
 
+### Partial stereo texture sharing (experimental DSP)
+
+The private Gaia source windows show positive L/R signed correlation in
+the 4–8 kHz background (approximately +0.45 for F27, F34/35 and F42;
+approximately +0.71 for the Step 10 F49 mix). The existing MSS
+`render_texture` deliberately uses *independent* L/R noise and therefore
+produced lower correlation in the native previews (~0.06–0.10) even when
+band loudness was similar. An opt-in `texture.shared_fraction` creates two
+partially correlated, still independently gain-swept noise streams. The
+default remains zero for bitwise compatibility with the existing MSS
+presets; proposed Gaia coefficients 0.46/0.47/0.46/0.72 are *starting*
+band-covariance fits, not proof of the original production method.
+The 7.5-second interaural-level motion remains controlled by the existing
+`texture.pan` law. Native-render covariance and held-out-window tests
+remain necessary.
+
 ### Measured time-domain stereo mechanisms
 
 - **30-second counter-rotation**: strong Fourier/ILD fits in the relevant theta and higher families. Levels move in opposite directions for the paired carrier members. Approximate fitted phases in current file timebase:

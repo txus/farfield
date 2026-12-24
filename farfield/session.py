@@ -134,6 +134,7 @@ class TextureSpec:
     surf_rate_hz: float | None = None
     surf_depth: float = 0.0
     surf_phase_deg: float = 0.0
+    shared_fraction: float = 0.0  # opt-in texture L/R correlation; 0 retains MSS default
 
 
 SAM_CARRIER_CEILING_HZ = 700.0
@@ -673,6 +674,9 @@ def _parse_texture(raw: Any, has_bed: bool) -> TextureSpec | None:
     phase_deg = float(pan["phase_deg"])
     if not math.isfinite(phase_deg):
         raise ValueError(f"texture pan phase_deg must be finite, got {phase_deg}")
+    shared_fraction = float(raw.get("shared_fraction", 0.0))
+    if not math.isfinite(shared_fraction) or not 0.0 <= shared_fraction <= 1.0:
+        raise ValueError("texture shared_fraction must be finite and in [0, 1]")
     surf_rate_hz = None
     surf_depth = 0.0
     surf_phase_deg = 0.0
@@ -699,6 +703,7 @@ def _parse_texture(raw: Any, has_bed: bool) -> TextureSpec | None:
         pan_period_s=period_s,
         pan_ild_amplitude_db=ild_amplitude_db,
         pan_phase_deg=phase_deg,
+        shared_fraction=shared_fraction,
         surf_rate_hz=surf_rate_hz,
         surf_depth=surf_depth,
         surf_phase_deg=surf_phase_deg,

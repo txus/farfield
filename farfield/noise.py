@@ -460,7 +460,10 @@ def render_texture(
     band-limited noise streams -> crossfade_stereo, RMS-normalized like
     render_bed.
 
-    Two streams, not one mono source panned. The MSS tape's moving band is
+    Two streams, not one mono source panned. By default they remain
+    independent; opt-in shared_fraction models partially correlated later
+    Gaia references without changing the measured MSS defaults.
+    The MSS tape's moving band is
     substantially DECORRELATED between the ears (measured magnitude-squared
     coherence 0.24-0.38 across 2.8-5.6 kHz, against a 0.05-0.15 floor
     elsewhere in the bed); a panned mono source would read close to 1.0
@@ -498,6 +501,13 @@ def render_texture(
         child2 = np.random.default_rng(rng.integers(2 ** 63))
     s1 = sosfilt(sos, child1.standard_normal(n_samples))
     s2 = sosfilt(sos, child2.standard_normal(n_samples))
+    # Original MSS texture remains exactly decorrelated by default.
+    # A Gaia reference may explicitly mix a shared fraction of the same
+    # band-limited stream into the other ear, while preserving each channel's
+    # 7.5-second time-varying ILD gain.
+    shared = float(getattr(spec, "shared_fraction", 0.0))
+    if shared > 0.0:
+        s2 = shared * s1 + np.sqrt(max(0.0, 1.0 - shared * shared)) * s2
 
     if getattr(spec, "surf_rate_hz", None) is not None:
         envelope = surf_envelope(

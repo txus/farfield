@@ -220,6 +220,7 @@ def test_gaia_profiles_share_measured_mss_stereo_motion(name: str) -> None:
     assert segment.texture is not None
     assert segment.texture.pan_period_s == pytest.approx(7.5)
     assert segment.texture.pan_ild_amplitude_db > 0
+    assert 0.40 <= segment.texture.shared_fraction <= 0.75
     assert any(group.rotation is not None and group.rotation.period_s == 30.0
                for group in segment.groups)
     assert segment.pink.stereo_mode == "independent"

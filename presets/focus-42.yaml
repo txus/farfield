@@ -84,5 +84,6 @@ segments:
     texture:
       band_hz: [1400.0, 7000.0]
       level_db: -26.0
+      shared_fraction: 0.46
       pan: {period_s: 7.5, ild_amplitude_db: 4.8, phase_deg: 146.0}
 emerge: false
