@@ -61,6 +61,17 @@ jobs:
             done
           done
           (cd .farfield-work/focus23-preview && sha256sum *.wav *.mp3 > SHA256SUMS.txt)
+      # Source files are existing public project material; this auxiliary
+      # artifact allows reproducible, version-pinned cross-focus comparison.
+      # It contains no private recordings or any generated audio.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: farfield-public-preset-inventory
+          path: |
+            presets/
+            docs/tape-analysis/*.json
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: focus23-generated-previews
