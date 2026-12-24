@@ -26,6 +26,15 @@ notes: |
   Tonal ratios and continuum are provisional. This is not an objective
   42 Hz binaural entrainment mapping; the 42 Hz line is a shared tone.
   See Draft PR #5 and source-only stereo phase measurements.
+  Alternative Gaia Step 9 (F42 and F49) contains strong MSS-like
+  ~1.5-Hz delta, ~4-Hz theta and ~7.33-Hz moving pairs, with 30-s
+  carrier rotation and 7.5-s texture. No comparable standalone shared
+  42-Hz line exceeded the local 12-dB prominence guard in its sampled
+  12:15-24:15 windows. Its quiet-section upper-band stereo phase is
+  positive, unlike SLIV's pronounced inversion. The present timeline
+  deliberately models SLIV, not a universal hybrid with Gaia.
+  See docs/tape-analysis/gaia-advanced-variant-audit.md.
+
 sample_rate: 44100
 output:
   peak_dbfs: -18.0

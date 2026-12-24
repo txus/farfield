@@ -33,6 +33,11 @@ notes: |
   a louder output peak (-32 dBFS) to allow phone listening; its absolute
   mastering level is not source-matched. Actual source-to-Farfield-render
   calibration remains necessary before a fidelity promotion.
+  Five later Gaia recordings supplied for F27/F34-35/F42/F49 do not
+  include a distinct F34-45 source. Gaia's Step 8 F34-35 recording
+  should not be substituted for this X27 F34-45 source. A single
+  evidence-limited source remains the basis of the present candidate.
+
 sample_rate: 44100
 default_total: "10:00"
 output:

@@ -31,6 +31,15 @@ notes: |
   and source-informed (not phase-identical). No private original samples,
   narration, earlier Focus buildup or exit are included. Source evidence
   and independently held-out windows are in the F49 research report.
+  Alternative Gaia Step 10 (Return to Wholeness) contains the MSS
+  48.85-L/49.15-R Hz ~0.30-Hz ground pair, plus ~1.5/4/10-Hz
+  carrier families, 30-s counter-rotation and a 7.5-s moving bed.
+  Its apparent 49-Hz peak is a RESOLVED 0.30-Hz stereo pair, not
+  the genuine SHARED 49.0-Hz spectral line present in the earlier
+  SLI/SLIV deep sources. It also lacks a comparably prominent
+  18.433/154.1-Hz mono family in the sampled core. This preset
+  remains an SLI/SLIV-specific representative. See the Gaia audit.
+
 sample_rate: 44100
 default_total: "17:00"
 output:

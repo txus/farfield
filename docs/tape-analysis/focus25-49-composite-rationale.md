@@ -118,3 +118,42 @@ AM-like ~2396.67 Hz shared tone and weak 3rd/5th harmonics. F42 has
 The high-ear splits exceed conventional binaural fusion; they are modeled
 procedurally using individually levelled shared mono oscillators. See
 `focus25-49-high-carrier-mechanism-audit.md` for source-backed details.
+
+## Additional Gaia-guided FLAC sources (December 24, 2026)
+
+Five user-provided 48-kHz, 24-bit stereo FLACs associated with Gaia Steps
+6–10 provide a **second acoustic production lineage** for several of these
+levels. Source-safe [full report](gaia-advanced-variant-audit.md),
+[carrier persistence](gaia-advanced-carrier-occupancy.csv),
+[30-s rotation fits](gaia-advanced-rotations.csv),
+[7.5-s texture fits](gaia-advanced-texture.csv) and
+[F27 high-carrier sidebands](gaia-advanced-f27-sidebands.csv) are included.
+
+All five have independently measurable **30-second counter-rotating
+carrier amplitude** and approximately **7.5-second, 3–6 kHz moving stereo
+texture** (about 4–5 dB ILD amplitude) in their steady sampled material.
+Their carrier families differ substantially from some older LL/SLI/SLIV
+recordings. In particular:
+
+- Gaia Step 8 / F34–35 includes MSS-like 4-Hz and 16.5-Hz stereo pairs;
+  the older SLIIV long Free Flow instead has a prominent ~2407-Hz
+  FM/PM-like high carrier with 60.25-Hz odd-harmonic material.
+- Gaia Step 9 / F42–49 uses the MSS-like 1.5/4/7.33-Hz families and
+  moving stereo; SLIV F42 has an independently verified shared 42-Hz
+  line and polarity-inverted upper background in its deeper material.
+- Gaia Step 10 / F49 uses a 48.85/49.15-Hz stereo **0.3-Hz beat**, plus
+  1.5/4/10-Hz pairs; the earlier SLI/SLIV F49 deep body is nearly mono,
+  including a different true **shared 49.0-Hz** line.
+- The new Gaia F27-related recordings show a different ~2349.3-Hz
+  carrier with ±42-Hz sidebands, whereas the earlier F27 recordings
+  have ~2396.7-Hz ±42-Hz sidebands. The shared spacing does not
+  establish identical complex modulation laws.
+- No additional direct F34–45 source was provided in this Gaia batch.
+
+These findings **strengthen the case for source-specific disclosure**, not
+for summing the incompatible signal grids in the same synthesis. The six
+existing YAMLs deliberately retain their previous reference lineages and
+their DSP parameters are unchanged by this research addendum. Native
+rendering, quantitative held-out tests for any later Gaia-informed
+synthesis change, and contributor listening remain required. No new
+presets, original FLACs, excerpts or narration are committed.

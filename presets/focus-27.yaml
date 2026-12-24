@@ -28,6 +28,15 @@ notes: |
   frequency-local stereo fractions below approximate an intermediate mix.
   Not a reconstructed original stem or a complete narrated progression.
   See research Draft PR #5 for comparative source-only evidence.
+  Additional Gaia Step 6/7 evidence (48-kHz stereo FLAC) reveals an alternate
+  ~390/394, 491.9/495.9, 585.3/589.3 and 989.75/985.75 Hz ~4-Hz grid,
+  with a separate ~2349.3-Hz high carrier and +/-42-Hz sidebands. It also
+  has 30-s counter-rotating carriers and a 7.5-s moving high-band texture.
+  Its high-carrier sideband phases are not as consistently AM-like as those
+  of the SLI/LL 2397-Hz family. These sources must NOT be indiscriminately
+  layered together; this single preset still represents the SLI/LL group.
+  See docs/tape-analysis/gaia-advanced-variant-audit.md.
+
 sample_rate: 44100
 default_total: "20:00"
 output:

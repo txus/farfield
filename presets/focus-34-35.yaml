@@ -31,6 +31,16 @@ notes: |
   this deliberately follows the longer, repeatable Free Flow structure.
   Relative levels and continuum are provisional; no source samples,
   narration, effects or transitions are included. See Draft PR #5.
+  A later Gaia Step 8 recording (Interdimensional Home) has a very
+  different production arrangement: MSS-like 194/198, 244.94/248.94,
+  291.66/295.66 Hz ~4-Hz pairs and 579.08/595.58, 775.74/792.25,
+  979.52/996.02 Hz ~16.5-Hz beta pairs, with 30-s counter-rotation
+  and 7.5-s high-band texture. The old long Free Flow's dominant
+  ~2407-Hz FM/PM-like layer is not established in this Gaia midsection.
+  The two versions cannot be declared one invariant original signal.
+  This profile deliberately remains tied to the earlier long Free Flow
+  source; Gaia details are in gaia-advanced-variant-audit.md.
+
 sample_rate: 44100
 default_total: "20:00"
 output:
