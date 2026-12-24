@@ -41,6 +41,22 @@ For the selected fit-window reference minutes, the combined tones+background pro
 | 4–8 kHz | +0.4 / +1.0 dB | −0.1 / +0.4 dB |
 | 8–16 kHz | 0.0 / −0.2 dB | −0.3 / −0.5 dB |
 
+A second fit iterated the upper-band shared fraction and residual 4–8 kHz
+balance, still using only the two preselected fitting windows. Its diagnostic
+measurements used *independently generated* source-safe noise and the native
+Farfield WAVs. No source phases or source samples entered the new audio.
+
+| Fitting interval | Source 8–16 kHz L/R correlation | Enhanced 8–16 kHz L/R correlation | Enhanced 8–16 kHz RMS error L/R | Enhanced 4–8 kHz RMS error L/R |
+| --- | ---: | ---: | --- | --- |
+| Intro, 22:00–23:00 | 0.841 | **0.849** | −0.03 / −0.01 dB | +0.11 / +0.41 dB |
+| Free Flow, 25:00–26:00 | 0.852 | **0.857** | −0.01 / +0.03 dB | +0.08 / +0.19 dB |
+
+This refined shared-band model is a promising match for one measure of stereo
+covariance; 4–8 kHz correlations still differ (Intro source 0.046, experimental
+0.083; Free Flow source 0.049, experimental 0.099). These are **training
+windows**, not held-out proof of acoustic equivalence. Test a second interval
+without further fitting before promoting the model.
+
 This is promising band-RMS agreement for the reference intervals, **not** proof that the upper signal is noise, that its phases or time behavior match the originals, or that the sound is subjectively identical. The unmodified 20–40 Hz output is still ~10–12 dB too strong; source/renders differ in other tonal and timing details. The **right-ear Free Flow upper carrier candidates are intermittent** and should not be promoted to persistent measured pairs without further work.
 
 ## How to reproduce against native Farfield WAVs
