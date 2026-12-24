@@ -1156,7 +1156,17 @@ def load_session_dict(
     segments: list[Segment] = []
     for raw in raw_segments:
         raw_groups = raw.get("groups") or []
-        if not raw_groups:
+        ambient_only = raw.get("ambient_only", False)
+        if type(ambient_only) is not bool:
+            raise ValueError("ambient_only must be true or false")
+        if ambient_only:
+            # Explicit opt-in only: older configurations with missing/empty
+            # groups must continue to fail instead of silently losing tones.
+            if raw_groups:
+                raise ValueError("ambient_only cannot contain tone groups")
+            if "bed" not in raw and "pink" not in raw:
+                raise ValueError("ambient_only requires a noise bed")
+        elif not raw_groups:
             raise ValueError("every segment needs at least one group")
         raw_duration = raw.get("duration")
         duration_s = (
@@ -1191,6 +1201,8 @@ def load_session_dict(
 
     emerge = _parse_emerge(data.get("emerge"))
     if emerge is not None:
+        if not segments[-1].groups:
+            raise ValueError("emerge requires a tone group in the final segment")
         primary = max(segments[-1].groups, key=lambda g: g.level_db)
         if primary.sam is not None:
             raise ValueError(

@@ -1,0 +1,52 @@
+name: focus-34-35
+title: "Focus 34–35 — Free Flow harmonic core (best-effort, unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. One illustrative quiet 20-minute Free Flow
+  reconstruction, anchored to the SLIIV Reset Freeflow / X27 Free Flow
+  source. Those differently encoded MP3s decode to identical samples and
+  are ONE independent acoustic observation, not two confirmations.
+  Target sound begins around 15:18-15:30 and changes around 43:36-43:50.
+
+  An approximately 60.253 Hz fundamental with strong odd harmonics
+  at ~180.76, 301.27, 421.78, 542.29, 662.80 and 783.31 Hz appears
+  especially on the RIGHT. The groups below are level-controlled members
+  of a single observed harmonic series, NOT separately verified binaural
+  generators. These lines may originate in the production/recording chain.
+  Their left/right offsets are approximations to the large measured ILD.
+
+  The shorter SLIIV Reset source enters an even quieter, differently
+  decorrelated section around 20:40 and does NOT corroborate the harmonic
+  train. One preset cannot be a faithful representation of both versions;
+  this deliberately follows the longer, repeatable Free Flow structure.
+  Relative levels and continuum are provisional; no source samples,
+  narration, effects or transitions are included. See Draft PR #5.
+sample_rate: 44100
+default_total: "20:00"
+output:
+  peak_dbfs: -29.0
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - {name: harmonic_1_60hz, level_db: -4.0, ear_levels_db: {left: -10.0, right: 10.0}, pairs: [{mono: 60.253}]}
+      - {name: harmonic_3_180hz, level_db: 0.0, ear_levels_db: {left: -11.0, right: 11.0}, pairs: [{mono: 180.759}]}
+      - {name: harmonic_5_301hz, level_db: -9.0, ear_levels_db: {left: -10.0, right: 10.0}, pairs: [{mono: 301.265}]}
+      - {name: harmonic_7_422hz, level_db: -15.0, ear_levels_db: {left: -7.0, right: 7.0}, pairs: [{mono: 421.771}]}
+      - {name: harmonic_9_542hz, level_db: -20.0, ear_levels_db: {left: -4.0, right: 4.0}, pairs: [{mono: 542.277}]}
+      - {name: harmonic_11_663hz, level_db: -22.0, ear_levels_db: {left: -6.0, right: 6.0}, pairs: [{mono: 662.783}]}
+      - {name: harmonic_13_783hz, level_db: -24.0, ear_levels_db: {left: -4.0, right: 4.0}, pairs: [{mono: 783.289}]}
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: -12.0
+      shape: {peak_hz: 80.0, rise_db_per_decade: 8.0, fall_db_per_decade: -23.0}
+      stereo:
+        mode: independent
+        interaural_level_db: 0.6
+        correlated_bands:
+          - {band_hz: [500.0, 2000.0], shared_fraction: 0.63}
+          - {band_hz: [2000.0, 8000.0], shared_fraction: 0.95}
+          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.85}
+emerge: false

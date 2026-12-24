@@ -1,0 +1,52 @@
+name: focus-49
+title: "Focus 49 — mono-dominant core (best-effort, unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. One 17-minute mono-dominant synthesis sketch
+  from both SLI Freeflow 49 and SLIV Intro F49. Original stereo MP3 SHA256:
+  SLI 7bbf64126b7fa3b6fe6bd0faed04b0780ef6d57942210adf7520e11ef5369f4b
+  SLIV d71af9a2c3b05da237dc77adf894d6f215fc32e4593fb81ec58c7585a0db1bfc.
+  Coarse acoustic onset after earlier F42-like material: ~16:44-16:48 SLI,
+  ~19:40-19:44 SLIV; stable sections run until ~34:20-34:30. These are
+  independently measured acoustic boundaries, NOT spoken transition cues.
+
+  Both late sections are almost perfectly shared between ears below 2 kHz
+  and in 4-16 kHz. The SLI source has a stable ~49 Hz shared component;
+  it is substantially weaker in SLIV. Both carry nearly mono spectral
+  structures near 18.43 and 154.1 Hz. The groups here are low-level
+  source-associated spectral proxies, NOT established original separate
+  oscillators. In particular neither 49 Hz nor 18.43 Hz is a verified
+  BINAURAL BEAT because the same frequencies occur in both ears.
+
+  The two recordings differ roughly 8 dB in their stable deep-body RMS,
+  so this intentionally uses a representative continuum/tone balance,
+  not a numerical average of source waveforms. Band sharing is synthetic
+  and source-informed (not phase-identical). No private original samples,
+  narration, earlier Focus buildup or exit are included. Source evidence
+  and independently held-out windows are in the F49 research report.
+sample_rate: 44100
+default_total: "17:00"
+output:
+  peak_dbfs: -21.0
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - {name: shared_low_18p43_source_proxy, level_db: 0.0, pairs: [{mono: 18.433}]}
+      - {name: shared_mid_154p1_source_proxy, level_db: -2.0, pairs: [{mono: 154.100}]}
+      - {name: shared_49hz_weak_variant_proxy, level_db: -10.0, pairs: [{mono: 49.000}]}
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: 14.0
+      shape: {peak_hz: 150.0, rise_db_per_decade: 12.0, fall_db_per_decade: -28.0}
+      stereo:
+        mode: independent
+        interaural_level_db: 0.0
+        correlated_bands:
+          - {band_hz: [20.0, 2000.0], shared_fraction: 0.999}
+          - {band_hz: [2000.0, 4000.0], shared_fraction: 0.60}
+          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.997}
+          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.98}
+emerge: false

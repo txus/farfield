@@ -1,0 +1,63 @@
+name: Focus 25–49 generated audition previews
+
+on:
+  pull_request:
+    paths:
+      - 'presets/focus-25.yaml'
+      - 'presets/focus-27.yaml'
+      - 'presets/focus-34-35.yaml'
+      - 'presets/focus-34-45.yaml'
+      - 'presets/focus-42.yaml'
+      - 'presets/focus-49.yaml'
+      - 'farfield/**'
+      - 'scripts/render_new_focus_previews.py'
+      - 'tests/test_missing_focus_levels.py'
+      - '.github/workflows/focus25-49-preview.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  focused-and-previews:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      BLIS_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Validate all six source-specific presets and ambient DSP
+        run: uv run python -m pytest -q tests/test_missing_focus_levels.py
+      - name: Generate six native Farfield 60-second WAVs
+        run: uv run python scripts/render_new_focus_previews.py --duration 60.0 --seed 90210
+      - name: Install FFmpeg and encode 320 kbps MP3s
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          for wav in .farfield-work/new-focus-previews/*.wav; do
+            ffmpeg -nostdin -hide_banner -loglevel error -y \
+              -i "$wav" -c:a libmp3lame -b:a 320k \
+              "${wav%.wav}-320cbr.mp3"
+          done
+          (cd .farfield-work/new-focus-previews && sha256sum *.wav *.mp3 > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: focus25-49-generated-MP3-previews
+          path: |
+            .farfield-work/new-focus-previews/*.mp3
+            .farfield-work/new-focus-previews/manifest.json
+            .farfield-work/new-focus-previews/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: focus25-49-generated-WAV-previews
+          path: .farfield-work/new-focus-previews/*.wav
+          if-no-files-found: error
+          retention-days: 7

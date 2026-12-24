@@ -1,0 +1,59 @@
+name: focus-27
+title: "Focus 27 — composite SLI/LL core (best-effort, unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Single representative 20-minute stationary
+  Focus 27 candidate based on SLI Free Flow, LL Free Flow and LLV Intro.
+  Acoustically identified starts: SLI 12:12-12:24, LL 15:28-15:40,
+  LLV 15:20-15:32. The earlier-level ground, high ~4 Hz triad and
+  502/506 Hz Focus 25-associated pair continue into the target section.
+
+  The additional 397.94/401.94 Hz approximately 4 Hz pair is especially
+  evident in SLI, somewhat weaker/intermittent in LL, and less well
+  supported on the right in LLV. Included as an F27-associated
+  source-informed representative, NOT claimed equally constant in every
+  recording. A ~199.22/200.73 Hz pair seen in SLI is omitted because its
+  right member is not consistently supported across the LL recordings.
+
+  Noise shape, ear balance and mixing levels are provisional. Different
+  source versions have distinct upper-band covariance and output levels;
+  frequency-local stereo fractions below approximate an intermediate mix.
+  Not a reconstructed original stem or a complete narrated progression.
+  See research Draft PR #5 for comparative source-only evidence.
+sample_rate: 44100
+default_total: "20:00"
+output:
+  peak_dbfs: -16.0
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: inherited_subdelta
+        level_db: 0.0
+        pairs: [{left: 49.745, right: 50.495}]
+      - name: inherited_upper_theta_triad
+        level_db: -11.0
+        pairs:
+          - {left: 597.94, right: 601.94}
+          - {left: 752.90, right: 756.90}
+          - {left: 897.90, right: 901.90}
+      - name: inherited_focus25_502_506
+        level_db: -9.0
+        pairs: [{left: 501.94, right: 505.94}]
+      - name: focus27_associated_398_402
+        level_db: -12.0
+        pairs: [{left: 397.94, right: 401.94}]
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: 10.0
+      shape: {peak_hz: 90.0, rise_db_per_decade: 12.0, fall_db_per_decade: -30.0}
+      stereo:
+        mode: independent
+        interaural_level_db: -0.8
+        correlated_bands:
+          - {band_hz: [2000.0, 4000.0], shared_fraction: 0.25}
+          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.15}
+          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.84}
+emerge: false

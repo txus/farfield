@@ -16,6 +16,7 @@ PATENT = ["sleep-90", "wake", "sam-gamma"]
 BEST_EFFORT = [
     "focus-11-gamma-pink", "focus-11-gamma-theta-pink", "focus-11-older-flac",
     "focus-18-hl-intro", "focus-18-heart-space",
+    "focus-25", "focus-27", "focus-34-35", "focus-34-45", "focus-42", "focus-49",
 ]
 
 

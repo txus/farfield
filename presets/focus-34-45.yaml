@@ -1,0 +1,40 @@
+name: focus-34-45
+title: "Focus 34–45 — quiet ambient core (best-effort, unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. One 10-minute quiet ambient approximation to
+  X27 Intro F34–45, whose distinctive deep section spans approximately
+  20:50-31:02 of the decoded source. The target is dominated by a marked
+  level reduction and a frequency-dependent stereo continuum rather than
+  any responsibly verified sustained binaural carrier pair.
+
+  Clusters near 1.43 kHz occur at ~-120 dBFS in the original and may be
+  source processing/MP3 sidebands; NO synthetic tone is assigned to them.
+  This uses an explicit opt-in ambient_only segment (no dummy oscillators)
+  with a low-level shaped noise bed and frequency-local stereo covariance.
+  It is not silence and is not a sampled copy or full guided progression.
+
+  An independent high-band source check gives 2-8 kHz correlation about
+  +0.94, 8-16 kHz correlation about +0.26, and a slightly right-heavy
+  top band. Source-derived correlations are modeled approximately, not
+  claimed to identify the original synthesis process. See Draft PR #5.
+sample_rate: 44100
+default_total: "10:00"
+output:
+  peak_dbfs: -32.0
+segments:
+  - duration: hold
+    ambient_only: true
+    groups: []
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: -18.0
+      shape: {peak_hz: 90.0, rise_db_per_decade: 8.0, fall_db_per_decade: -23.0}
+      stereo:
+        mode: independent
+        interaural_level_db: -0.5
+        correlated_bands:
+          - {band_hz: [2000.0, 8000.0], shared_fraction: 0.94}
+          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.26}
+emerge: false

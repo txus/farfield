@@ -1,0 +1,85 @@
+name: focus-42
+title: "Focus 42 — timed stereo-polarity core (best-effort, unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. One timeline-preserving ~19-minute source-body
+  experiment based on SLIV Intro F42 after its ~16:32-16:48 acoustic
+  transition. The 42.000 Hz line is COHERENT IN BOTH EARS, not a 42 Hz
+  binaural difference. Additional source pairs are ~200/204, 254/250,
+  300/304 (4 Hz) and ~435/432, 867/864, 1299/1296 (3 Hz).
+  The 396.25/403.75 Hz lines are in BOTH ears, a within-ear 7.5 Hz
+  spacing rather than evidence of a binaural 7.5 Hz oscillator.
+
+  Deep-section stereo processing is NONSTATIONARY. The source's broad
+  500-2000 and upper 4-16 kHz background is almost in phase around 18-19
+  minutes, inverted around 20:00-28:30, then returns to largely positive
+  covariance at 29-36 minutes. The three segments below reproduce that
+  coarse shared-polarity sequence using independent noise with opt-in
+  frequency-local sharing/inversion, and are intentionally NOT a single
+  fixed-stereo hold. They do NOT reproduce exact source phase, narration,
+  time-varying music or the original correlated samples.
+
+  Tonal ratios and continuum are provisional. This is not an objective
+  42 Hz binaural entrainment mapping; the 42 Hz line is a shared tone.
+  See Draft PR #5 and source-only stereo phase measurements.
+sample_rate: 44100
+output:
+  peak_dbfs: -18.0
+defaults:
+  harmonics: [1.0]
+segments:
+  # ~source 16:40-19:40: mostly in-phase high background
+  - duration: "3:10"
+    overlap: "0:10"
+    groups: &groups
+      - {name: mono42, level_db: 0.0, pairs: [{mono: 42.0}]}
+      - {name: theta_200_204, level_db: -26.0, pairs: [{left: 200.0, right: 204.0}]}
+      - {name: theta_254_250_reversed, level_db: -27.0, pairs: [{left: 254.0, right: 250.0}]}
+      - {name: theta_300_304, level_db: -27.0, pairs: [{left: 300.0, right: 304.0}]}
+      - {name: low_beta_435_432, level_db: -48.0, pairs: [{left: 435.0, right: 432.0}]}
+      - {name: low_beta_867_864, level_db: -50.0, pairs: [{left: 867.0, right: 864.0}]}
+      - {name: low_beta_1299_1296, level_db: -52.0, pairs: [{left: 1299.0, right: 1296.0}]}
+      - {name: within_ear_7p5, level_db: -45.0, pairs: [{mono: 396.25}, {mono: 403.75}]}
+    bed: &positive_bed
+      algorithm: fft
+      color: brown
+      level_db: -11.0
+      shape: {peak_hz: 88.0, rise_db_per_decade: 12.0, fall_db_per_decade: -24.0}
+      stereo:
+        mode: independent
+        interaural_level_db: 0.0
+        correlated_bands:
+          - {band_hz: [500.0, 2000.0], shared_fraction: 0.97}
+          - {band_hz: [2000.0, 4000.0], shared_fraction: 0.15}
+          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.995}
+          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.99}
+
+  # ~source 19:40-28:40: inverted upper/mid stereo background, shared 42Hz tone
+  - duration: "9:10"
+    overlap: "0:10"
+    groups: *groups
+    bed:
+      <<: *positive_bed
+      stereo:
+        mode: independent
+        interaural_level_db: 0.0
+        correlated_bands:
+          - {band_hz: [500.0, 2000.0], shared_fraction: 0.98, shared_polarity: -1}
+          - {band_hz: [2000.0, 4000.0], shared_fraction: 0.08}
+          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.995, shared_polarity: -1}
+          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.99, shared_polarity: -1}
+
+  # ~source 28:40-36:00: predominantly positive, less consistently shared
+  - duration: "7:20"
+    groups: *groups
+    bed:
+      <<: *positive_bed
+      stereo:
+        mode: independent
+        interaural_level_db: 0.0
+        correlated_bands:
+          - {band_hz: [500.0, 2000.0], shared_fraction: 0.72}
+          - {band_hz: [2000.0, 4000.0], shared_fraction: 0.12}
+          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.70}
+          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.74}
+emerge: false
