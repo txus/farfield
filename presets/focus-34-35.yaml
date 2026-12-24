@@ -8,12 +8,22 @@ notes: |
   are ONE independent acoustic observation, not two confirmations.
   Target sound begins around 15:18-15:30 and changes around 43:36-43:50.
 
+  A higher-frequency re-audit also found a much stronger shared tone
+  near 2407 Hz in the long Free Flow, with +/-42.12 Hz sidebands whose
+  complex-product phase closure is approximately 177 degrees in both
+  ears, unlike the near-zero AM-like closure in the shorter Reset (near
+  2397 Hz). This suggests FM/phase modulation mixed with a small AM
+  component. A provisional 42.12 Hz frequency LFO is included for the
+  representative long Free Flow, without asserting the original mechanism.
+
   An approximately 60.253 Hz fundamental with strong odd harmonics
   at ~180.76, 301.27, 421.78, 542.29, 662.80 and 783.31 Hz appears
   especially on the RIGHT. The groups below are level-controlled members
   of a single observed harmonic series, NOT separately verified binaural
   generators. These lines may originate in the production/recording chain.
-  Their left/right offsets are approximations to the large measured ILD.
+  Their left/right offsets are approximations to the large measured ILD,
+  now attenuated relative to the dominant high carrier; the earlier
+  candidate gave this low harmonic train far too much energy.
 
   The shorter SLIIV Reset source enters an even quieter, differently
   decorrelated section around 20:40 and does NOT corroborate the harmonic
@@ -30,17 +40,22 @@ defaults:
 segments:
   - duration: hold
     groups:
-      - {name: harmonic_1_60hz, level_db: -4.0, ear_levels_db: {left: -10.0, right: 10.0}, pairs: [{mono: 60.253}]}
-      - {name: harmonic_3_180hz, level_db: 0.0, ear_levels_db: {left: -11.0, right: 11.0}, pairs: [{mono: 180.759}]}
-      - {name: harmonic_5_301hz, level_db: -9.0, ear_levels_db: {left: -10.0, right: 10.0}, pairs: [{mono: 301.265}]}
-      - {name: harmonic_7_422hz, level_db: -15.0, ear_levels_db: {left: -7.0, right: 7.0}, pairs: [{mono: 421.771}]}
-      - {name: harmonic_9_542hz, level_db: -20.0, ear_levels_db: {left: -4.0, right: 4.0}, pairs: [{mono: 542.277}]}
-      - {name: harmonic_11_663hz, level_db: -22.0, ear_levels_db: {left: -6.0, right: 6.0}, pairs: [{mono: 662.783}]}
-      - {name: harmonic_13_783hz, level_db: -24.0, ear_levels_db: {left: -4.0, right: 4.0}, pairs: [{mono: 783.289}]}
+      - name: shared_high_2407hz_mixed_modulation
+        level_db: 0.0
+        pairs: [{mono: 2407.0}]
+        fm: {rate_hz: 42.12, deviation_hz: 27.0, phase_deg: 0.0}
+        tremolo: {rate_hz: 42.12, depth: 0.18}
+      - {name: harmonic_1_60hz, level_db: -28.0, ear_levels_db: {left: -10.0, right: 10.0}, pairs: [{mono: 60.253}]}
+      - {name: harmonic_3_180hz, level_db: -26.0, ear_levels_db: {left: -11.0, right: 11.0}, pairs: [{mono: 180.759}]}
+      - {name: harmonic_5_301hz, level_db: -36.0, ear_levels_db: {left: -10.0, right: 10.0}, pairs: [{mono: 301.265}]}
+      - {name: harmonic_7_422hz, level_db: -38.0, ear_levels_db: {left: -7.0, right: 7.0}, pairs: [{mono: 421.771}]}
+      - {name: harmonic_9_542hz, level_db: -40.0, ear_levels_db: {left: -4.0, right: 4.0}, pairs: [{mono: 542.277}]}
+      - {name: harmonic_11_663hz, level_db: -35.0, ear_levels_db: {left: -6.0, right: 6.0}, pairs: [{mono: 662.783}]}
+      - {name: harmonic_13_783hz, level_db: -38.0, ear_levels_db: {left: -4.0, right: 4.0}, pairs: [{mono: 783.289}]}
     bed:
       algorithm: fft
       color: brown
-      level_db: -12.0
+      level_db: -40.0
       shape: {peak_hz: 80.0, rise_db_per_decade: 8.0, fall_db_per_decade: -23.0}
       stereo:
         mode: independent

@@ -7,6 +7,10 @@ notes: |
   transition. The 42.000 Hz line is COHERENT IN BOTH EARS, not a 42 Hz
   binaural difference. Additional source pairs are ~200/204, 254/250,
   300/304 (4 Hz) and ~435/432, 867/864, 1299/1296 (3 Hz).
+  A much higher ~3024 Hz RIGHT-weighted and ~3066 Hz LEFT-weighted
+  pair is also measurable (~42 Hz separation), but the 3 kHz carriers
+  exceed Farfield's binaural-fusion ceiling. They are represented as
+  separate gain-offset *mono* tones rather than a claimed fused beat.
   The 396.25/403.75 Hz lines are in BOTH ears, a within-ear 7.5 Hz
   spacing rather than evidence of a binaural 7.5 Hz oscillator.
 
@@ -40,6 +44,8 @@ segments:
       - {name: low_beta_867_864, level_db: -50.0, pairs: [{left: 867.0, right: 864.0}]}
       - {name: low_beta_1299_1296, level_db: -52.0, pairs: [{left: 1299.0, right: 1296.0}]}
       - {name: within_ear_7p5, level_db: -45.0, pairs: [{mono: 396.25}, {mono: 403.75}]}
+      - {name: high_3024_right_weighted, level_db: -49.0, ear_levels_db: {left: -6.0, right: 6.0}, pairs: [{mono: 3024.0}]}
+      - {name: high_3066_left_weighted, level_db: -49.0, ear_levels_db: {left: 6.0, right: -6.0}, pairs: [{mono: 3066.0}]}
     bed: &positive_bed
       algorithm: fft
       color: brown

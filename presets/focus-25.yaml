@@ -13,6 +13,12 @@ notes: |
   Hz approximately 4 Hz pair is present in later windows; this is the
   source-backed distinctive addition represented here.
 
+  Both later-stage F25 sources also contain a stable near-mono ~2015.8 Hz
+  carrier with almost symmetric +/-36 Hz sidebands about 8.0-8.4 dB down.
+  Complex-sideband phase closure is near 0 degrees in both recordings,
+  consistent with 36 Hz amplitude modulation (NOT a 36 Hz binaural pair).
+  This low-level shared carrier is represented with optional tremolo.
+
   The relative tone levels, noise curve, fractional interaural sharing and
   acoustic output gain are provisional modeling parameters, not independently
   measured synthesizer settings. An opt-in frequency-local stereo bed reflects
@@ -40,6 +46,11 @@ segments:
       - name: focus25_associated_502_506
         level_db: -10.0
         pairs: [{left: 501.94, right: 505.94}]
+      - name: shared_2016hz_am36
+        level_db: -28.0
+        ear_levels_db: {left: -1.5, right: 1.5}
+        pairs: [{mono: 2015.8}]
+        tremolo: {rate_hz: 36.0, depth: 0.88}
     bed:
       algorithm: fft
       color: brown

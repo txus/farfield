@@ -94,6 +94,19 @@ class Rotation:
 
 
 @dataclass(frozen=True)
+class CarrierFm:
+    """Sinusoidal frequency modulation shared by a tone group's voices.
+
+    Instantaneous carrier frequency = base + deviation_hz*sin(2*pi*rate_hz*t
+    + phase_deg). The modulation is periodic in absolute sample time, so
+    a stable session can cross DSP blocks without resetting modulation.
+    """
+    rate_hz: float
+    deviation_hz: float
+    phase_deg: float = 0.0
+
+
+@dataclass(frozen=True)
 class Placement:
     crossfeed_db: float
     crossfeed_phase_deg: float
@@ -214,6 +227,7 @@ class Group:
     placement: Placement | None = None
     sam: SamSpec | None = None
     ear_levels_db: tuple[float, float] = (0.0, 0.0)
+    fm: CarrierFm | None = None
 
     def beat_bounds(self) -> tuple[float, float]:
         if self.sam is not None:
@@ -442,6 +456,29 @@ def _parse_placement(raw: Any) -> Placement | None:
     return Placement(
         crossfeed_db=crossfeed_db, crossfeed_phase_deg=crossfeed_phase_deg
     )
+
+
+def _parse_carrier_fm(raw: Any) -> CarrierFm | None:
+    """Validate optional per-group carrier FM without changing old presets."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError("fm must be a mapping")
+    invalid = set(raw) - {"rate_hz", "deviation_hz", "phase_deg"}
+    if invalid:
+        raise ValueError(f"fm has unknown key(s): {sorted(invalid)}")
+    if "rate_hz" not in raw or "deviation_hz" not in raw:
+        raise ValueError("fm requires rate_hz and deviation_hz")
+    rate = float(raw["rate_hz"])
+    deviation = float(raw["deviation_hz"])
+    phase = float(raw.get("phase_deg", 0.0))
+    if not all(math.isfinite(x) for x in (rate, deviation, phase)):
+        raise ValueError("fm parameters must be finite")
+    if not 0.0 < rate <= 200.0:
+        raise ValueError("fm rate_hz must be in (0, 200]")
+    if not 0.0 < deviation <= 200.0:
+        raise ValueError("fm deviation_hz must be in (0, 200]")
+    return CarrierFm(rate_hz=rate, deviation_hz=deviation, phase_deg=phase)
 
 
 def _parse_rotation(raw: Any) -> Rotation | None:
@@ -737,6 +774,8 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
 
     sam = _parse_sam(raw.get("sam"))
     if sam is not None:
+        if "fm" in raw:
+            raise ValueError("sam group cannot also use carrier fm")
         # sam: is a third group FORM, alternative to the stack and pairs
         # forms rather than an addition to either: it emits exactly one
         # carrier, whose two ears are the modulation itself, so every key
@@ -781,6 +820,7 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
     tremolo = _parse_tremolo(raw.get("tremolo"))
     gate = _parse_gate(raw.get("gate"))
     rotation = _parse_rotation(raw.get("rotation"))
+    carrier_fm = _parse_carrier_fm(raw.get("fm"))
     placement_raw = raw.get("placement")
     if rotation is not None and placement_raw is not None:
         # No measurement models the combination, and the two compose
@@ -811,6 +851,7 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
         rotation=rotation,
         placement=placement,
         ear_levels_db=ear_levels_db,
+        fm=carrier_fm,
     )
 
     raw_pairs = raw.get("pairs", defaults.get("pairs", DEFAULT_PAIRS))

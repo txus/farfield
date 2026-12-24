@@ -32,6 +32,11 @@ own custom meditation sessions and have fun with it.
   binaural-fusion ceiling, monaural tones are permitted below Nyquist
   and 20 kHz. Independent ear-specific binaural carriers still obey
   the original fusion limit.
+- **Carrier frequency modulation**: opt-in per-group `fm` with a
+  sinusoidal frequency LFO (`rate_hz`, `deviation_hz`, `phase_deg`).
+  Unlike envelope tremolo or SAM's phase-only spatial sweep, this
+  changes instantaneous carrier frequency and keeps phase continuous
+  across rendering blocks; FM modulation limits are validated.
 - **An analysis pipeline** (`farfield.analysis`): coherent FFTs, envelope
   demodulation, and mid/side complex projection that separates true phase
   modulation from amplitude panning. It measures carriers, beat rates,

@@ -18,6 +18,13 @@ notes: |
   oscillators. In particular neither 49 Hz nor 18.43 Hz is a verified
   BINAURAL BEAT because the same frequencies occur in both ears.
 
+  Both sources also have much higher ~3431.5 Hz RIGHT-weighted and
+  ~3480.5 Hz LEFT-weighted lines (~49 Hz interaural separation).
+  Those high carriers are above the normal binaural-fusion region, so
+  their separation must NOT be labeled a conventional fused binaural beat.
+  They are modeled as separate shared oscillators with strongly opposite
+  per-ear gains; this is an audible spatial/source-mix approximation.
+
   The two recordings differ roughly 8 dB in their stable deep-body RMS,
   so this intentionally uses a representative continuum/tone balance,
   not a numerical average of source waveforms. Band sharing is synthetic
@@ -36,6 +43,8 @@ segments:
       - {name: shared_low_18p43_source_proxy, level_db: 0.0, pairs: [{mono: 18.433}]}
       - {name: shared_mid_154p1_source_proxy, level_db: -2.0, pairs: [{mono: 154.100}]}
       - {name: shared_49hz_weak_variant_proxy, level_db: -10.0, pairs: [{mono: 49.000}]}
+      - {name: high_3431hz_right_weighted, level_db: -19.0, ear_levels_db: {left: -15.0, right: 15.0}, pairs: [{mono: 3431.500}]}
+      - {name: high_3480hz_left_weighted, level_db: -19.0, ear_levels_db: {left: 15.0, right: -15.0}, pairs: [{mono: 3480.500}]}
     bed:
       algorithm: fft
       color: brown

@@ -22,12 +22,12 @@ fidelity claim.
 
 | YAML | Acoustic target window in source | Representative structure | Important caveat |
 | --- | --- | --- | --- |
-| `focus-25.yaml` | LL Intro 14:48–36:36; LLV FF 14:56–36:36 | Inherited ~0.75 Hz ground and 598/602–753/757–898/902 upper ~4 Hz triad, adds ~502/506 | 502/506 is an additional *source-associated* pair, not a unique physiological signature |
-| `focus-27.yaml` | SLI 12:12–40:16; LL 15:28–36:52; LLV 15:20–36:48 | F25 lineage plus ~398/402 Hz | ~199/201 Hz lower pair seen in SLI omitted; right member does not persist uniformly in LL versions |
-| `focus-34-35.yaml` | SLIIV/X27 Free Flow 15:18–43:36 | Quiet 60.253 Hz right-heavy odd-harmonic series plus stereo bed | Two long FF MP3s are sample-identical after decoding; SLIIV Reset is a different much quieter source |
+| `focus-25.yaml` | LL Intro 14:48–36:36; LLV FF 14:56–36:36 | Inherited ~0.75 Hz ground and high ~4 Hz triad; adds ~502/506 Hz and consistent ~2015.8 Hz **36 Hz AM** source layer | 502/506 is an additional *source-associated* pair, not a unique physiological signature |
+| `focus-27.yaml` | SLI 12:12–40:16; LL 15:28–36:52; LLV 15:20–36:48 | F25 lineage plus ~398/402 Hz and common ~2396.8 Hz **42 Hz AM** high carrier | ~199/201 Hz lower pair seen in SLI omitted; right member does not persist uniformly in LL versions |
+| `focus-34-35.yaml` | SLIIV/X27 Free Flow 15:18–43:36 | Long-FF representative ~2407 Hz mixed-FM/AM carrier with quieter right-heavy ~60.253 Hz harmonic series; short Reset differs and uses ~2397 Hz AM | Two long FF MP3s are sample-identical after decoding; SLIIV Reset is a different much quieter source |
 | `focus-34-45.yaml` | X27 Intro 20:50–31:02 | Mono ~2396.67 Hz high carrier with 42 Hz AM sidebands, quiet odd harmonics ~7190/~11983 Hz and stereo high-band remainder | Not a 42 Hz binaural beat; source generation mechanism remains inferred |
-| `focus-42.yaml` | SLIV Intro 16:32–36:12 | Shared 42 Hz (NOT binaural 42 Hz), ~4 and 3 Hz pairs; **time-varying** signed bed stereo | Coarse three-stage polarity timing; original phase and music are not reproduced |
-| `focus-49.yaml` | SLI FF ~16:44–34:24; SLIV Intro ~19:40–34:24 | Dominantly mono background, ~18.43 and ~154.1 Hz source-associated lines; weak 49 Hz variant | These lines are **not** demonstrated independent binaural beats; the source versions differ in level |
+| `focus-42.yaml` | SLIV Intro 16:32–36:12 | Shared 42 Hz (NOT binaural 42 Hz), ~4/3 Hz pairs, high opposite-ear ~3024/3066 Hz, and **time-varying** signed bed stereo | Coarse three-stage polarity timing; original phase and music are not reproduced |
+| `focus-49.yaml` | SLI FF ~16:44–34:24; SLIV Intro ~19:40–34:24 | Dominantly mono background and ~18.43/154.1 Hz lines; shared 49 Hz component AND opposite-ear high ~3431.5/3480.5 Hz source lines | These lines are **not** demonstrated independent binaural beats; the source versions differ in level |
 
 The time ranges are decoded-audio **acoustic** boundaries, independent from
 a narrator's Focus announcements. The signal can change before any spoken
@@ -80,7 +80,7 @@ proposed in [Focus 18 Draft PR #2](https://github.com/txus/farfield/pull/2).
 The composite branch is stacked on that Focus 18 contribution; shared DSP
 should be reconciled before merging independently. The only new synthesis
 behavior is a **mono-only high-frequency** relaxation of the binaural
-fusion ceiling: shared tones above 1500 Hz are accepted only below
+fusion ceiling and opt-in sinusoidal carrier-frequency modulation: shared tones above 1500 Hz are accepted only below
 Nyquist/20 kHz; independent left/right binaural carriers retain the
 existing 1500 Hz ceiling. This is required for the source-measured
 F34–45 2.397/7.190/11.983 kHz shared harmonic arrangement.
@@ -102,3 +102,19 @@ F34–45 2.397/7.190/11.983 kHz shared harmonic arrangement.
 
 **No focused preset claims uniqueness of an objective neurological state or
 reconstructs copyrighted original speech/music.**
+
+### High-carrier mechanism correction across all six levels
+
+An independent 1–16k Hz source audit revealed inherited high-frequency
+processing previously missed by the older <=1500 Hz fundamental surveys.
+F25 uses AM-like ±36 Hz sidebands around ~2015.8 Hz, while all F27
+variants show AM-like ±42 Hz around ~2396.8 Hz. Long F34–35 instead
+shows a ~2407 Hz high carrier with ~177° phase closure across ±42.1 Hz
+sidebands, consistent with FM/phase modulation or a mixed generator; its
+short Reset has AM-like sidebands around ~2397 Hz. F34–45 has an
+AM-like ~2396.67 Hz shared tone and weak 3rd/5th harmonics. F42 has
+~3024/3066 Hz opposite-ear high spectral lines (42 Hz apart); F49 has
+~3431.5/3480.5 Hz opposite-ear high spectral lines (49 Hz apart).
+The high-ear splits exceed conventional binaural fusion; they are modeled
+procedurally using individually levelled shared mono oscillators. See
+`focus25-49-high-carrier-mechanism-audit.md` for source-backed details.

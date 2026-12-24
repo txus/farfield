@@ -15,6 +15,12 @@ notes: |
   recording. A ~199.22/200.73 Hz pair seen in SLI is omitted because its
   right member is not consistently supported across the LL recordings.
 
+  All three later-stage F27 sources have a prominent shared ~2396.7-2397
+  Hz upper carrier with +/-42 Hz symmetric sidebands (~9-10 dB down),
+  and sideband phase closure near zero: evidence of 42 Hz amplitude
+  modulation, NOT a 42 Hz binaural pair. Its left/right balance differs
+  by recording, so this single candidate uses a neutral ear balance.
+
   Noise shape, ear balance and mixing levels are provisional. Different
   source versions have distinct upper-band covariance and output levels;
   frequency-local stereo fractions below approximate an intermediate mix.
@@ -44,6 +50,10 @@ segments:
       - name: focus27_associated_398_402
         level_db: -12.0
         pairs: [{left: 397.94, right: 401.94}]
+      - name: source_shared_2397hz_am42
+        level_db: -28.0
+        pairs: [{mono: 2396.8}]
+        tremolo: {rate_hz: 42.0, depth: 0.80}
     bed:
       algorithm: fft
       color: brown

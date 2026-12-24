@@ -71,9 +71,12 @@ def test_focus27_additional_pair_is_distinct_from_inherited_focus25() -> None:
 def test_focus34_35_odd_harmonics_are_mono_and_right_weighted() -> None:
     session = load("focus-34-35")
     group_list = session.segments[0].groups
-    assert len(group_list) == 7
+    assert len(group_list) == 8
     assert all(group.pairs_spec[0].kind == "mono" for group in group_list)
-    assert all(group.ear_levels_db[0] < group.ear_levels_db[1] for group in group_list)
+    assert group_list[0].fm.rate_hz == pytest.approx(42.12)
+    assert group_list[0].fm.deviation_hz == pytest.approx(27.0)
+    assert all(group.ear_levels_db[0] < group.ear_levels_db[1]
+               for group in group_list[1:])
 
 
 def test_focus34_45_high_carrier_and_am_sidebands_are_mono() -> None:
@@ -122,6 +125,54 @@ def test_high_shared_mono_does_not_remove_binaural_fusion_ceiling() -> None:
         load_session_dict({"name": "empty", "segments": [
             {"duration": "0:02", "groups": [], "bed": {"level_db": -10.0}}
         ]})
+
+
+def test_source_measured_high_carrier_modulations_are_present() -> None:
+    focus25 = {g.name: g for g in load("focus-25").segments[0].groups}
+    assert focus25["shared_2016hz_am36"].pairs_spec[0].mono == pytest.approx(2015.8)
+    assert focus25["shared_2016hz_am36"].tremolo.rate_hz == pytest.approx(36.0)
+    focus27 = {g.name: g for g in load("focus-27").segments[0].groups}
+    assert focus27["source_shared_2397hz_am42"].pairs_spec[0].mono == pytest.approx(2396.8)
+    assert focus27["source_shared_2397hz_am42"].tremolo.rate_hz == pytest.approx(42.0)
+
+
+def test_opt_in_carrier_fm_has_antiphase_sidebands() -> None:
+    session = load_session_dict({
+        "name": "mono-frequency-modulation",
+        "segments": [{"duration": "0:02", "groups": [{
+            "name": "fm-control", "pairs": [{"mono": 2000.0}],
+            "fm": {"rate_hz": 40.0, "deviation_hz": 25.0},
+        }]}],
+    })
+    audio = render_session(session)
+    assert audio.shape == (2 * session.sample_rate, 2)
+    assert np.array_equal(audio[:, 0], audio[:, 1])
+    win = np.hanning(audio.shape[0])
+    spectrum = np.fft.rfft(audio[:, 0] * win)
+    freqs = np.fft.rfftfreq(len(audio), 1.0 / session.sample_rate)
+    def coefficient(hz: float):
+        return spectrum[np.argmin(abs(freqs-hz))]
+    center, lo, hi = (coefficient(f) for f in (2000.0, 1960.0, 2040.0))
+    level = 20.0 * np.log10(abs(hi / center))
+    assert -15.0 < level < -6.0
+    # FM first-order sidebands carry opposite algebraic signs (unlike AM).
+    phase_closure = np.angle(lo * hi / (center * center), deg=True)
+    assert abs(phase_closure) > 120.0
+
+
+def test_high_frequency_stereo_lines_are_not_claimed_fused_beats() -> None:
+    focus42 = {g.name: g for g in load("focus-42").segments[0].groups}
+    right = focus42["high_3024_right_weighted"]
+    left = focus42["high_3066_left_weighted"]
+    assert right.pairs_spec[0].mono == pytest.approx(3024.0)
+    assert left.pairs_spec[0].mono == pytest.approx(3066.0)
+    assert right.ear_levels_db[0] < right.ear_levels_db[1]
+    assert left.ear_levels_db[0] > left.ear_levels_db[1]
+    focus49 = {g.name: g for g in load("focus-49").segments[0].groups}
+    assert focus49["high_3480hz_left_weighted"].pairs_spec[0].mono == pytest.approx(3480.5)
+    assert focus49["high_3431hz_right_weighted"].pairs_spec[0].mono == pytest.approx(3431.5)
+    assert focus49["high_3480hz_left_weighted"].ear_levels_db[0] > 0
+    assert focus49["high_3431hz_right_weighted"].ear_levels_db[1] > 0
 
 
 def test_focus42_segment_schedule_preserves_polarity_changes() -> None:

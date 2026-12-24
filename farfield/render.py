@@ -309,12 +309,28 @@ def _render_layer(
                 carrier_phase - deviation + math.radians(sam.offset_right_deg)
             )
 
+        fm_deviation = None
+        if group.fm is not None:
+            # The absolute-sample LFO phase is independent of DSP block
+            # length. Integrating its frequency trajectory in phase_track
+            # keeps a continuous FM carrier across adjacent render blocks.
+            absolute_idx = np.arange(
+                layer.start_sample + b0, layer.start_sample + b1,
+                dtype=np.float64,
+            )
+            fm_deviation = group.fm.deviation_hz * np.sin(
+                2.0 * np.pi * group.fm.rate_hz * absolute_idx / sample_rate
+                + np.radians(group.fm.phase_deg)
+            )
+
         for voice in voices:
             freq = (
                 voice.freq_start
                 if voice.freq_start == voice.freq_end
                 else _ramp_slice(voice.freq_start, voice.freq_end, n, b0, b1)
             )
+            if fm_deviation is not None:
+                freq = freq + fm_deviation
             key = (group.name,) + voice.key
             track = _phase_block(key, freq, blen, b0)
             _place(voice.amplitude * np.sin(track), voice.ear)
@@ -458,8 +474,10 @@ def validate_timeline(timeline: Timeline) -> None:
                 "localisation ceiling"
             )
         for voice in expand_voices(layer.group):
-            highest = max(voice.freq_start, voice.freq_end)
-            lowest = min(voice.freq_start, voice.freq_end)
+            deviation = (layer.group.fm.deviation_hz
+                         if layer.group.fm is not None else 0.0)
+            highest = max(voice.freq_start, voice.freq_end) + deviation
+            lowest = min(voice.freq_start, voice.freq_end) - deviation
             if highest > CARRIER_CEILING_HZ:
                 if voice.ear != "both":
                     # The fusion ceiling applies to *differences between

@@ -1,6 +1,11 @@
 # Native Farfield versus private-source cross-check — 2026-12-24
 
-**Status: source-to-render validation INCOMPLETE.** These data were
+**Status: source-to-render validation INCOMPLETE.** These results belong
+to the first six native preview models **before** the cross-level
+1–16 kHz carrier audit added AM36/AM42, FM-like F34–35 and separate
+F42/F49 high-frequency ear-asymmetric tones. They are a historical
+baseline, NOT post-correction acceptance data. See
+`focus25-49-high-carrier-mechanism-audit.md`. These data were
 recorded against the **initial F34–45 noise-only baseline** before the
 source re-audit identified the ~2396.67 Hz 42-Hz-AM high carrier. Do not
 use the F34–45 row as the corrected model's validation. See the later
