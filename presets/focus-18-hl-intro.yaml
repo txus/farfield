@@ -2,7 +2,7 @@ name: focus-18-hl-intro
 title: "Focus 18 — HL Intro, measured binaural core (best-effort, unverified)"
 fidelity: best-effort
 notes: |
-  PROPOSED, NOT UPSTREAM-VERIFIED. Source: user-supplied
+  BEST-EFFORT, UNVERIFIED, PROPOSED, NOT UPSTREAM-VERIFIED. Source: user-supplied
   "HL-Intro-to-F18 excerpt.wav" (103.216 s, 44.1 kHz, stereo).
   Source SHA-256: c40fa59e4472872e65023667cdc7e23a698df1dc18ae6edeba4b32cab7c1e9c0.
 
