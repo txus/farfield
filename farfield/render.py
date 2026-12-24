@@ -461,10 +461,21 @@ def validate_timeline(timeline: Timeline) -> None:
             highest = max(voice.freq_start, voice.freq_end)
             lowest = min(voice.freq_start, voice.freq_end)
             if highest > CARRIER_CEILING_HZ:
-                raise ValueError(
-                    f"highest carrier {highest:.1f} Hz exceeds the binaural "
-                    f"fusion ceiling of {CARRIER_CEILING_HZ:.0f} Hz"
-                )
+                if voice.ear != "both":
+                    # The fusion ceiling applies to *differences between
+                    # ear-specific tones*, not to the spectral fundamental
+                    # or harmonics of one shared monaural oscillator.
+                    raise ValueError(
+                        f"highest carrier {highest:.1f} Hz exceeds the binaural "
+                        f"fusion ceiling of {CARRIER_CEILING_HZ:.0f} Hz"
+                    )
+                if highest >= min(sample_rate / 2.0, 20000.0):
+                    # A high mono component is valid only when it can be
+                    # rendered below Nyquist and the 20 kHz audio limit.
+                    raise ValueError(
+                        f"shared mono carrier {highest:.1f} Hz reaches the "
+                        "Nyquist or 20 kHz output limit"
+                    )
             if lowest < 0.0:
                 raise ValueError(
                     f"negative frequency {lowest:.1f} Hz is not renderable"

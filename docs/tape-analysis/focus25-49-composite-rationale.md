@@ -25,13 +25,28 @@ fidelity claim.
 | `focus-25.yaml` | LL Intro 14:48–36:36; LLV FF 14:56–36:36 | Inherited ~0.75 Hz ground and 598/602–753/757–898/902 upper ~4 Hz triad, adds ~502/506 | 502/506 is an additional *source-associated* pair, not a unique physiological signature |
 | `focus-27.yaml` | SLI 12:12–40:16; LL 15:28–36:52; LLV 15:20–36:48 | F25 lineage plus ~398/402 Hz | ~199/201 Hz lower pair seen in SLI omitted; right member does not persist uniformly in LL versions |
 | `focus-34-35.yaml` | SLIIV/X27 Free Flow 15:18–43:36 | Quiet 60.253 Hz right-heavy odd-harmonic series plus stereo bed | Two long FF MP3s are sample-identical after decoding; SLIIV Reset is a different much quieter source |
-| `focus-34-45.yaml` | X27 Intro 20:50–31:02 | Ambient-only band-shaped stereo noise | Very faint ~1.43 kHz peaks (~−120 dBFS) are **not** asserted to be designed carrier generators |
+| `focus-34-45.yaml` | X27 Intro 20:50–31:02 | Mono ~2396.67 Hz high carrier with 42 Hz AM sidebands, quiet odd harmonics ~7190/~11983 Hz and stereo high-band remainder | Not a 42 Hz binaural beat; source generation mechanism remains inferred |
 | `focus-42.yaml` | SLIV Intro 16:32–36:12 | Shared 42 Hz (NOT binaural 42 Hz), ~4 and 3 Hz pairs; **time-varying** signed bed stereo | Coarse three-stage polarity timing; original phase and music are not reproduced |
 | `focus-49.yaml` | SLI FF ~16:44–34:24; SLIV Intro ~19:40–34:24 | Dominantly mono background, ~18.43 and ~154.1 Hz source-associated lines; weak 49 Hz variant | These lines are **not** demonstrated independent binaural beats; the source versions differ in level |
 
 The time ranges are decoded-audio **acoustic** boundaries, independent from
 a narrator's Focus announcements. The signal can change before any spoken
 entry. No verified source narration timestamps are claimed in this table.
+
+### Correction to the F34–45 source interpretation
+
+A deeper 12-second, native-rate complex FFT audit of the X27 Intro F34–45
+source at 23–29 minutes found a **2,396.67 Hz shared carrier** stable in both
+ears (about −58 dBFS amplitude), with symmetric **2,354.67/2,438.67 Hz**
+sidebands about 10 dB lower. The sideband complex-product phase closure
+is approximately +1.3 to +1.4 degrees on each ear, supporting 42 Hz
+**amplitude** modulation rather than independent 42 Hz binaural tones.
+Odd harmonics around **7,190.08 and 11,983.50 Hz** persist approximately
+30–40 dB below the fundamental, with the right ear modestly stronger.
+The earlier noise-only interpretation was wrong because the diagnostic
+frequency survey focused below the significant 2.4 kHz line. These
+source-associated tones are now modeled procedurally, without copying audio.
+See `focus34-45-high-carrier-am-source-review.md` for further details.
 
 ### Stereo source observations
 
@@ -44,9 +59,10 @@ entry. No verified source narration timestamps are claimed in this table.
   stronger in the right channel; upper-band correlation is positive.
   SLIIV Reset, in contrast, has no confidently verified carrier grid in
   its extremely quiet deep section.
-- **F34–45:** ~+0.94 correlation in 2–8 kHz; only ~+0.26 in 8–16 kHz.
-  A noise-only segment is more faithful to what is established than
-  assigning deliberately generated oscillators from near-noise-floor peaks.
+- **F34–45:** ~+0.94 correlation in 2–4 kHz, ~+0.65 in 4–8 kHz,
+  and only ~+0.26 in 8–16 kHz. The high 2.397 kHz AM carrier and its
+  harmonics dominate the meaningful narrowband source structure; the
+  remaining colored stereo noise is a deliberately uncertain fit.
 - **F42:** 42 Hz is an in-phase **mono** tone. Higher bands are strongly
   positive near 18–19 minutes, become strongly *negative* near 20–28½
   minutes, then return toward positive around 29 minutes. The segment
@@ -62,15 +78,17 @@ These six presets depend on the opt-in `bed.stereo.mode: independent`
 frequency-local correlation / polarity control and `ear_levels_db` already
 proposed in [Focus 18 Draft PR #2](https://github.com/txus/farfield/pull/2).
 The composite branch is stacked on that Focus 18 contribution; shared DSP
-should be reconciled before merging independently. This PR adds one more
-small, opt-in parser improvement: `ambient_only: true` permits a segment
-with `groups: []` **only** when a bed exists and there is no emerge action.
-Legacy empty-group errors remain unchanged without the opt-in flag.
+should be reconciled before merging independently. The only new synthesis
+behavior is a **mono-only high-frequency** relaxation of the binaural
+fusion ceiling: shared tones above 1500 Hz are accepted only below
+Nyquist/20 kHz; independent left/right binaural carriers retain the
+existing 1500 Hz ceiling. This is required for the source-measured
+F34–45 2.397/7.190/11.983 kHz shared harmonic arrangement.
 
 ### Verification gates
 
 - Exact schema/metadata and deterministic short native renders for all six
-  presets, including a bed-only Focus 34–45 segment.
+  presets, including the Focus 34–45 42 Hz amplitude-modulated high mono carrier.
 - Focus 42 positive/negative/positive noise-band signs tested from generated
   short segment renders, not merely assumed from YAML.
 - Native Farfield export of representative listening previews with fixed

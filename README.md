@@ -28,9 +28,10 @@ own custom meditation sessions and have fun with it.
   ("surf"), stereo decorrelation, and band-limited moving textures.
   Optional independent per-ear noise, band-specific signed sharing and
   per-ear tone gain offsets express source-derived stereo structure.
-- **Source-aware ambient-only segments**: `ambient_only: true` with a
-  noise bed and no tone groups, for very quiet evidence-limited stages.
-  The parser still rejects empty groups in ordinary segments.
+- **High-frequency shared mono tones**: above the 1,500 Hz
+  binaural-fusion ceiling, monaural tones are permitted below Nyquist
+  and 20 kHz. Independent ear-specific binaural carriers still obey
+  the original fusion limit.
 - **An analysis pipeline** (`farfield.analysis`): coherent FFTs, envelope
   demodulation, and mid/side complex projection that separates true phase
   modulation from amplitude panning. It measures carriers, beat rates,

@@ -1,6 +1,10 @@
 # Native Farfield versus private-source cross-check — 2026-12-24
 
-**Status: source-to-render validation INCOMPLETE.** The six YAMLs produce valid
+**Status: source-to-render validation INCOMPLETE.** These data were
+recorded against the **initial F34–45 noise-only baseline** before the
+source re-audit identified the ~2396.67 Hz 42-Hz-AM high carrier. Do not
+use the F34–45 row as the corrected model's validation. See the later
+`focus34-45-high-carrier-am-source-review.md`. The six YAMLs produce valid
 native Farfield audio and passed 18 focused tests on the corrected branch.
 These comparisons were carried out with the complete private recordings
 held outside the public repository. Only aggregate measurements are shared.
@@ -35,7 +39,7 @@ held outside the public repository. Only aggregate measurements are shared.
 | F25 | LL Intro 22m; LLV FF 28m | −29.6/−29.3; −31.4/−29.3 | 4–8k: −3.4..+2.6 dB; 8–16k: −8.0..−4.9 dB | Upper background still too weak. |
 | F27 | SLI FF 25m; LL FF 26m; LLV Intro 27m | −29.5/−30.0; −30.3/−30.0; −32.7/−30.0 | 4–8k: −3.4..+1.7 dB; 8–16k: −12.7..−5.9 dB | Upper-band deficit varies considerably by variant. |
 | F34–35 | Long FF 25m; shorter Reset 25m | −55.8/−37.3; −74.5/−37.3 | Long FF 4–8k: −22.7..−21.4 dB, 8–16k: ~−30 dB; 20–80 [*]: +17..+19 dB | **Large mismatch**; short Reset is not represented by long FF's right-heavy harmonic model. |
-| F34–45 | X27 Intro 25m | −58.5/−45.8 | 20–80: +48.6..+49.2 dB; 4–8k: +7.8..+10.1 dB | **Large bass excess**; ambient-only structure is supported, spectral calibration is not. |
+| F34–45 | X27 Intro 25m | −58.5/−45.8 | 20–80: +48.6..+49.2 dB; 4–8k: +7.8..+10.1 dB | **Large bass excess in the historical noise-only candidate.** The updated high-AM-carrier model requires a fresh native check. |
 | F42 | SLIV Intro ~18:30, 25:00, 30:30 | Source ~−31.6..−32.1; render −26.0 dBFS | 4–8k: −10.6 dB (positive phase), +11.5 dB (negative phase), −8.0 dB (late positive phase) | Polarity sequence is confirmed but **band levels vary too much**. |
 | F49 | SLI FF 24m; SLIV Intro 27m | −51.5/−34.4; −43.6/−34.4 | 4–8k: +1.8 vs +9.4 dB; 8–16k: +2.8 vs +12.3 dB | Mono-like correlation resembles both sources, but the two level balances disagree. |
 

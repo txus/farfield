@@ -324,10 +324,9 @@ def resolve(session: Session) -> Timeline:
                 )
             )
 
-    # Determine duration from the resolved segment geometry, not only tone
-    # layers: an explicit ambient_only segment contains a bed but no tones.
-    # For legacy segments these expressions are equal, preserving timing.
-    total = starts[-1] + lengths[-1]
+    total = max(
+        (layer.start_sample + layer.n_samples for layer in layers), default=0
+    )
     layers.sort(key=lambda layer: layer.start_sample)
     return Timeline(
         sample_rate=rate,
