@@ -6,7 +6,13 @@ notes: |
   "The Heart Space Guided Meditation excerpt.wav" (106.387 s, 48 kHz, stereo).
   Source SHA-256: cef1eeb85645ea0a6f1ab2665f5035fa8c8d5954cfd1185fcf036b8a15788aa2.
 
-  Four stable tonal pairs: L/R 193.9981/197.9986, 244.9408/248.9422,
+  Primary Gaia Focus 18 reference. This hold models the overlap of all
+  four pairs. In the full Step 4 FLAC, the upper pair enters near 07:50
+  and continues for about two minutes after the lower trio fades near
+  25:00. It passed in 52/91 complete 20 s windows at 12 dB and 0/819
+  across the other nine Gaia practices at this tuning.
+
+  Four rotating pairs in Hz, lower/higher: 193.9981/197.9986, 244.9408/248.9422,
   291.6646/295.6652 (approximately 4 Hz), and
   365.2454/374.7461 (approximately 9.501 Hz). The first three match the
   Farfield MSS theta pitch grid closely; that alone is not a uniquely
@@ -19,9 +25,9 @@ notes: |
   The rotation depth of 0.98 is a compatible equal-power approximation;
   close-to-null channel levels cannot identify the source's precise pan law.
 
-  An additional 7.5 s moving texture is independently visible in the audio:
-  4500-6000 Hz band ILD sine amplitude about 7.29 dB (R2 0.966), and
-  400-630 Hz common-level sine amplitude about 0.77 dB (R2 0.78).
+  An additional 7.5 s moving texture is visible in the excerpt.
+  Its 4500-6000 Hz ILD sine amplitude is about 7.29 dB (R2 0.966).
+  The 400-630 Hz common-level sine amplitude is about 0.77 dB (R2 0.78).
   Their observed phases are approximately 90 degrees apart. The bed surf
   and texture pan below are source-informed approximations; the texture's
   intrinsic 8.5 dB depth is not the final mixed-band ILD. Do not interpret
@@ -32,17 +38,18 @@ notes: |
   fitting bands). Some correlated low-frequency program content and music
   may be included. Frequency-local stereo sharing is approximated from
   measured magnitude-squared coherence; above 420 Hz the measured
-  cross-spectrum is predominantly antiphase over some bands. Bed and
-  texture levels and output peak are provisional, not calibrated by a
-  render-versus-source measurement. Independent random noise is not
-  sample-identical to the original.
+  cross-spectrum is predominantly antiphase over some bands. The median
+  rendered pair levels relative to pair 1 were within 0.3 dB of the
+  recording. In the 4.5-6 kHz band, the 7.5 s ILD amplitude was 3.62 dB
+  in the render versus 6.79 dB in the full-track comparison. Texture,
+  bed and output peak remain provisional.
 
-  This is a sustained extract-specific reconstruction, not an automatic
-  Focus 18 classifier or a full program timeline. It omits narration,
-  occasional content and transitions. See focus18-excerpt-analysis.md and
-  focus18-excerpt-measurements.json. Requires the user's extended Farfield stereo
-  modes (independent/correlated_bands), in addition to existing rotation,
-  texture and surf support.
+  Confidence is high for the recorded tones and moderate for their
+  specificity to Focus 18. This hold omits narration and transitions.
+  See docs/tape-analysis/focus18-excerpt-analysis.md for full-track
+  checks and focus18-excerpt-measurements.json for the original fit.
+  Requires independent stereo with correlated bands, rotation, texture
+  and surf support.
 sample_rate: 48000
 default_total: "10:00"
 output:

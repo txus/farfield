@@ -6,6 +6,12 @@ notes: |
   "HL-Intro-to-F18 excerpt.wav" (103.216 s, 44.1 kHz, stereo).
   Source SHA-256: c40fa59e4472872e65023667cdc7e23a698df1dc18ae6edeba4b32cab7c1e9c0.
 
+  Fixed-ear alternative to the rotating Heart Space reference. In the
+  full HL MP3, all four pairs passed the 12 dB test in all 51 complete
+  20 s windows from 19:00 to 36:00. The fourth pair alone passed in
+  57/121 windows across the recording. Confidence is high for the
+  recorded tones and moderate for their specificity to Focus 18.
+
   The observed steady tonal layer has three distinct, predominantly hard-ear
   approximately 4 Hz binaural pairs and a fourth approximately 9.500 Hz pair:
   L/R 193.9985/197.9985, 244.9983/248.9981, 291.9977/295.9973,
@@ -20,15 +26,15 @@ notes: |
   tonal region, has peak 33.3 Hz, rise +2.3 and fall -33.9 dB/decade.
   This simple two-slope fit has approximately 3.5 dB spectral RMSE and
   does not reproduce every high-frequency shelf or incidental component.
-  The bed-to-tone level and output peak are provisional source-level
-  estimates, not an independently validated render calibration.
+  The median rendered pair levels relative to pair 1 were within 0.3 dB
+  of the recording. The 4.5-6 kHz band was about 9.8 dB weaker relative
+  to pair 1 in the render. Other program content may affect this band.
+  The bed-to-tone level and output peak remain provisional.
 
-  This is one steady-state reconstruction of the supplied excerpt, not a
-  universal Focus 18 frequency mapping. No transition, narration, cue,
-  other program segment, or listener-state measurement is claimed. Source
-  metadata and measurements are in focus18-excerpt-analysis.md and
-  focus18-excerpt-measurements.json. A local Farfield checkout implementing the
-  extended independent stereo-bed mode and per-ear group levels is required.
+  This hold omits narration, cues and transitions.
+  See docs/tape-analysis/focus18-excerpt-analysis.md for full-track
+  checks and focus18-excerpt-measurements.json for the original fit.
+  Requires independent stereo noise and per-ear group levels.
 sample_rate: 44100
 default_total: "10:00"
 output:
