@@ -394,6 +394,52 @@ def render_bed(
         stereo = crossfade_stereo(
             s1, s2, sample_rate, spec.lfo_period_s, spec.stereo_depth_db
         )
+    elif spec.stereo_mode == "independent":
+        # Separate shaped streams by default. In opt-in measured frequency
+        # bands an energy-preserving spectral transform creates a controlled
+        # L/R shared component, including optional inverted polarity.
+        if hasattr(rng, "spawn"):
+            left_rng, right_rng = rng.spawn(2)
+        else:  # pragma: no cover - older NumPy compatibility
+            left_rng = np.random.default_rng(rng.integers(2**63))
+            right_rng = np.random.default_rng(rng.integers(2**63))
+        left, right = _generate(left_rng), _generate(right_rng)
+        left_rms = float(np.sqrt(np.mean(left * left)))
+        right_rms = float(np.sqrt(np.mean(right * right)))
+        if left_rms > 0.0:
+            left = left / left_rms
+        if right_rms > 0.0:
+            right = right / right_rms
+
+        # Bounded 60-second FFT windows avoid duplicating the entire audio
+        # as complex spectra. The bands are validated as nonoverlapping by
+        # the session parser. The transform preserves total spectral energy.
+        bands = getattr(spec, "correlated_bands", ())
+        if bands:
+            chunk_length = max(1, int(sample_rate * 60))
+            for start in range(0, n_samples, chunk_length):
+                end = min(start + chunk_length, n_samples)
+                count = end - start
+                frequencies = np.fft.rfftfreq(count, 1.0 / sample_rate)
+                left_spec = np.fft.rfft(left[start:end])
+                right_spec = np.fft.rfft(right[start:end])
+                for low, high, fraction, polarity in bands:
+                    selector = (frequencies >= low) & (frequencies < high)
+                    if not np.any(selector):
+                        continue
+                    a = left_spec[selector].copy()
+                    b = right_spec[selector].copy()
+                    common = np.sqrt((1.0 + fraction) / 2.0)
+                    separate = np.sqrt((1.0 - fraction) / 2.0)
+                    left_spec[selector] = common * a + separate * b
+                    right_spec[selector] = polarity * (common * a - separate * b)
+                left[start:end] = np.fft.irfft(left_spec, n=count)
+                right[start:end] = np.fft.irfft(right_spec, n=count)
+
+        ild_db = float(spec.interaural_level_db)
+        left_gain = 10.0 ** (ild_db / 40.0)
+        right_gain = 10.0 ** (-ild_db / 40.0)
+        stereo = np.stack([left_gain * left, right_gain * right], axis=1)
     elif spec.stereo_mode == "static":
         mono = _generate(rng)
         stereo = static_stereo(mono, sample_rate, spec.interaural_delay_us)

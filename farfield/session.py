@@ -213,6 +213,7 @@ class Group:
     rotation: Rotation | None = None
     placement: Placement | None = None
     sam: SamSpec | None = None
+    ear_levels_db: tuple[float, float] = (0.0, 0.0)
 
     def beat_bounds(self) -> tuple[float, float]:
         if self.sam is not None:
@@ -254,6 +255,8 @@ class PinkSpec:
     stereo_depth_db: float | None = None
     interaural_delay_us: float | None = None
     comb_enabled: bool = True
+    interaural_level_db: float | None = None
+    correlated_bands: tuple[tuple[float, float, float, int], ...] = ()
 
     def resolved_slope(self) -> float:
         """Return the effective slope: override if set, else color default."""
@@ -792,6 +795,12 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
             "material uses both and the two do not compose"
         )
     placement = _parse_placement(raw.get("placement"))
+    ear_raw = raw.get("ear_levels_db", {})
+    if not isinstance(ear_raw, dict) or set(ear_raw) - {"left", "right"}:
+        raise ValueError("ear_levels_db must be a left/right mapping")
+    ear_levels_db = (float(ear_raw.get("left", 0.0)), float(ear_raw.get("right", 0.0)))
+    if not all(math.isfinite(value) and -24.0 <= value <= 24.0 for value in ear_levels_db):
+        raise ValueError("ear_levels_db values must be finite and within [-24, 24]")
     common = dict(
         name=str(raw["name"]),
         harmonics=tuple(float(h) for h in harmonics),
@@ -801,6 +810,7 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
         gate=gate,
         rotation=rotation,
         placement=placement,
+        ear_levels_db=ear_levels_db,
     )
 
     raw_pairs = raw.get("pairs", defaults.get("pairs", DEFAULT_PAIRS))
@@ -929,6 +939,8 @@ def _parse_pink(raw: dict | None, is_alias: bool = False) -> PinkSpec | None:
     stereo_depth_db = None
     interaural_delay_us = None
     comb_enabled = True
+    interaural_level_db = None
+    correlated_bands: tuple[tuple[float, float, float, int], ...] = ()
 
     if "stereo" in raw:
         stereo_raw = raw["stereo"]
@@ -945,10 +957,10 @@ def _parse_pink(raw: dict | None, is_alias: bool = False) -> PinkSpec | None:
                 raise ValueError("stereo mapping must have 'mode' key")
 
             mode = str(stereo_raw["mode"])
-            if mode not in ("pan", "crossfade", "static"):
+            if mode not in ("pan", "crossfade", "static", "independent"):
                 raise ValueError(
                     f"unknown stereo mode {mode!r}; "
-                    "expected 'pan', 'crossfade', or 'static'"
+                    "expected 'pan', 'crossfade', 'static', or 'independent'"
                 )
 
             stereo_mode = mode
@@ -1011,6 +1023,41 @@ def _parse_pink(raw: dict | None, is_alias: bool = False) -> PinkSpec | None:
                     )
 
                 comb_enabled = "comb_sweep_hz" in raw
+
+            elif mode == "independent":
+                # Frequency-local sharing is optional and never affects
+                # existing pan, crossfade, or static stereo presets.
+                invalid_keys = set(stereo_raw) - {
+                    "mode", "interaural_level_db", "correlated_bands"
+                }
+                if invalid_keys:
+                    raise ValueError(
+                        f"independent stereo has unsupported keys: {sorted(invalid_keys)}"
+                    )
+                if "interaural_level_db" not in stereo_raw:
+                    raise ValueError("independent stereo requires interaural_level_db")
+                interaural_level_db = float(stereo_raw["interaural_level_db"])
+                if not math.isfinite(interaural_level_db) or not -24.0 <= interaural_level_db <= 24.0:
+                    raise ValueError("interaural_level_db must be finite and in [-24, 24]")
+                bands = []
+                for band in stereo_raw.get("correlated_bands", []):
+                    if not isinstance(band, dict) or len(band.get("band_hz", ())) != 2:
+                        raise ValueError("correlated_bands needs a two-value band_hz")
+                    lo, hi = map(float, band["band_hz"])
+                    fraction = float(band["shared_fraction"])
+                    polarity = band.get("shared_polarity", 1)
+                    if type(polarity) is not int or polarity not in (-1, 1):
+                        raise ValueError("correlated_bands shared_polarity must be -1 or +1")
+                    if not all(math.isfinite(x) for x in (lo, hi, fraction)):
+                        raise ValueError("correlated_bands must be finite")
+                    if not (20.0 <= lo < hi < 20000.0) or not 0.0 <= fraction <= 1.0:
+                        raise ValueError("invalid correlated_bands range or shared_fraction")
+                    bands.append((lo, hi, fraction, polarity))
+                bands.sort()
+                if any(first[1] > second[0] for first, second in zip(bands, bands[1:])):
+                    raise ValueError("correlated_bands cannot overlap")
+                correlated_bands = tuple(bands)
+                comb_enabled = "comb_sweep_hz" in raw
         else:
             raise ValueError(
                 "stereo must be a string or mapping, "
@@ -1034,6 +1081,8 @@ def _parse_pink(raw: dict | None, is_alias: bool = False) -> PinkSpec | None:
         stereo_depth_db=stereo_depth_db,
         interaural_delay_us=interaural_delay_us,
         comb_enabled=comb_enabled,
+        interaural_level_db=interaural_level_db,
+        correlated_bands=correlated_bands,
     )
 
 

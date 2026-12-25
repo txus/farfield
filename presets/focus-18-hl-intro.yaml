@@ -1,0 +1,74 @@
+name: focus-18-hl-intro
+title: "Focus 18 — HL Intro, measured binaural core (best-effort, unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED, PROPOSED, NOT UPSTREAM-VERIFIED. Source: user-supplied
+  "HL-Intro-to-F18 excerpt.wav" (103.216 s, 44.1 kHz, stereo).
+  Source SHA-256: c40fa59e4472872e65023667cdc7e23a698df1dc18ae6edeba4b32cab7c1e9c0.
+
+  Fixed-ear alternative to the rotating Heart Space reference. In the
+  full HL MP3, all four pairs passed the 12 dB test in all 51 complete
+  20 s windows from 19:00 to 36:00. The fourth pair alone passed in
+  57/121 windows across the recording. Confidence is high for the
+  recorded tones and moderate for their specificity to Focus 18.
+
+  The observed steady tonal layer has three distinct, predominantly hard-ear
+  approximately 4 Hz binaural pairs and a fourth approximately 9.500 Hz pair:
+  L/R 193.9985/197.9985, 244.9983/248.9981, 291.9977/295.9973,
+  and 367.2471/376.7472 Hz. The strongest-channel amplitudes are stable
+  within approximately 0.4-0.8 dB across measured 6 s windows. The
+  opposite-ear copies are at least about 20 dB lower in most windows;
+  no 30 s tone rotation was established in this source.
+
+  Broadband L/R correlation is approximately -0.004; the 20-200 Hz bed is
+  approximately 2.3 dB stronger on the right. An FFT-bed shape fitted to
+  line-robust 2 s Welch continuum measurements, excluding the principal
+  tonal region, has peak 33.3 Hz, rise +2.3 and fall -33.9 dB/decade.
+  This simple two-slope fit has approximately 3.5 dB spectral RMSE and
+  does not reproduce every high-frequency shelf or incidental component.
+  The median rendered pair levels relative to pair 1 were within 0.3 dB
+  of the recording. The 4.5-6 kHz band was about 9.8 dB weaker relative
+  to pair 1 in the render. Other program content may affect this band.
+  The bed-to-tone level and output peak remain provisional.
+
+  This hold omits narration, cues and transitions.
+  See docs/tape-analysis/focus18-excerpt-analysis.md for full-track
+  checks and focus18-excerpt-measurements.json for the original fit.
+  Requires independent stereo noise and per-ear group levels.
+sample_rate: 44100
+default_total: "10:00"
+output:
+  peak_dbfs: -22.5
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: theta_194_198_binaural
+        level_db: 0.0
+        ear_levels_db: {left: 0.08, right: -0.08}
+        pairs: [{left: 193.9985, right: 197.9985}]
+      - name: theta_245_249_binaural
+        level_db: -2.0
+        ear_levels_db: {left: 0.07, right: -0.07}
+        pairs: [{left: 244.9983, right: 248.9981}]
+      - name: theta_292_296_binaural
+        level_db: -3.7
+        ear_levels_db: {left: -0.07, right: 0.07}
+        pairs: [{left: 291.9977, right: 295.9973}]
+      - name: faster_367_377_binaural
+        level_db: -5.7
+        ear_levels_db: {left: -0.11, right: 0.11}
+        pairs: [{left: 367.2471, right: 376.7472}]
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: 7.5
+      shape:
+        peak_hz: 33.3
+        rise_db_per_decade: 2.3
+        fall_db_per_decade: -33.9
+      stereo:
+        mode: independent
+        interaural_level_db: -2.3
+emerge: false

@@ -402,7 +402,8 @@ def _render_layer(
             b0,
             b1,
         )
-        buf *= (gain * window)[:, None]
+        ear_gain = np.array([db_to_gain(value) for value in group.ear_levels_db])
+        buf *= (gain * window)[:, None] * ear_gain[None, :]
         start = layer.start_sample + b0
         out[start : start + blen] += buf
 
