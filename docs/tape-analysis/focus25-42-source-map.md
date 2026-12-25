@@ -1,10 +1,10 @@
-# Farfield source-only acoustic map — Focus 25, 27, 34/35, 34–45 and 42
+# Acoustic transitions in Focus 25–42 and comparisons through Focus 49
 
-**Research stage:** Source-backed frequency and transition observations, not production-quality synthesis presets.
+The original transition survey covers ten MP3 files with nine unique decoded waveforms. It uses 16-second windows sampled every minute, narrower boundary scans and separate 30-second stereo checks. Its timings below apply to those files only.
 
-**Scope:** Ten original stereo MP3 files (nine unique decoded waveforms); 16-second acoustic windows across each entire recording, refined transition windows and independent 30-second stereo-band checks. **No source audio is included here.**
+The [follow-up measurements](focus25-49-source-comparison.csv) compare 26 recordings, including the nine distinct originals, two Lifeline F23 controls, two older F49 exercises, three Gateway Wave VII introductions and all ten Gaia practices. The [edition comparison](#edition-comparison) distinguishes repeatable features within a recording from their usefulness for identifying a level. All source audio remains private.
 
-## Estimated acoustic transitions (not spoken Focus announcements)
+## Estimated acoustic transitions in the original survey
 
 | Focus | Recording | New acoustic body appears | Returns/changes toward exit | Evidence quality |
 |---|---|---|---|---|
@@ -29,22 +29,24 @@ Timestamps indicate bounded **acoustic signal changes** on the decoded MP3 timel
 | F25 | Both LL variants | ~4.0 Hz | ≈597.94/601.94; ≈752.9/756.9; ≈897.9/901.9 (L/R) | Inherited F23 high family; Source-measured |
 | F25 | Both LL variants | ~4.0 Hz | ≈501.94 L / 505.94 R (LLV ≈502.0 / 506.0) | Characteristic increase vs F23; Source-measured in multiple held-out windows |
 | F27 | SLI, LL, LLV | ~4.0 Hz | ≈597.94/601.94; 752.9/756.9; 897.9/901.9 (L/R) | Inherited F23 family; Source-measured |
-| F27 | SLI, LL, LLV | ~4.0 Hz | ≈501.94 L / 505.94 R | Inherited F25 characteristic; Source-measured |
-| F27 | SLI strongest | ~4.0 Hz | ≈397.94 L / 401.94 R | F27-associated extra pair; Source-measured |
+| F27 | SLI, LL, LLV | ~4.0 Hz | ≈501.94 L / 505.94 R | Also present in F23 Intro and F25, with varying strength |
+| F27 | SLI strongest | ~4.0 Hz | ≈397.94 L / 401.94 R | Strongest in this SLI example, also present in F25 |
 | F27 | SLI strongest | ~1.5 Hz | ≈199.22 L / 200.73 R | Possible additional F27-associated pair; Source-measured but occupancy varies |
 | F34–35 | SLIIV Reset Freeflow = X27 Free Flow | Not a binaural beat | ≈60.25 Hz harmonic fundamental; ≈180.76, 301.27, 421.78, 542.29, 662.80, 783.31 Hz, etc. | Distinct F34–35 free-flow audio feature; Source-measured harmonic sequence |
-| F34–35 | SLIIV Reset | No verified pair | Deep body ~74.5 dBFS total RMS; weak spectral content | Quiet sustained stage; Source-measured |
+| F34–35 | SLIIV Reset | No verified pair | Deep body ~−74.5 dBFS total RMS; weak spectral content | Quiet sustained stage; Source-measured |
 | F34–45 | X27 Intro | No verified pair | Faint clusters ≈1432.8, 1434.3, 1437.3, 1441.8 Hz | Unresolved 1.43 kHz pattern; Source-measured low absolute amplitude |
 | F42 | SLIV Intro | 0 Hz L/R difference | 42.000 Hz shared L+R | Distinctive shared tone; Source-measured |
 | F42 | SLIV Intro | 4.0 Hz | 200 L/204 R; 254 L/250 R; 300 L/304 R | Different carrier polarity within group; Source-measured |
 | F42 | SLIV Intro | 3.0 Hz | 435 L/432 R; 867 L/864 R; 1299 L/1296 R | Distinct higher stack; Source-measured |
 | F42 | SLIV Intro | ≈7.5 Hz within-ear | ≈396.25 and ≈403.75 Hz in both ears | Monaural/within-ear component; Source-measured |
 
-### Lineage control: F21 → F23 → F25 → F27
+### Comparing F21, F23, F25 and F27
 
-The previously measured original-tape Focus 21 deep section has 16 Hz L/R pairs centered at 600, 755 and 900 Hz. The previously supplied F23 sources show approximately 4 Hz L/R differences near these **same carrier centers**. Both new F25 recordings retain that F23-like triad and add a relatively strong balanced 502/506 Hz pair. The F27 sources likewise retain the triad and 502/506 Hz, but introduce 398/402 Hz more strongly in SLI, with a possible 199/200.7 Hz lower pair in that variant. This is a source-specific lineage observation, **not** a claim that one carrier or beat universally equals a Focus state.
+The older F21 deep section has 16 Hz left/right differences near 600, 755 and 900 Hz. The Lifeline F23, F25 and F27 examples share about 4 Hz differences at those centers. The strength of the 502/506 Hz pair changes within this sequence. Its presence alone cannot locate the F25 boundary.
 
-### F34–35 is not two independent 54-minute recordings
+From 20:00 to 34:00, the 501.95 L / 505.95 R target passes 38 of 42 windows in LL Intro F23 and 3 of 42 in LL Free Flow F23 at 12 dB. At 18 dB these counts fall to 15 and zero. Both F25 tracks pass all 42 windows even at 18 dB. The roughly 398/402 Hz pair likewise appears in multiple recordings. Of the seven older F23–27 recordings, only SLI Free Flow F27 passes that test in all 42 windows at 18 dB. The 199/200.7 Hz candidate remains less consistent.
+
+### The two long F34–35 files have identical audio
 
 The SLIIV Reset Freeflow and X27 Free Flow files have **different original MP3 file SHA-256 hashes** but their decoded, complete stereo float32 streams are **sample-for-sample identical** across 287,122,176 individual channel samples. Decoded PCM SHA-256 for both: `da1efbe07af0724594ca20d713d59a8dad6ee871424ff1a54fcd3626fb06ae5c`. Do not count this as cross-version corroboration.
 
@@ -88,12 +90,65 @@ More importantly, the stereo high-frequency bed is **not stationary**. Source wi
 | F42 SLIV Intro | 29:00 | +0.696 | +0.822 | +0.14 |
 | F42 SLIV Intro | 33:00 | +0.111 | +0.302 | +0.24 |
 
+## Edition comparison
+
+**Signal confidence** is high for the sustained spectral groups below. They recur in multiple windows and survive stricter thresholds or longer transforms. **Specificity** rates whether those features distinguish the label across the available recordings. Moderate means the combination separates some relevant comparisons. Low means substantial overlap or conflicting assignments. Unrated means no defensible comparison. These are qualitative evidence grades. They do not rate synthesis fidelity or effects on listeners.
+
+| Focus | Specificity | What limits the assignment |
+|---|---|---|
+| 23 | Low | Lifeline and Voyager have different sustained arrangements. Voyager also reuses the reversed set during other tracks. |
+| 25 | Moderate | Consistent 502/506 Hz strength and a higher 2,016 Hz group distinguish the older holds. Voyager lacks the complete high group at the tested tunings. |
+| 27 | Moderate | The ±42 Hz spacing recurs across several releases. The center pitch varies and the spacing also occurs outside F27. |
+| 34/35 | Low | Gaia Step 8 shares seven pairs with Step 5. The two levels have no verified separate intervals. |
+| 34–45 | Unrated | One X27 filename supplies a range. It cannot define a distinct frequency for each number in it. |
+| 42 | Low | The older SLIV arrangement differs from Gaia Step 9, which covers both 42 and 49. |
+| 49 | Low | The shared lines in the older examples differ from the stereo pair in Gaia Step 10. |
+
+### Gateway Wave VII and the older F25/27 recordings
+
+A low pair near 49.18 L / 48.81 R Hz passes 351 of the 358 complete Voyager windows. It spans the three introductions. The reversed F23 set (202/198, 261/257, 302/298 and 403.75/396.25 Hz) passes all 18 windows at 18 dB in the 22:00–28:00 comparison, while shorter runs appear during the F25 and F27 transitions.
+
+| Upper pair center | Voyager F25 left / right (Hz) | Voyager F27 left / right (Hz) |
+|---|---|---|
+| 504 | 501.978 / 505.943 | 501.929 / 505.929 |
+| 600 | 598.010 / 601.976 | 597.916 / 601.915 |
+| 755 | 752.966 / 756.932 | 752.894 / 756.894 |
+| 900 | 898.006 / 901.972 | 897.874 / 901.873 |
+
+These are median peak estimates from 80-second Blackman–Harris windows starting at 22:00, 24:00 and 26:00. A separate 120-second Hann spectrum at 23:00–25:00 also resolves the gaps near **3.966 Hz for F25** and **3.999 Hz for F27**. Both checks use three-point quadratic interpolation of log magnitude. The overlapping checks establish measurement stability within these releases. They cannot establish intentional tuning or a universal difference.
+
+- **F25.** Across 20:00–34:00, both original F25 recordings have a center near 2,015.70 or 2,015.95 Hz with flanks ±36 Hz in each ear in all 42 windows at 18 dB. Neither complete tuning passes even at 12 dB in any of the 110 Voyager F25 windows. A much weaker shared line near 4,329.41 Hz passes in 28 of 110 windows and also appears briefly in Voyager F27. Keep that observation separate from the older high group.
+- **F27.** In Voyager the 2,396.66 Hz center and ±42 Hz flanks pass together in both ears in 36 of 125 windows, including all 18 windows at 18 dB from 22:00 to 28:00. The older SLI, LL and LLV F27 examples also support this family. Gaia Step 7 uses four higher pairs near 392, 494, 587 and 988 Hz with gaps near 4 Hz. Groups near 1,174.65 and 2,349.31 Hz have ±42 Hz flanks together in 44/91 windows in Step 7 and 37/91 in the multi-level Step 6.
+
+### F34–35, X27 and Gaia
+
+From 22:00 to 30:00, the short Reset and X27 Intro 34–45 have high centers near 2,397 and 2,396.67 Hz respectively. Both flanks at ±42 Hz pass 24/24 windows per ear. A nearby control shifted up 2.35 Hz also passes 23/24 and 22/24 left-ear flank tests respectively. Nearby lines complicate the choice of an isolated triplet. The long Free Flow has a different center near 2,407 Hz alongside its 60.25 Hz harmonic series. Selecting the strongest symmetric lines near 2,406.975 ±42.175 Hz gives phase closure within 2° of zero at 22:00–24:00 and 26:00–28:00. Closure is the sum of the two flank phases minus twice the central phase. Neighboring lines can yield different closure, so a unique AM or FM mechanism remains unresolved.
+
+In Gaia Step 8, the middle section contains **48.60 / 49.40 Hz** in both channels and a lower trio near **194/198, 244.79/249.09 and 291.82/295.52 Hz**. The gaps are **4.00, 4.30 and 3.70 Hz**. All three pairs pass together in 29/30 windows from 12:00 to 22:00, versus 30/30 in Step 5 (F21). Both practices also have an upper trio with gaps near 16.5 Hz. The two low lines do not establish a fixed ear assignment.
+
+Two later groups near 784 ±40 and 1,174.65 ±40 Hz first become prominent around minute 13. Both groups pass together in **39, 28 and 22 of 91** windows in Steps 8, 9 and 10 respectively. At 18 dB the counts are 16, 11 and 10. Steps 1–7 have zero joint hits. This distinguishes these later arrangements from Step 5 without isolating a particular Focus level.
+
+### Separate the older F42 and F49 observations from Gaia
+
+The shared 42 Hz line passes 42/42 windows in SLIV F42 from 20:00 to 34:00. In the same interval in **both** SLI Freeflow F49 and SLIV Intro F49, shared 18.433 and 49 Hz lines each pass 42/42. A shared line near 154.1 Hz passes 42/42 in Freeflow and 33/42 in Intro. A common pitch in both ears has zero interaural frequency difference.
+
+In Gaia from 12:00 to 24:00, Step 9 has zero of 36 hits for a shared 42 Hz line and Step 10 has zero of 36 for shared 49 Hz. The 48.85 L / 49.15 R Hz pair passes 34/36 in Step 10. Step 9's 7.33 Hz trio occurs in Step 3 too, and Step 10's 10 Hz trio recurs in Step 2. Keep Step 9 labeled **F42/49** until timecoded evidence resolves the internal boundary.
+
+### Reading the comparison CSV
+
+The 20-second follow-up uses different windows from the 16-second transition survey. Each row gives seconds from decoded start, with the end excluded. Some intervals overlap. Each encoded source has a SHA-256 identifier. The duplicate long Free Flow contributes once.
+
+1. Use non-overlapping 20-second periodic Hann windows at native rate, without zero padding. Bin spacing is 0.05 Hz. For each target, find the strongest magnitude within the listed half-width in bins of the nearest bin and require a local maximum.
+2. In each pair, the slash separates target frequencies. LR fixes left then right, LL and RR check two lines in one ear, and XX selects the stronger ear independently for each line. A vertical bar separates pairs that must all pass simultaneously.
+3. Compare each peak with the median magnitude 1–5 Hz either side of its target bin in the selected ear, using 20 log10 of the ratio. Columns `pass12` and `pass18` count windows clearing the respective dB thresholds. The control moves every target up 2.35 Hz and uses 12 dB. It tests sensitivity to nearby peaks, without estimating a false-positive probability.
+4. Frequencies in the CSV are search targets. The finer Voyager estimates above come from longer windows. A miss may reflect masking, detuning or insufficient signal.
+
 ## Research quality and next work
 
 1. **Stage identification:** use earlier-Focus fingerprints to identify inherited carrier families. The stage-inferred labels follow filenames, not verified timecoded narration.
 2. **Mechanism identification:** harmonic trains, mono tones, signed stereo correlation, per-ear amplitudes, FM/AM sidebands, and FFT peaks require separate hypotheses. Do not model everything as binaural pairs.
 3. **Held-out reconstruction:** Farfield native renders must be compared against *different* post-entry source windows, including relative phase, stereo covariance, and broadband spectrum. The present files are **analysis only** and should not be presented as full Focus-level presets yet.
-4. **Missing evidence:** no F49 original was uploaded in this batch; there is no source-backed F49 frequency table.
+4. **Remaining evidence.** Timecoded narration for Gaia Steps 6 and 9 would help align the mixed-stage passages. Keep open the mechanism of the high-frequency groups and the relation between level names and observed timings.
 
 ## Reproducible source provenance
 
@@ -112,18 +167,22 @@ More importantly, the stereo high-frequency bed is **not stationary**. Source wi
 
 ## Supporting files
 
-- `focus25_42_source_safe_summary.json`: structured stage claims, evidence, signed stereo statistics, F42 phase sequence, hashes.
-- `focus25_42_acoustic_transitions.csv`: separate per-recording acoustic entry and exit ranges.
-- `focus25_42_carrier_families.csv`: source-measured lines and provenance/confidence labels.
-- `focus25_42_minute_census.csv`: 16-second/minute source acoustic lineage scores, not neurological diagnoses.
-- `focus25_42_stereo_validation.csv`: independent 30-second window spectral covariances and per-ear level ratios.
-- `scan_focus_audio.py`: portable source-only acoustic analysis CLI (no source audio exported).
+- [Original recording identities and duplicate audit](focus25-42-source-inventory.csv)
+- [Acoustic entry and exit windows](focus25-42-stage-transitions.csv)
+- [Original carrier families](focus25-42-carrier-families.csv)
+- [Per-minute 16-second survey](focus25-42-minute-survey.csv)
+- [30-second stereo checks](focus25-42-stereo-validation.csv)
+- [F42 phase timeline](focus42-stereo-phase-timeline.json)
+- [Cross-edition 20-second comparisons](focus25-49-source-comparison.csv)
+- [Original survey CLI](../../scripts/map_focus_audio.py) for the 16-second method. Its historical family names identify search targets. They do not certify a stage or implement the separate 20-second follow-up.
 
 ### Reference links
 
+- [Gateway Wave VII exercise order](https://hemi-sync.com/product/gateway-experience-wave-vii-voyager/)
+- [Gaia practice labels](https://www.gaia.com/course/the-monroe-institute-experience)
 - Farfield upstream measured Focus 21: https://github.com/txus/farfield/blob/main/presets/focus-21.yaml
 - Existing best-effort Focus 23: https://github.com/txus/farfield/pull/4
 - Monroe description of Focus labels: https://www.monroeinstituteuk.org/focus-levels/
 - Monroe qualitative Focus 34/35 silence: https://www.monroeinstitute.org/blogs/blog/how-i-perceive-the-gathering
 
-**Copyright/privacy:** All original stereo MP3 sources remain private. This report contains numerical frequencies, timing and derived statistics only.
+**Copyright/privacy:** All original stereo MP3 and FLAC sources remain private. This report contains numerical frequencies, timing and derived statistics only.
