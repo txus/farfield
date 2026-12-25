@@ -11,3 +11,7 @@ uv.lock
 *.wav
 *.flac
 *.mp3
+
+# Local analysis and listening outputs must never be staged.
+.farfield-work/
+venv/

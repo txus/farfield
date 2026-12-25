@@ -1,0 +1,63 @@
+name: focus-23-ll-intro
+title: "Focus 23 — LL Intro core (best-effort, unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. A source-specific steady-body experiment, not an
+  isolated original production stem or a universal Focus 23 frequency map.
+  Source: LL-Intro-F23.mp3 (44.1 kHz, stereo, 256 kbps MP3).
+  SHA-256: 01450308235e72c263d0da9727ef6900ccb9f6657dcc493d2b34f2e4e68428a6.
+  Narration-confirmed Focus 23 entry at 18:55 (1135 decoded seconds).
+  Previous-level patterns were compared before selecting the deeper section.
+  The earlier 198/202 Hz pair fades. Higher pairs with about 4 Hz spacing
+  remain, including 501.925 L / 505.925 R and the 600/755/900 Hz family.
+
+  This hold retains the inherited 49.743/50.493 Hz 0.750 Hz ground pair; it
+  is ALSO present in known Focus 21-era arrangements and is not identified as
+  a new F23-exclusive signal. A persistent approximately 199.22 Hz LEFT
+  carrier is the more distinctive post-entry line. Its possible 200.7 Hz
+  RIGHT counterpart is detectable in only 13 of 62 overlapping core windows;
+  hence the right component is modeled very weakly, as a listening hypothesis,
+  NOT as a verified continuously present 1.5 Hz binaural pair.
+
+  Distinct source fit [1320,1440) and independent comparison [1800,1920).
+  Stereo/music contamination may remain in these intervals. The recurring
+  approximately 110/220 Hz and other harmonic lines follow synchronized,
+  changing production schedules across both recordings and are intentionally
+  not made permanent oscillators in this focus-core variant. A near-120 Hz
+  line may be mains/recording-chain contamination and is also omitted.
+
+  This two-group baseline omits those upper pairs and the 1599.775 Hz
+  carrier with flanking peaks 16 Hz away. The optional LL Intro trials in
+  scripts/supplement_focus23_preview.py test them separately. The Wave VII
+  Voyager recording has a different tuning. See the edition comparison in
+  docs/tape-analysis/focus23-editions.md.
+
+  Background color and the 110 Hz spectral peak are best-effort. The
+  -35 dB/decade high-side slope came from an independent prototype.
+  Native render checks found excess 20–40 Hz power and weak upper bands.
+  Stereo movement, phase and listening fidelity remain unverified. This
+  10-minute hold omits narration, cues, transitions and the waking sequence.
+sample_rate: 44100
+default_total: "10:00"
+output:
+  peak_dbfs: -16.5
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: inherited_ground_0p75
+        level_db: 0.0
+        ear_levels_db: {left: 1.30, right: -1.30}
+        pairs: [{left: 49.7431, right: 50.4928}]
+      - name: persistent_199hz_left_with_weak_right_candidate
+        level_db: -23.5
+        ear_levels_db: {left: 12.0, right: -12.0}
+        pairs: [{left: 199.2222, right: 200.7220}]
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: 14.0
+      shape: {peak_hz: 110.0, rise_db_per_decade: 10.0, fall_db_per_decade: -35.0}
+      stereo: {mode: crossfade, lfo_period_s: 120.0, depth_db: 0.1}
+emerge: false

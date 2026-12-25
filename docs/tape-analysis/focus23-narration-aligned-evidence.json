@@ -1,0 +1,534 @@
+{
+  "schema_version": "1.0",
+  "status": "narration-anchored acoustic screening; no source-to-render fidelity claimed",
+  "method": "45 s Hann stereo spectral windows every 15 s; local peak \u00b10.13 Hz; detected for >=12 dB local contrast and >=-68 dBFS. Overlapping windows are not independent. Focus labels from user-reported narration, not acoustic diagnosis.",
+  "recordings": {
+    "LL-Free-Flow-F23.mp3": {
+      "source_sha256": "59a89fb198671789487f35ff2011d6b629e01731006303685db972512bf4ee78",
+      "narrator_announced_F23_entry_s": 1000,
+      "duration_s": 2668.173,
+      "stage_summary": {
+        "earlier_preparation": {
+          "overlapping_windows": 55,
+          "complete_pair_counts": {
+            "F21_ground": 42,
+            "F21_delta": 44,
+            "F21_theta200": 37,
+            "F21_theta250": 31,
+            "F21_theta300": 30,
+            "proposed_F23_pair": 0
+          },
+          "target_detected_windows": {
+            "earlier_F21_ground_L": 42,
+            "earlier_F21_ground_R": 42,
+            "earlier_F21_delta_L": 48,
+            "earlier_F21_delta_R": 44,
+            "earlier_F21_theta200_L": 38,
+            "earlier_F21_theta200_R": 37,
+            "earlier_F21_theta250_L": 35,
+            "earlier_F21_theta250_R": 31,
+            "earlier_F21_theta300_L": 36,
+            "earlier_F21_theta300_R": 30,
+            "candidate_F23_line199_L": 0,
+            "candidate_F23_line200p7_R": 0,
+            "110A_L": 0,
+            "110B_L": 0
+          }
+        },
+        "immediately_before": {
+          "overlapping_windows": 9,
+          "complete_pair_counts": {
+            "F21_ground": 0,
+            "F21_delta": 0,
+            "F21_theta200": 0,
+            "F21_theta250": 0,
+            "F21_theta300": 0,
+            "proposed_F23_pair": 0
+          },
+          "target_detected_windows": {
+            "earlier_F21_ground_L": 3,
+            "earlier_F21_ground_R": 0,
+            "earlier_F21_delta_L": 0,
+            "earlier_F21_delta_R": 0,
+            "earlier_F21_theta200_L": 7,
+            "earlier_F21_theta200_R": 0,
+            "earlier_F21_theta250_L": 6,
+            "earlier_F21_theta250_R": 0,
+            "earlier_F21_theta300_L": 6,
+            "earlier_F21_theta300_R": 0,
+            "candidate_F23_line199_L": 0,
+            "candidate_F23_line200p7_R": 0,
+            "110A_L": 0,
+            "110B_L": 0
+          }
+        },
+        "announced_entry_or_crossfade": {
+          "overlapping_windows": 7,
+          "complete_pair_counts": {
+            "F21_ground": 6,
+            "F21_delta": 0,
+            "F21_theta200": 0,
+            "F21_theta250": 0,
+            "F21_theta300": 0,
+            "proposed_F23_pair": 0
+          },
+          "target_detected_windows": {
+            "earlier_F21_ground_L": 7,
+            "earlier_F21_ground_R": 6,
+            "earlier_F21_delta_L": 0,
+            "earlier_F21_delta_R": 0,
+            "earlier_F21_theta200_L": 0,
+            "earlier_F21_theta200_R": 0,
+            "earlier_F21_theta250_L": 0,
+            "earlier_F21_theta250_R": 0,
+            "earlier_F21_theta300_L": 0,
+            "earlier_F21_theta300_R": 0,
+            "candidate_F23_line199_L": 3,
+            "candidate_F23_line200p7_R": 0,
+            "110A_L": 0,
+            "110B_L": 0
+          }
+        },
+        "early_focus23": {
+          "overlapping_windows": 8,
+          "complete_pair_counts": {
+            "F21_ground": 1,
+            "F21_delta": 0,
+            "F21_theta200": 0,
+            "F21_theta250": 0,
+            "F21_theta300": 0,
+            "proposed_F23_pair": 0
+          },
+          "target_detected_windows": {
+            "earlier_F21_ground_L": 8,
+            "earlier_F21_ground_R": 1,
+            "earlier_F21_delta_L": 0,
+            "earlier_F21_delta_R": 0,
+            "earlier_F21_theta200_L": 0,
+            "earlier_F21_theta200_R": 0,
+            "earlier_F21_theta250_L": 0,
+            "earlier_F21_theta250_R": 0,
+            "earlier_F21_theta300_L": 0,
+            "earlier_F21_theta300_R": 0,
+            "candidate_F23_line199_L": 8,
+            "candidate_F23_line200p7_R": 0,
+            "110A_L": 1,
+            "110B_L": 0
+          }
+        },
+        "focus23_candidate_body": {
+          "overlapping_windows": 63,
+          "complete_pair_counts": {
+            "F21_ground": 22,
+            "F21_delta": 0,
+            "F21_theta200": 0,
+            "F21_theta250": 0,
+            "F21_theta300": 0,
+            "proposed_F23_pair": 0
+          },
+          "target_detected_windows": {
+            "earlier_F21_ground_L": 63,
+            "earlier_F21_ground_R": 22,
+            "earlier_F21_delta_L": 0,
+            "earlier_F21_delta_R": 0,
+            "earlier_F21_theta200_L": 0,
+            "earlier_F21_theta200_R": 0,
+            "earlier_F21_theta250_L": 0,
+            "earlier_F21_theta250_R": 0,
+            "earlier_F21_theta300_L": 0,
+            "earlier_F21_theta300_R": 0,
+            "candidate_F23_line199_L": 63,
+            "candidate_F23_line200p7_R": 0,
+            "110A_L": 26,
+            "110B_L": 11
+          }
+        },
+        "possible_return_or_closing": {
+          "overlapping_windows": 33,
+          "complete_pair_counts": {
+            "F21_ground": 0,
+            "F21_delta": 0,
+            "F21_theta200": 0,
+            "F21_theta250": 0,
+            "F21_theta300": 0,
+            "proposed_F23_pair": 0
+          },
+          "target_detected_windows": {
+            "earlier_F21_ground_L": 9,
+            "earlier_F21_ground_R": 0,
+            "earlier_F21_delta_L": 12,
+            "earlier_F21_delta_R": 0,
+            "earlier_F21_theta200_L": 16,
+            "earlier_F21_theta200_R": 0,
+            "earlier_F21_theta250_L": 10,
+            "earlier_F21_theta250_R": 0,
+            "earlier_F21_theta300_L": 7,
+            "earlier_F21_theta300_R": 0,
+            "candidate_F23_line199_L": 0,
+            "candidate_F23_line200p7_R": 0,
+            "110A_L": 0,
+            "110B_L": 0
+          }
+        }
+      }
+    },
+    "LL-Intro-F23.mp3": {
+      "source_sha256": "01450308235e72c263d0da9727ef6900ccb9f6657dcc493d2b34f2e4e68428a6",
+      "narrator_announced_F23_entry_s": 1135,
+      "duration_s": 2727.314,
+      "stage_summary": {
+        "earlier_preparation": {
+          "overlapping_windows": 64,
+          "complete_pair_counts": {
+            "F21_ground": 46,
+            "F21_delta": 47,
+            "F21_theta200": 42,
+            "F21_theta250": 34,
+            "F21_theta300": 34,
+            "proposed_F23_pair": 0
+          },
+          "target_detected_windows": {
+            "earlier_F21_ground_L": 46,
+            "earlier_F21_ground_R": 46,
+            "earlier_F21_delta_L": 48,
+            "earlier_F21_delta_R": 47,
+            "earlier_F21_theta200_L": 45,
+            "earlier_F21_theta200_R": 42,
+            "earlier_F21_theta250_L": 42,
+            "earlier_F21_theta250_R": 34,
+            "earlier_F21_theta300_L": 42,
+            "earlier_F21_theta300_R": 34,
+            "candidate_F23_line199_L": 0,
+            "candidate_F23_line200p7_R": 0,
+            "110A_L": 0,
+            "110B_L": 0
+          }
+        },
+        "immediately_before": {
+          "overlapping_windows": 9,
+          "complete_pair_counts": {
+            "F21_ground": 9,
+            "F21_delta": 0,
+            "F21_theta200": 0,
+            "F21_theta250": 0,
+            "F21_theta300": 0,
+            "proposed_F23_pair": 0
+          },
+          "target_detected_windows": {
+            "earlier_F21_ground_L": 9,
+            "earlier_F21_ground_R": 9,
+            "earlier_F21_delta_L": 0,
+            "earlier_F21_delta_R": 0,
+            "earlier_F21_theta200_L": 0,
+            "earlier_F21_theta200_R": 0,
+            "earlier_F21_theta250_L": 0,
+            "earlier_F21_theta250_R": 0,
+            "earlier_F21_theta300_L": 0,
+            "earlier_F21_theta300_R": 0,
+            "candidate_F23_line199_L": 4,
+            "candidate_F23_line200p7_R": 0,
+            "110A_L": 0,
+            "110B_L": 0
+          }
+        },
+        "announced_entry_or_crossfade": {
+          "overlapping_windows": 7,
+          "complete_pair_counts": {
+            "F21_ground": 7,
+            "F21_delta": 0,
+            "F21_theta200": 0,
+            "F21_theta250": 0,
+            "F21_theta300": 0,
+            "proposed_F23_pair": 2
+          },
+          "target_detected_windows": {
+            "earlier_F21_ground_L": 7,
+            "earlier_F21_ground_R": 7,
+            "earlier_F21_delta_L": 0,
+            "earlier_F21_delta_R": 0,
+            "earlier_F21_theta200_L": 0,
+            "earlier_F21_theta200_R": 0,
+            "earlier_F21_theta250_L": 0,
+            "earlier_F21_theta250_R": 0,
+            "earlier_F21_theta300_L": 0,
+            "earlier_F21_theta300_R": 0,
+            "candidate_F23_line199_L": 7,
+            "candidate_F23_line200p7_R": 2,
+            "110A_L": 0,
+            "110B_L": 0
+          }
+        },
+        "early_focus23": {
+          "overlapping_windows": 8,
+          "complete_pair_counts": {
+            "F21_ground": 8,
+            "F21_delta": 0,
+            "F21_theta200": 0,
+            "F21_theta250": 0,
+            "F21_theta300": 0,
+            "proposed_F23_pair": 2
+          },
+          "target_detected_windows": {
+            "earlier_F21_ground_L": 8,
+            "earlier_F21_ground_R": 8,
+            "earlier_F21_delta_L": 0,
+            "earlier_F21_delta_R": 0,
+            "earlier_F21_theta200_L": 0,
+            "earlier_F21_theta200_R": 0,
+            "earlier_F21_theta250_L": 0,
+            "earlier_F21_theta250_R": 0,
+            "earlier_F21_theta300_L": 0,
+            "earlier_F21_theta300_R": 0,
+            "candidate_F23_line199_L": 8,
+            "candidate_F23_line200p7_R": 2,
+            "110A_L": 0,
+            "110B_L": 0
+          }
+        },
+        "focus23_candidate_body": {
+          "overlapping_windows": 54,
+          "complete_pair_counts": {
+            "F21_ground": 54,
+            "F21_delta": 0,
+            "F21_theta200": 0,
+            "F21_theta250": 0,
+            "F21_theta300": 0,
+            "proposed_F23_pair": 11
+          },
+          "target_detected_windows": {
+            "earlier_F21_ground_L": 54,
+            "earlier_F21_ground_R": 54,
+            "earlier_F21_delta_L": 0,
+            "earlier_F21_delta_R": 0,
+            "earlier_F21_theta200_L": 0,
+            "earlier_F21_theta200_R": 0,
+            "earlier_F21_theta250_L": 0,
+            "earlier_F21_theta250_R": 0,
+            "earlier_F21_theta300_L": 0,
+            "earlier_F21_theta300_R": 0,
+            "candidate_F23_line199_L": 54,
+            "candidate_F23_line200p7_R": 11,
+            "110A_L": 20,
+            "110B_L": 12
+          }
+        },
+        "possible_return_or_closing": {
+          "overlapping_windows": 37,
+          "complete_pair_counts": {
+            "F21_ground": 9,
+            "F21_delta": 10,
+            "F21_theta200": 18,
+            "F21_theta250": 8,
+            "F21_theta300": 7,
+            "proposed_F23_pair": 1
+          },
+          "target_detected_windows": {
+            "earlier_F21_ground_L": 9,
+            "earlier_F21_ground_R": 9,
+            "earlier_F21_delta_L": 10,
+            "earlier_F21_delta_R": 10,
+            "earlier_F21_theta200_L": 18,
+            "earlier_F21_theta200_R": 19,
+            "earlier_F21_theta250_L": 12,
+            "earlier_F21_theta250_R": 10,
+            "earlier_F21_theta300_L": 13,
+            "earlier_F21_theta300_R": 9,
+            "candidate_F23_line199_L": 1,
+            "candidate_F23_line200p7_R": 2,
+            "110A_L": 0,
+            "110B_L": 0
+          }
+        }
+      }
+    }
+  },
+  "cross_recording_temporal_alignment": {
+    "overlapping_15s_hop": {
+      "top_lags": [
+        {
+          "intro_relative_to_free_flow_seconds": 120,
+          "line_contrast_correlations": {
+            "110A_L": {
+              "r": 0.887,
+              "paired_windows": 61
+            },
+            "110A_R": {
+              "r": 0.801,
+              "paired_windows": 61
+            },
+            "110B_L": {
+              "r": 0.927,
+              "paired_windows": 61
+            },
+            "110B_R": {
+              "r": 0.888,
+              "paired_windows": 61
+            }
+          }
+        },
+        {
+          "intro_relative_to_free_flow_seconds": 135,
+          "line_contrast_correlations": {
+            "110A_L": {
+              "r": 0.835,
+              "paired_windows": 61
+            },
+            "110A_R": {
+              "r": 0.761,
+              "paired_windows": 61
+            },
+            "110B_L": {
+              "r": 0.831,
+              "paired_windows": 61
+            },
+            "110B_R": {
+              "r": 0.831,
+              "paired_windows": 61
+            }
+          }
+        },
+        {
+          "intro_relative_to_free_flow_seconds": 105,
+          "line_contrast_correlations": {
+            "110A_L": {
+              "r": 0.503,
+              "paired_windows": 61
+            },
+            "110A_R": {
+              "r": 0.288,
+              "paired_windows": 61
+            },
+            "110B_L": {
+              "r": 0.526,
+              "paired_windows": 61
+            },
+            "110B_R": {
+              "r": 0.381,
+              "paired_windows": 61
+            }
+          }
+        },
+        {
+          "intro_relative_to_free_flow_seconds": 150,
+          "line_contrast_correlations": {
+            "110A_L": {
+              "r": 0.46,
+              "paired_windows": 61
+            },
+            "110A_R": {
+              "r": 0.274,
+              "paired_windows": 61
+            },
+            "110B_L": {
+              "r": 0.397,
+              "paired_windows": 61
+            },
+            "110B_R": {
+              "r": 0.325,
+              "paired_windows": 61
+            }
+          }
+        }
+      ],
+      "method": "Correlate 110 Hz local spectral contrast traces after shifting Intro relative to Free Flow; overlapping time windows inflate effective sample size; source material may include music."
+    },
+    "nonoverlapping_45s_hop": {
+      "top_lags": [
+        {
+          "intro_relative_to_free_flow_seconds": 135,
+          "line_contrast_correlations": {
+            "110A_L": {
+              "r": 0.819,
+              "paired_windows": 20
+            },
+            "110A_R": {
+              "r": 0.895,
+              "paired_windows": 20
+            },
+            "110B_L": {
+              "r": 0.848,
+              "paired_windows": 20
+            },
+            "110B_R": {
+              "r": 0.945,
+              "paired_windows": 20
+            }
+          }
+        },
+        {
+          "intro_relative_to_free_flow_seconds": 120,
+          "line_contrast_correlations": {
+            "110A_L": {
+              "r": 0.779,
+              "paired_windows": 20
+            },
+            "110A_R": {
+              "r": 0.824,
+              "paired_windows": 20
+            },
+            "110B_L": {
+              "r": 0.821,
+              "paired_windows": 20
+            },
+            "110B_R": {
+              "r": 0.911,
+              "paired_windows": 20
+            }
+          }
+        },
+        {
+          "intro_relative_to_free_flow_seconds": 150,
+          "line_contrast_correlations": {
+            "110A_L": {
+              "r": 0.672,
+              "paired_windows": 20
+            },
+            "110A_R": {
+              "r": 0.66,
+              "paired_windows": 20
+            },
+            "110B_L": {
+              "r": 0.639,
+              "paired_windows": 20
+            },
+            "110B_R": {
+              "r": 0.663,
+              "paired_windows": 20
+            }
+          }
+        },
+        {
+          "intro_relative_to_free_flow_seconds": 105,
+          "line_contrast_correlations": {
+            "110A_L": {
+              "r": 0.304,
+              "paired_windows": 20
+            },
+            "110A_R": {
+              "r": 0.024,
+              "paired_windows": 20
+            },
+            "110B_L": {
+              "r": 0.236,
+              "paired_windows": 20
+            },
+            "110B_R": {
+              "r": -0.026,
+              "paired_windows": 20
+            }
+          }
+        }
+      ],
+      "method": "Correlate 110 Hz local spectral contrast traces after shifting Intro relative to Free Flow; overlapping time windows inflate effective sample size; source material may include music."
+    }
+  },
+  "caveats": [
+    "Detected earlier-Focus-style pairs do not demonstrate a listener state or an identical original production signal.",
+    "Narrator entry announcements identify intended Focus 23 section, but acoustic layering may change before the announcement.",
+    "The ~0.75 Hz low pair also occurs in the existing Focus 21 tape preset; not unique to Focus 23.",
+    "A persistent left ~199.2 Hz line does not by itself establish a new binaural beat; the ~200.7 Hz right-side line is weak or missing.",
+    "The recurring 110 Hz line group may be music, spectral sidebands, or timed production material; a new oscillator has not been established.",
+    "The exact 120 Hz interference family is of uncertain production/recording-chain origin.",
+    "No source-derived bed/level parameters are validated against a Farfield render."
+  ]
+}

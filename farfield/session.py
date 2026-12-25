@@ -213,6 +213,7 @@ class Group:
     rotation: Rotation | None = None
     placement: Placement | None = None
     sam: SamSpec | None = None
+    ear_levels_db: tuple[float, float] = (0.0, 0.0)
 
     def beat_bounds(self) -> tuple[float, float]:
         if self.sam is not None:
@@ -734,6 +735,8 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
 
     sam = _parse_sam(raw.get("sam"))
     if sam is not None:
+        if "ear_levels_db" in raw:
+            raise ValueError("ear_levels_db is not supported on a sam group")
         # sam: is a third group FORM, alternative to the stack and pairs
         # forms rather than an addition to either: it emits exactly one
         # carrier, whose two ears are the modulation itself, so every key
@@ -792,6 +795,12 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
             "material uses both and the two do not compose"
         )
     placement = _parse_placement(raw.get("placement"))
+    ear_raw = raw.get("ear_levels_db", {})
+    if not isinstance(ear_raw, dict) or set(ear_raw) - {"left", "right"}:
+        raise ValueError("ear_levels_db must be a left/right mapping")
+    ear_levels_db = (float(ear_raw.get("left", 0.0)), float(ear_raw.get("right", 0.0)))
+    if not all(math.isfinite(v) and -24.0 <= v <= 24.0 for v in ear_levels_db):
+        raise ValueError("ear_levels_db must contain finite values within [-24, 24]")
     common = dict(
         name=str(raw["name"]),
         harmonics=tuple(float(h) for h in harmonics),
@@ -801,6 +810,7 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
         gate=gate,
         rotation=rotation,
         placement=placement,
+        ear_levels_db=ear_levels_db,
     )
 
     raw_pairs = raw.get("pairs", defaults.get("pairs", DEFAULT_PAIRS))
