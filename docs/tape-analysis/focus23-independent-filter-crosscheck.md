@@ -1,5 +1,9 @@
 # Independent Focus 23 source/native/A-B cross-check — 24 December 2026
 
+> **Update, 25 December 2026.** These measurements cover the original native holds and the earlier
+> tones-plus-background experiment. The [later LL Intro trials](focus23-editions.md)
+> isolate two tonal changes. Neither changes the background bands tested here.
+
 **Status:** source-backed numerical recheck, not final source-to-render acceptance. Original MP3 files and decoded audio are not included.
 
 ## Methodological independence

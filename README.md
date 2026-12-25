@@ -44,6 +44,11 @@ own custom meditation sessions and have fun with it.
   source-to-render calibrated; their notes distinguish source measurements
   from provisional modeling choices.
 
+The two [Focus 23 Lifeline holds](docs/tape-analysis/focus23-editions.md)
+model the lower layers of separate recordings. The comparison documents
+where Wave VII differs and how to [audition the additional Intro tones](docs/tape-analysis/focus23-testing-guide.md)
+without changing either preset.
+
 The measured presets were reverse engineered by spectral analysis of
 personal copies of the classic gateway-era recordings and their modern
 remasters; the rest implement techniques from the now-public-domain

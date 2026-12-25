@@ -1,5 +1,10 @@
 # Focus 23 — missing background layer follow-up (2026-12-24)
 
+> **Update, 25 December 2026.** The tables below describe the original `tones` and `all` comparisons.
+> The [edition comparison](focus23-editions.md) adds separate LL Intro
+> trials for 501.925 L / 505.925 R and the flanks 16 Hz either side of
+> 1,599.775 Hz. The earlier results still apply to the original variants.
+
 **Review status:** Independent source-to-*native Farfield WAV* comparison. These numbers describe differences, not a validated reproduction or universal Focus 23 mechanism. No private source audio or PCM samples are included in the PR.
 
 The listener reported that the first synthetic Focus 23 previews sounded close but lacked a background line. We compared two private LL source MP3s with actual 60-second WAVs rendered by the **Farfield repository's own code**, through GitHub Actions from this branch. The Focus 23 profile smoke tests passed (11/11). A packaging-only failure in the first preview workflow arose because `ffmpeg` was absent from the runner; installing FFmpeg fixed it. Native WAV/MP3 artifact creation then passed.

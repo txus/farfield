@@ -1,5 +1,9 @@
 # Focus 23: matched carrier centers against Focus 21's measured deep beta grid
 
+> **Update, 25 December 2026.** The [edition comparison](focus23-editions.md) adds a weaker pair near
+> 504 Hz and a separate Voyager control. The 600/755/900 Hz shift below
+> describes the two Lifeline tracks. It cannot identify Focus 23 across editions.
+
 **Research status:** independently verified acoustic frequency comparison, not a finalized Focus 23 synthesis claim. The original user-provided recordings are private and are not attached or committed.
 
 ## Frequency reuse with a different interaural difference

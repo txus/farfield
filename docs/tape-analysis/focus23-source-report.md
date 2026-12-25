@@ -1,5 +1,9 @@
 # Focus 23 — two Lifeline excerpts: source-level acoustic screening
 
+> **Update, 25 December 2026.** This initial screen predates the [native render check](focus23-independent-filter-crosscheck.md).
+> The [edition comparison](focus23-editions.md) clarifies that the early
+> 198/202 Hz pair fades while higher 4 Hz pairs persist in Lifeline Intro.
+
 > **Narration-anchored correction (December 23, 2026):** The listener reports
 > explicit Focus 23 entry at **18:55** in LL Intro and **16:40** in LL Free Flow.
 > The 45-second/15-second-hop source-only screening in

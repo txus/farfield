@@ -1,5 +1,10 @@
 # Focus 23 — narration-aligned re-assessment of two Lifeline recordings
 
+> **Update, 25 December 2026.** The listener’s time references still apply. The [later analysis](focus23-editions.md)
+> uses 20-second windows and distinguishes the fading 198/202 Hz pair
+> from higher pairs with similar gaps. Its counts use a different window
+> length and threshold rule from this overlapping screen.
+
 **Status:** Source-derived temporal screening; the existing F23 YAML presets are **not yet independently source-to-render validated**. The narrator timestamps below were provided by the listener. They identify intended Focus 23 entry, not an independently measured EEG or cognitive state.
 
 ## Source identity and known entry points

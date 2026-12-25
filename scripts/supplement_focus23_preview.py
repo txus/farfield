@@ -25,16 +25,26 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 import numpy as np
 import soundfile as sf
 from scipy.signal import butter, sosfilt
 
 
-AudioVariant = Literal["tones", "all"]
+AudioVariant = Literal["tones", "all", "tones-504", "tones-sidebands"]
+INTRO_ONLY = ("tones-504", "tones-sidebands")
 SAMPLE_RATE = 44100
 DEFAULT_SEED = 90210
+
+
+@dataclass(frozen=True)
+class Sidebands:
+    """Two offsets from a carrier, with peak levels relative to that carrier."""
+
+    offset_hz: float
+    lower_db: float
+    upper_db: float
 
 
 @dataclass(frozen=True)
@@ -45,6 +55,14 @@ class Tone:
     right_hz: float | None = None
     left_peak_dbfs: float | None = None
     right_peak_dbfs: float | None = None
+    candidate_sidebands: Sidebands | None = None
+
+
+# Listening levels from the LL Intro 20:00–34:00 median peak bins.
+# Keep the right member out of Free Flow, where it passes only 3/42 windows.
+INTRO_504 = Tone(
+    left_hz=501.925, right_hz=505.925, left_peak_dbfs=-64.15, right_peak_dbfs=-65.12
+)
 
 
 @dataclass(frozen=True)
@@ -84,6 +102,8 @@ FITS: dict[str, SourceFit] = {
                 right_hz=1599.775,
                 left_peak_dbfs=-62.40,
                 right_peak_dbfs=-62.71,
+                # Approximate relative peaks in the 22:00–24:00 LL Intro fit.
+                candidate_sidebands=Sidebands(16.0, -6.4, -9.1),
             ),
         ),
         bands=(
@@ -119,7 +139,8 @@ def db_to_amplitude(level_db: float) -> float:
 
 
 def render_new_tones(
-    frames: int, sample_rate: int, tones: tuple[Tone, ...], rng: np.random.Generator
+    frames: int, sample_rate: int, tones: tuple[Tone, ...], rng: np.random.Generator,
+    *, include_sidebands: bool = False,
 ) -> np.ndarray:
     """Synthesize free-running carriers without borrowing source phase."""
     samples = np.arange(frames, dtype=np.float64) / sample_rate
@@ -135,6 +156,17 @@ def render_new_tones(
             audio[:, channel] += db_to_amplitude(peak_dbfs) * np.sin(
                 2.0 * np.pi * frequency * samples + phase
             )
+            sides = tone.candidate_sidebands
+            if include_sidebands and sides is not None:
+                # Reuse the generated carrier phase for zero phase closure.
+                # Unequal flanks avoid assuming pure sinusoidal AM.
+                for offset, level in (
+                    (-sides.offset_hz, sides.lower_db),
+                    (sides.offset_hz, sides.upper_db),
+                ):
+                    audio[:, channel] += db_to_amplitude(peak_dbfs + level) * np.sin(
+                        2.0 * np.pi * (frequency + offset) * samples + phase
+                    )
     return audio
 
 
@@ -185,15 +217,21 @@ def supplement(
         raise ValueError(f"expected {SAMPLE_RATE} Hz stereo input, got {sample_rate}")
     if audio.ndim != 2 or audio.shape[1] != 2:
         raise ValueError("expected two-channel stereo input")
-    if variant not in ("tones", "all"):
+    if variant not in get_args(AudioVariant):
         raise ValueError(f"unsupported variant: {variant}")
+    if variant in INTRO_ONLY and source_fit != FITS["intro"]:
+        raise ValueError(f"{variant} requires the LL Intro profile")
     if not np.isfinite(audio).all():
         raise ValueError("non-finite samples in input")
     frames = len(audio)
     if frames < 1:
         raise ValueError("input audio must not be empty")
     rng = np.random.default_rng(seed + source_fit.seed_offset)
-    extra = render_new_tones(frames, sample_rate, source_fit.tones, rng)
+    # Append the pair last so all pre-existing tone phases match "tones".
+    tones = source_fit.tones + (INTRO_504,) if variant == "tones-504" else source_fit.tones
+    extra = render_new_tones(
+        frames, sample_rate, tones, rng, include_sidebands=variant == "tones-sidebands"
+    )
     if variant == "all":
         for band in source_fit.bands:
             extra += render_background_band(frames, sample_rate, band, rng)
@@ -216,11 +254,16 @@ def supplement(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", choices=sorted(FITS), required=True)
-    parser.add_argument("--variant", choices=("tones", "all"), required=True)
+    parser.add_argument(
+        "--variant", choices=get_args(AudioVariant), required=True,
+        help="Compare tones-504 or tones-sidebands against tones for LL Intro only.",
+    )
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     args = parser.parse_args()
+    if args.variant in INTRO_ONLY and args.profile != "intro":
+        parser.error(f"{args.variant} requires --profile intro")
     if args.input.resolve() == args.output.resolve():
         parser.error("input and output must differ: the native render is immutable")
     input_audio, sample_rate = sf.read(

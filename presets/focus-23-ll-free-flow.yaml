@@ -7,7 +7,8 @@ notes: |
   Source: LL-Free-Flow-F23.mp3 (44.1 kHz, stereo, 256 kbps MP3).
   SHA-256: 59a89fb198671789487f35ff2011d6b629e01731006303685db972512bf4ee78.
   Narration-confirmed Focus 23 entry at 16:40 (1000 decoded seconds).
-  Earlier-level theta pairs largely disappear in the later sustained section.
+  The early 198/202 Hz pair fades. Left tones near 502, 598, 753 and
+  898 Hz persist. Their right partners are weaker and intermittent.
 
   The 49.749 Hz LEFT ground anchor persists and resembles the known Focus 21
   carrier family. Its 50.498 Hz RIGHT counterpart is weak/intermittent,
@@ -24,13 +25,15 @@ notes: |
   it changes with the common program schedule and may be music/harmonics.
   A narrow 120 Hz line may be recording-chain hum and is likewise omitted.
 
+  This two-group baseline omits the upper lines. The right tone near
+  506 Hz passed only 3/42 checks from 20:00 to 34:00. Keep LL Intro and
+  Wave VII Voyager tuning separate. See docs/tape-analysis/focus23-editions.md.
+
   Spectral shape, fixed ear offsets and overall level are best-effort.
-  High-side noise slope -38 dB/decade was calibrated with an INDEPENDENT
-  mathematical prototype against the mixed source band spectrum, and is not
-  yet verified by actual Farfield output. The source contains narration,
-  music, and other changing layers; the preset does not recreate the full
-  program, level transitions, cues, or waking sequence. Actual Farfield
-  source-versus-render validation and personal listening are still needed.
+  The -38 dB/decade high-side slope came from an independent prototype.
+  Native render checks found excess 20–40 Hz power and weak upper bands.
+  Source-to-render fidelity and listening remain unverified. The hold
+  omits narration, music, transitions, cues and the waking sequence.
 sample_rate: 44100
 default_total: "10:00"
 output:

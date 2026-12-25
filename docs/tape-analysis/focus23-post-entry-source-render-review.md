@@ -1,5 +1,10 @@
 # Focus 23 — narration-aligned correction and bounded source/render evaluation
 
+> **Update, 25 December 2026.** The numbers below describe an independent prototype. The subsequent
+> [native render check](focus23-independent-filter-crosscheck.md) found
+> residual band errors. The [edition comparison](focus23-editions.md)
+> separates the additional LL Intro trials from that earlier work.
+
 **Research status:** Source-measured post-entry carrier families, provisional source-specific Farfield profiles. **Fidelity:** `best-effort`, unverified. Both original audio recordings and all listening exports are PRIVATE and **not included** in this repository.
 
 ## Confirmed intended-level entry

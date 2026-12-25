@@ -1,4 +1,9 @@
-# Focus 23 — provisional LL excerpt reconstructions
+# Focus 23 — provisional Lifeline holds
+
+The [edition comparison](focus23-editions.md) covers both full Lifeline
+recordings and a separate Wave VII introduction. It updates the evidence
+for the upper pairs and separates the native holds from the
+[optional listening experiments](focus23-testing-guide.md).
 
 This is the public-safe source-derived candidate package for a **draft** Farfield PR.
 It contains two measured excerpt summaries and two best-effort 10-minute
