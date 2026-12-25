@@ -340,11 +340,14 @@ def _render_layer(
                 # phase offset, so it needs no accumulator of its own:
                 # sin(track + offset) IS its whole trajectory.
                 low_ear = "right" if group.high_ear == "left" else "left"
-                sign = 1.0 if voice.ear == low_ear else -1.0
+                offset = placement.crossfeed_phase_deg
+                if voice.ear != low_ear:
+                    high_phase = placement.high_ear_crossfeed_phase_deg
+                    offset = -offset if high_phase is None else high_phase
                 cross = (
                     voice.amplitude * db_to_gain(placement.crossfeed_db)
                 ) * np.sin(
-                    track + sign * np.radians(placement.crossfeed_phase_deg)
+                    track + np.radians(offset)
                 )
                 _place(cross, "left" if voice.ear == "right" else "right")
 
@@ -622,6 +625,19 @@ def sidecar(session: Session, timeline: Timeline) -> dict:
                         }
                     }
                     if layer.group.gate is not None
+                    else {}
+                ),
+                **(
+                    {"placement": {
+                        "high_ear": layer.group.high_ear,
+                        "crossfeed_db": layer.group.placement.crossfeed_db,
+                        "crossfeed_phase_deg": layer.group.placement.crossfeed_phase_deg,
+                        "high_ear_crossfeed_phase_deg": (
+                            layer.group.placement.high_ear_crossfeed_phase_deg
+                        ),
+                    }}
+                    if layer.group.placement is not None
+                    and layer.group.placement.high_ear_crossfeed_phase_deg is not None
                     else {}
                 ),
                 "rotation": (

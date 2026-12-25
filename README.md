@@ -52,6 +52,16 @@ own custom meditation sessions and have fun with it.
   community-contributed reconstructions not independently verified by Farfield;
   their notes distinguish source measurements from synthesis assumptions.
 
+For Focus 18, start with [Heart Space](presets/focus-18-heart-space.yaml)
+for rotating tones or [HL Intro](presets/focus-18-hl-intro.yaml) for
+fixed-ear tones. Both render the interval when four pairs overlap.
+The [full-track checks](docs/tape-analysis/focus18-excerpt-analysis.md#full-track-checks)
+show when the pairs occur and where the synthesized backgrounds differ.
+
+See the [cross-recording evidence and confidence ratings](docs/tape-analysis/focus-evidence-summary.md)
+for the Focus 25–49 choices, the Step 8 tuning correction and unresolved
+differences across editions.
+
 The measured presets were reverse engineered by spectral analysis of
 personal copies of the classic gateway-era recordings and their modern
 remasters; the rest implement techniques from the now-public-domain

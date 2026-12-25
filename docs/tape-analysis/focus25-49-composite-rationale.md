@@ -1,5 +1,7 @@
 # Focus 25–49: one source-informed profile per target group
 
+> **Historical comparison, updated 25 December 2026.** The earlier edition choices and model settings below are retained for provenance. Use the current YAMLs for rendering. See the [current measurements and confidence ratings](focus-evidence-summary.md).
+
 **Status:** six best-effort, **unverified**, audition-only presets. Source
 recordings are private; neither source MP3s nor extracts/decoded audio are
 committed. This is a multi-level Draft contribution, not a measured-tape

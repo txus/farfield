@@ -12,7 +12,7 @@ from scripts.fit_gaia_mss_stages import LEVELS, channel_amplitude, fit_sine
 def test_stage_models_cover_four_distinct_gaia_references() -> None:
     assert set(LEVELS) == {"focus27", "focus34-35", "focus42", "focus49"}
     assert len(LEVELS["focus27"]["pairs"]) == 5
-    assert len(LEVELS["focus34-35"]["pairs"]) == 6
+    assert len(LEVELS["focus34-35"]["pairs"]) == 7
     assert len(LEVELS["focus42"]["pairs"]) == 7
     assert len(LEVELS["focus49"]["pairs"]) == 8
 
@@ -45,3 +45,14 @@ def test_channel_frequency_amplitude_does_not_confuse_ear_assignments() -> None:
     assert channel_amplitude(freqs, spectrum, 198.0, 1) * scale == pytest.approx(0.53, abs=1e-3)
     assert channel_amplitude(freqs, spectrum, 194.0, 1) * scale < 1e-4
     assert channel_amplitude(freqs, spectrum, 198.0, 0) * scale < 1e-4
+
+
+def test_narrow_home_search_excludes_louder_preparation_line() -> None:
+    frequencies = np.arange(244.0, 246.0, 0.05)
+    spectrum = np.zeros((len(frequencies), 2), dtype=complex)
+    spectrum[16, 0] = 2.0
+    spectrum[18, 0] = 5.0
+    spectrum[19, 0] = 9.0
+    target = LEVELS["focus34-35"]["pairs"]["theta_247"][0]
+    assert channel_amplitude(frequencies, spectrum, target, 0, 0.075) == 2.0
+    assert channel_amplitude(frequencies, spectrum, target, 0) == 9.0

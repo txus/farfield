@@ -20,8 +20,9 @@ LEVELS = {
             'theta_587':(585.332,589.332),'theta_988_reversed':(989.766,985.766),
             'high_2349':(2349.3,2349.35)}},
     'focus34-35': {'minutes':[10,12,13,14,15,16,17,18,19,20,21], 'movement_min':14,
-        'pairs': {'theta_196':(193.9976,197.9982),'theta_247':(244.9410,248.9422),
-            'theta_294':(291.6647,295.6651),'beta_587':(579.0818,595.5797),
+        'pairs': {'ground_49':(48.5998,49.3992),
+            'theta_196':(193.9976,197.9982),'theta_247':(244.7903,249.0927),
+            'theta_294':(291.8160,295.5156),'beta_587':(579.0818,595.5797),
             'beta_784':(775.7445,792.2450),'beta_988':(979.5153,996.0215)}},
     'focus42': {'minutes':[10,11,13,14,17,19,20,22], 'movement_min':14,
         'pairs': {'delta_98':(97.2484,98.7492),'theta_196':(193.9976,197.9982),
@@ -40,13 +41,19 @@ def fslice(f, hz, lo, hi):
     return slice(int(np.searchsorted(f, hz+lo)),int(np.searchsorted(f, hz+hi))+1)
 
 
-def channel_amplitude(frequencies,fft,hz,ear):
-    mask=fslice(frequencies,hz,-0.18,0.18)
+def channel_amplitude(frequencies,fft,hz,ear,half_width=0.18):
+    # Keep the legacy search grid for other recordings. A retuned member
+    # must not pick up a bin just outside the requested narrow range.
+    if half_width < 0.18:
+        mask = slice(np.searchsorted(frequencies, hz - half_width),
+                     np.searchsorted(frequencies, hz + half_width, side="right"))
+    else:
+        mask=fslice(frequencies,hz,-half_width,half_width)
     peak=np.abs(fft[mask,ear])
     return float(np.max(peak)) if len(peak) else 0.0
 
 
-def window_pairs(path,starts,pairs):
+def window_pairs(path,starts,pairs,half_width=0.18):
     results={k:[] for k in pairs}
     line_results={k:[] for k in pairs}
     with sf.SoundFile(path) as src:
@@ -62,8 +69,8 @@ def window_pairs(path,starts,pairs):
             for name,(hz_l,hz_r) in pairs.items():
                 # Sum over both ears and *both* frequency members, capturing
                 # counter-rotating crossfeed from the opposite channel.
-                mem_l=np.array([channel_amplitude(f,sp,hz_l,ear)*norm for ear in (0,1)])
-                mem_r=np.array([channel_amplitude(f,sp,hz_r,ear)*norm for ear in (0,1)])
+                mem_l=np.array([channel_amplitude(f,sp,hz_l,ear,half_width)*norm for ear in (0,1)])
+                mem_r=np.array([channel_amplitude(f,sp,hz_r,ear,half_width)*norm for ear in (0,1)])
                 rms=np.sqrt((sum(mem_l**2)+sum(mem_r**2))/2)
                 results[name].append(float(rms))
                 line_results[name].append({'L':np.round(mem_l,6).tolist(),'R':np.round(mem_r,6).tolist(),'source_minute':minute})
@@ -130,7 +137,10 @@ def main() -> int:
                 parser.error(f'{path.name} must be 48-kHz stereo')
         params = LEVELS[label]
         pairs = params['pairs']
-        amplitudes = window_pairs(str(path), params['minutes'], pairs)
+        # The earlier and retuned Step 8 members are only ~0.15 Hz apart.
+        # Restrict this fit so the other stage cannot supply the peak.
+        width = 0.075 if label == 'focus34-35' else 0.18
+        amplitudes = window_pairs(str(path), params['minutes'], pairs, width)
         ref = max(v['amplitude_dbfs'] for v in amplitudes.values())
         for v in amplitudes.values():
             v['relative_to_strongest_db'] = round(v['amplitude_dbfs'] - ref, 2)

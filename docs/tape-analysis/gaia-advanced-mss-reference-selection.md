@@ -1,5 +1,7 @@
 # Gaia-reference advanced Focus presets: MSS-informed extrapolation
 
+Updated 25 December 2026. The [evidence summary](focus-evidence-summary.md) adds the ten-step comparison, the Step 8 gain check and edition-specific limits.
+
 **Status:** user-selected, recent-public-source representative candidates; **best-effort and unverified**. 24 December 2026. This is not a uniquely identifying Focus-state frequency map, and audio is not copied into the repository.
 
 ## Priority and scope
@@ -22,7 +24,7 @@ Full decoded file timelines were surveyed in 20-second windows every minute. A s
 | Source | Earlier structure | Primary sustained stage | Return |
 |---|---|---|---|
 | Gaia F27 (Afterlife) | ~0:00–7:40: MSS ~0.3/1.5/4 Hz families | ~8:00–25:00: alternate 4-Hz grid and ~2349.3 ±42-Hz sideband family | ~27:00–28:00 onward |
-| Gaia F34/35 (Home) | ~0:00–9:00: MSS ground/delta/theta | ~10:00–24:00: MSS ~4-Hz theta and ~16.5-Hz beta groups | ~25:00–28:00 onward |
+| Gaia F34/35 (Home) | ~0:00–9:00: MSS ground/delta/theta | ~10:00–24:00: 0.80 Hz low spacing, 4.00/4.30/3.70 Hz and ~16.5 Hz groups | ~25:00–28:00 onward |
 | Gaia F42/49 (Expressions) | ~0:00–9:00: MSS ground/delta/theta | ~10:00–22:00: ~1.5/4/7.33-Hz groups; internal spoken F42/F49 boundary **unverified** | ~23:00 onward |
 | Gaia F49 (Wholeness) | ~0:00–8:00: MSS ground/delta/theta | ~8:00–22:00: ~0.3/1.5/4/10-Hz groups | ~23:00 onward |
 
@@ -36,8 +38,9 @@ Carrier numbers are **left/right frequencies in Hz**. The right-hand column expr
 |---|---|---|
 | F27 | 390/394; 491.883/495.883; 585.332/589.332; **989.766/985.766 reversed** | 0, −1.58, −2.79, −4.73 |
 | F27 supplementary | Near-shared ~2349.31-Hz component with ±42-Hz sidebands | ~−14.3 as single-tone corrected estimate; original two-frequency extraction can double-count this as one shared tone |
-| F34/35 | 193.9976/197.9982; 244.9410/248.9422; 291.6647/295.6651 | 0, −2.64, −5.50 |
-| F34/35 beta | 579.0818/595.5797; 775.7445/792.2450; 979.5153/996.0215 | −16.48, −18.10, −18.31 |
+| F34/35 low | 48.5998 and 49.3992 in both ears | 0 (combined stereo peak reference) |
+| F34/35 | 193.9976/197.9982, 244.7903/249.0927, 291.8160/295.5156 | −3.08, −5.72, −8.58 |
+| F34/35 beta | 579.0818/595.5797, 775.7445/792.2450, 979.5153/996.0215 | −19.56, −21.18, −21.39 |
 | F42 | 97.2484/98.7492; 193.9976/197.9982; 244.9410/248.9422; 291.6647/295.6651 | 0, −3.32, −6.25, −9.10 |
 | F42 7.33 Hz | 490.2186/497.5476; 583.6631/590.9992; 780.3283/787.6580 | −17.43, −19.70, −21.73 |
 | F49 | 48.85/49.15; 97.2484/98.7492; 193.9976/197.9982; 244.9410/248.9422; 291.6647/295.6651 | −2.49, 0, −3.22, −6.06, −8.83 |
@@ -49,14 +52,15 @@ Carrier numbers are **left/right frequencies in Hz**. The right-hand column expr
 
 The private Gaia source windows show positive L/R signed correlation in
 the 4–8 kHz background (approximately +0.45 for F27, F34/35 and F42;
-approximately +0.71 for the Step 10 F49 mix). The existing MSS
+approximately +0.465 for Step 10 F49 in the quiet-window check). The existing MSS
 `render_texture` deliberately uses *independent* L/R noise and therefore
 produced lower correlation in the native previews (~0.06–0.10) even when
 band loudness was similar. An opt-in `texture.shared_fraction` creates two
 partially correlated, still independently gain-swept noise streams. The
 default remains zero for bitwise compatibility with the existing MSS
-presets; proposed Gaia coefficients 0.46/0.47/0.46/0.72 are *starting*
-band-covariance fits, not proof of the original production method.
+presets. The earlier Step 10 value of 0.72 was superseded. The preset
+uses 0.46 as its fallback with band-specific sharing. Inspect the YAMLs
+for the actual per-band coefficients. Correlation depends on the window.
 The 7.5-second interaural-level motion remains controlled by the existing
 `texture.pan` law. Native-render covariance and held-out-window tests
 remain necessary.
@@ -65,7 +69,7 @@ remain necessary.
 
 - **30-second counter-rotation**: strong Fourier/ILD fits in the relevant theta and higher families. Levels move in opposite directions for the paired carrier members. Approximate fitted phases in current file timebase:
   - F27: `48°, 3°, −42°, 93°` on the four 4-Hz pairs; supplementary 2349 Hz element around `101°`.
-  - F34/35: `61°, 14°, −30°` on theta; `36°, −7°, −52°` on beta.
+  - F34/35: `61°, 14°, −30°` on theta and `36°, −7°, −52°` on beta. The approximate preset phases differ by under one degree. The low pair has little 30-second movement. Its crossfeed phases are −26.25° and −23.35° relative to each direct voice.
   - F42: `66°, 22°, −23°` on theta; `46°, 1°, −47°` on 7.33 Hz pairs; the delta pair does not show an independently strong 30-second rotation.
   - F49: `71°, 25°, −20°` on theta; `47°, 3°, −43°` on alpha; the 0.30 Hz ground and 1.50 Hz delta do **not** show independent strong 30-second rotation.
 - **7.5-second moving stereo texture** in the source 3–6 kHz band: F27 amplitude ~4.21 dB; F34/35 ~4.56 dB; F42 ~3.15 dB; F49 ~3.52 dB in the selected fixed four-minute windows. Earlier cross-window fits spanning different times can give ~4–5 dB; these are not immutable production parameters.

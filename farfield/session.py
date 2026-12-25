@@ -110,6 +110,9 @@ class CarrierFm:
 class Placement:
     crossfeed_db: float
     crossfeed_phase_deg: float
+    # Source phase offset applied to the copy from high_ear. When omitted
+    # this stays the negative of the low-ear offset, as in the MSS presets.
+    high_ear_crossfeed_phase_deg: float | None = None
 
 
 @dataclass(frozen=True)
@@ -454,8 +457,17 @@ def _parse_placement(raw: Any) -> Placement | None:
             "placement crossfeed_phase_deg must be in [-180, 180], "
             f"got {crossfeed_phase_deg}"
         )
+    high_phase = raw.get("high_ear_crossfeed_phase_deg")
+    if high_phase is not None:
+        high_phase = float(high_phase)
+        if not -180.0 <= high_phase <= 180.0:
+            raise ValueError(
+                "placement high_ear_crossfeed_phase_deg must be in [-180, 180], "
+                f"got {high_phase}"
+            )
     return Placement(
-        crossfeed_db=crossfeed_db, crossfeed_phase_deg=crossfeed_phase_deg
+        crossfeed_db=crossfeed_db, crossfeed_phase_deg=crossfeed_phase_deg,
+        high_ear_crossfeed_phase_deg=high_phase,
     )
 
 

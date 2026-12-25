@@ -114,69 +114,83 @@
       21
     ],
     "relative_carriers": {
+      "ground_49": {
+        "median_amplitude": 0.01098101,
+        "amplitude_dbfs": -39.19,
+        "q10_dbfs": -39.62,
+        "q90_dbfs": -38.27,
+        "relative_to_strongest_db": 0.0
+      },
       "theta_196": {
         "median_amplitude": 0.00770096,
         "amplitude_dbfs": -42.27,
         "q10_dbfs": -42.49,
         "q90_dbfs": -42.09,
-        "relative_to_strongest_db": 0.0
+        "relative_to_strongest_db": -3.08
       },
       "theta_247": {
         "median_amplitude": 0.00568088,
         "amplitude_dbfs": -44.91,
         "q10_dbfs": -45.09,
         "q90_dbfs": -44.83,
-        "relative_to_strongest_db": -2.64
+        "relative_to_strongest_db": -5.72
       },
       "theta_294": {
         "median_amplitude": 0.00408727,
         "amplitude_dbfs": -47.77,
         "q10_dbfs": -47.85,
         "q90_dbfs": -47.71,
-        "relative_to_strongest_db": -5.5
+        "relative_to_strongest_db": -8.58
       },
       "beta_587": {
         "median_amplitude": 0.00115453,
         "amplitude_dbfs": -58.75,
         "q10_dbfs": -58.89,
         "q90_dbfs": -58.66,
-        "relative_to_strongest_db": -16.48
+        "relative_to_strongest_db": -19.56
       },
       "beta_784": {
         "median_amplitude": 0.00095807,
         "amplitude_dbfs": -60.37,
         "q10_dbfs": -60.46,
         "q90_dbfs": -60.26,
-        "relative_to_strongest_db": -18.1
+        "relative_to_strongest_db": -21.18
       },
       "beta_988": {
         "median_amplitude": 0.00093567,
         "amplitude_dbfs": -60.58,
         "q10_dbfs": -60.65,
         "q90_dbfs": -60.5,
-        "relative_to_strongest_db": -18.31
+        "relative_to_strongest_db": -21.39
       }
     },
     "rotation_texture_fits": {
+      "ground_49": {
+        "mean_db": 0.6566695785497567,
+        "amplitude_db": 0.15318974333803462,
+        "phase_deg": 172.0091310096435,
+        "r2": 0.012766398046080818,
+        "n": 160
+      },
       "theta_196": {
-        "mean_db": 0.44740991759199356,
-        "amplitude_db": 17.3729102251724,
+        "mean_db": 0.4474099175919939,
+        "amplitude_db": 17.372910225172394,
         "phase_deg": 60.73396893459016,
         "r2": 0.9510450398426009,
         "n": 160
       },
       "theta_247": {
-        "mean_db": -0.20617847681097434,
-        "amplitude_db": 16.761069216910137,
-        "phase_deg": 14.275378129667962,
-        "r2": 0.9500179573245272,
+        "mean_db": -0.21126445342230615,
+        "amplitude_db": 16.710230702302276,
+        "phase_deg": 14.300434618627055,
+        "r2": 0.950672180391675,
         "n": 160
       },
       "theta_294": {
-        "mean_db": 0.08033731356471227,
-        "amplitude_db": 18.317886431850113,
-        "phase_deg": -30.067707000759583,
-        "r2": 0.9387164027101165,
+        "mean_db": 0.1454808739484434,
+        "amplitude_db": 18.27017534900846,
+        "phase_deg": -30.03230336129504,
+        "r2": 0.937018959263327,
         "n": 160
       },
       "beta_587": {
@@ -194,17 +208,17 @@
         "n": 160
       },
       "beta_988": {
-        "mean_db": 0.10391500970940248,
+        "mean_db": 0.10391500970940262,
         "amplitude_db": 19.251523132613194,
         "phase_deg": -51.95484281575701,
         "r2": 0.9442602099632013,
         "n": 160
       },
       "high_band_texture": {
-        "mean_db": -0.17928185994678633,
-        "amplitude_db": 4.559863141750825,
-        "phase_deg": 119.1147492914987,
-        "r2": 0.900339079437101,
+        "mean_db": -0.17928185834316535,
+        "amplitude_db": 4.5598629067789584,
+        "phase_deg": 119.1147491338854,
+        "r2": 0.9003390799542538,
         "n": 160
       }
     },

@@ -74,11 +74,18 @@ def test_focus27_uses_gaia_retuned_four_pair_grid() -> None:
 def test_focus34_35_uses_gaia_theta_and_beta_carrier_stacks() -> None:
     session = load("focus-34-35")
     groups = {group.name: group for group in session.segments[0].groups}
-    assert len(groups) == 6
+    assert len(groups) == 7
+    low = groups["gaia_ground_0p80"]
+    assert low.rotation is None
+    assert low.placement.crossfeed_db == pytest.approx(-1.38)
+    assert low.placement.crossfeed_phase_deg == pytest.approx(-26.25)
+    assert low.placement.high_ear_crossfeed_phase_deg == pytest.approx(-23.35)
+    ground = low.pairs_spec[0]
+    assert (ground.left, ground.right) == pytest.approx((48.5998, 49.3992))
     expected = {
         "gaia_theta_196": (193.9976, 197.9982),
-        "gaia_theta_247": (244.9410, 248.9422),
-        "gaia_theta_294": (291.6647, 295.6651),
+        "gaia_theta_247": (244.7903, 249.0927),
+        "gaia_theta_294": (291.8160, 295.5156),
         "gaia_beta_587": (579.0818, 595.5797),
         "gaia_beta_784": (775.7445, 792.2450),
         "gaia_beta_988": (979.5153, 996.0215),

@@ -1,5 +1,7 @@
 # Gaia guided recordings versus Farfield's advanced Focus candidates
 
+> **Historical comparison, updated 25 December 2026.** The original broad search included nearby preparation pitches. Its Home counts cannot resolve the sustained 4.00, 4.30 and 3.70 Hz tuning. See the [current measurements and confidence ratings](focus-evidence-summary.md).
+
 **Research status — 24 December 2026:** five user-provided stereo FLAC recordings were compared to the measured Farfield MSS Focus 10–21 carrier grids and the independently measured LL/SLI advanced-level sources behind draft PRs #5 and #6. This document records *acoustic source features*, not a universal Focus-level mapping. **No source audio or transcript is included.**
 
 ## Source identity and intended context
@@ -32,7 +34,7 @@ The lesson association below comes from the user-provided Gaia course folder scr
 |---|---|---|---|
 | Retrieve | 390/394; 491.9/495.9; 585.3/589.3; **989.75/985.75** (reversed) | 9, 9, 10, **12** windows above 18-dB threshold | ~4 Hz octave/pitch-grid carriers; centers follow G/B/D pitches with a fourth upper-B line; *not* the 398/402 and 502/506 grid of the older F27/25 sources. |
 | Afterlife | Same 4-Hz family | 11, 11, 9, **13** above 18 dB | Essentially the same tonal specification as Retrieve at different levels and narration; not automatically independent confirmation of a separately invented mechanism. |
-| Home | MSS-like 194/198; 244.94/248.94; 291.66/295.66 **~4 Hz**, and 579.08/595.58; 775.74/792.25; 979.52/996.02 **~16.5 Hz** | Theta 12/10/8; beta 10/10/11 above 18 dB | Strikingly close to the measured **MSS F21 carrier grid**. Source also has a variant ~48.6/49.4-Hz ground structure. |
+| Home (original search targets only) | MSS-like 194/198; 244.94/248.94; 291.66/295.66 **~4 Hz**, and 579.08/595.58; 775.74/792.25; 979.52/996.02 **~16.5 Hz** | Theta 12/10/8; beta 10/10/11 above 18 dB | Strikingly close to the measured **MSS F21 carrier grid**. Source also has a variant ~48.6/49.4-Hz ground structure. |
 | Expressions | MSS-like 97.248/98.749 **1.5008 Hz**; 194/198, 244.94/248.94, 291.66/295.66 **~4 Hz**; 490.219/497.548, 583.663/590.999, 780.328/787.658 **~7.33 Hz** | Delta 11; theta 10/7/3; 7.33 family 9/8/8 above 18 dB | Reuses the MSS-tuned grid and 7.33-Hz layer. These are not evidence of a unique shared 42-Hz mono signal. |
 | Wholeness | MSS 48.85/49.15 **0.300 Hz**; 97.248/98.749 **1.5008 Hz**; 194/198, 244.94/248.94, 291.66/295.66 **~4 Hz**; 386.995/396.995, 488.883/498.881, 582.331/592.332 **~10 Hz** | Ground 11; delta 10; strongest theta 11; alpha 6/5/4 above 18 dB | A binaural/carrier-rich source mix, **not** the largely mono deep-stage arrangement measured in the earlier SLI/SLIV F49 sources. |
 

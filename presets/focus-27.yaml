@@ -2,6 +2,10 @@ name: focus-27
 title: "Focus 27 — Gaia Afterlife MSS-style core (best-effort, unverified)"
 fidelity: best-effort
 notes: |
+  Step 7 also contains a 1174.65 Hz group with 42 Hz offsets. This
+  model includes the higher 2349.31 Hz group only. The Voyager and
+  older LL/SLI center near 2396.66 Hz belongs to another arrangement.
+
   BEST-EFFORT, UNVERIFIED. Representative sustained arrangement of the newer
   Gaia "Afterlife Landscape & Energetic Restoration Guided Meditation" stereo
   48-kHz 24-bit FLAC (SHA-256

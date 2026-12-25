@@ -9,21 +9,20 @@ notes: |
   roughly 24 minutes, with earlier ground/delta/theta preparation and a
   later return. These are acoustic observations, not narrator timestamps.
 
-  The main section contains three ~4.001-Hz MSS-grid theta pairs (L/R
-  193.9976/197.9982, 244.9410/248.9422, 291.6647/295.6651 Hz) and three
-  ~16.50-Hz beta pairs (579.0818/595.5797, 775.7445/792.2450,
-  979.5153/996.0215 Hz). Independently fitted source levels relative to the
-  first theta pair are 0, -2.64, -5.50, -16.48, -18.10 and -18.31 dB.
-  Each pair counter-rotates with an approximately 30-second cycle and
-  respective phase estimates +61, +14, -30, +36, -7, -52 degrees.
+  The early lower trio retunes in the sustained section. Its gaps are
+  4.00, 4.30 and 3.70 Hz, with three further pairs near 16.5 Hz. Gaia
+  Step 5 (Focus 21) shares these pitches and the 48.60 / 49.40 Hz pair.
+  The low pair appears in both channels without the pronounced 30-second
+  movement of the six higher pairs. Crossfeed models the measured ear
+  balance and phase of each low tone. It is not a hard-panned 0.80 Hz beat.
 
-  These tones also occur in other MSS-derived arrangements, particularly
-  measured Focus 21 MSS. They cannot be called uniquely identifying Focus
-  34/35 frequencies or proof of exact mastering/source reuse. The older
-  SLIIV long Free Flow's distinctive ~2407-Hz FM/PM-like component and
-  right-heavy 60.25-Hz harmonic train are NOT independently supported in
-  the Gaia core. This newer reference supersedes that older arrangement
-  for this representative preset; it remains documented in research history.
+  Levels are relative to the first rotating pair. The low pair's +0.4 dB
+  direct gain includes room for its two crossfeed copies. The combined
+  target is about +2.8 dB relative to the first rotating pair. See
+  docs/tape-analysis/focus-evidence-summary.md for calibration and limits.
+  This steady hold omits the later groups with 40 Hz offsets near 784
+  and 1174.65 Hz. Their stereo phases vary. The older SLIIV high carrier
+  near 2407 Hz belongs to a different production.
 
   The source additionally carries a 7.5-second moving high-band stereo
   texture (measured ILD sinusoid ~4.6–5.1 dB) and a broad low-hump noise
@@ -39,28 +38,35 @@ defaults:
 segments:
   - duration: hold
     groups:
+      - name: gaia_ground_0p80
+        level_db: 0.4
+        pairs: [{left: 48.5998, right: 49.3992}]
+        placement:
+          crossfeed_db: -1.38
+          crossfeed_phase_deg: -26.25
+          high_ear_crossfeed_phase_deg: -23.35
       - name: gaia_theta_196
         level_db: 0.0
         pairs: [{left: 193.9976, right: 197.9982}]
         rotation: {period_s: 30.0, depth: 0.98, phase_deg: 61.0}
       - name: gaia_theta_247
-        level_db: -2.6
-        pairs: [{left: 244.9410, right: 248.9422}]
-        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 14.0}
+        level_db: -2.25
+        pairs: [{left: 244.7903, right: 249.0927}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 15.0}
       - name: gaia_theta_294
-        level_db: -5.5
-        pairs: [{left: 291.6647, right: 295.6651}]
+        level_db: -4.9
+        pairs: [{left: 291.8160, right: 295.5156}]
         rotation: {period_s: 30.0, depth: 0.98, phase_deg: -30.0}
       - name: gaia_beta_587
-        level_db: -16.5
+        level_db: -15.75
         pairs: [{left: 579.0818, right: 595.5797}]
-        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 36.0}
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 37.0}
       - name: gaia_beta_784
-        level_db: -18.1
+        level_db: -17.69
         pairs: [{left: 775.7445, right: 792.2450}]
         rotation: {period_s: 30.0, depth: 0.98, phase_deg: -7.0}
       - name: gaia_beta_988
-        level_db: -18.3
+        level_db: -17.63
         pairs: [{left: 979.5153, right: 996.0215}]
         rotation: {period_s: 30.0, depth: 0.98, phase_deg: -52.0}
     bed:

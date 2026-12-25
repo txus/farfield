@@ -2,6 +2,10 @@ name: focus-34-45
 title: "Focus 34–45 — 42 Hz AM high-carrier core (best-effort, unverified)"
 fidelity: best-effort
 notes: |
+  This range is the X27 recording label. The 2396.67 Hz group also
+  occurs in F27. A left-ear control shifted up 2.35 Hz passed 22/24
+  flank tests. Nearby lines limit confidence in an isolated AM model.
+
   BEST-EFFORT, UNVERIFIED. Representative 10-minute stationary extract of
   X27 Intro F34–45's deeper section (around 20:50–31:02 of decoded audio),
   rather than a complete narration or guaranteed Focus-state mapping.

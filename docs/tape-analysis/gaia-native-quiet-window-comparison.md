@@ -1,5 +1,7 @@
 # Gaia-priority Focus 27/34–35/42/49 — independent native render cross-check
 
+> **Historical comparison, updated 25 December 2026.** The results below describe an earlier render. The Step 8 tuning, low pair and placement have since changed. See the [current measurements and confidence ratings](focus-evidence-summary.md).
+
 **Status:** Source-derived numerical checks of native 60-second Farfield WAV outputs at commit `7a4861eb385026fa9bb5d80dbd9cf6004bdf8bb9`; these are **best-effort** comparisons, not original stems or verified waveform identity.
 
 ## Method and source-window selection
