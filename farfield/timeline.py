@@ -201,6 +201,10 @@ def _voices_phase_locked(
         return out_group.sam == in_group.sam and not (
             expand_voices(out_group) or expand_voices(in_group)
         )
+    # Two groups with different carrier FM laws cannot be phase-coherent
+    # across their overlap, even if their nominal carrier pairs match.
+    if out_group.fm != in_group.fm:
+        return False
     out_voices = {voice.key: voice for voice in expand_voices(out_group)}
     in_voices = {voice.key: voice for voice in expand_voices(in_group)}
     if out_voices.keys() != in_voices.keys():

@@ -1,0 +1,91 @@
+name: focus-27
+title: "Focus 27 — Gaia Afterlife MSS-style core (best-effort, unverified)"
+fidelity: best-effort
+notes: |
+  Step 7 also contains a 1174.65 Hz group with 42 Hz offsets. This
+  model includes the higher 2349.31 Hz group only. The Voyager and
+  older LL/SLI center near 2396.66 Hz belongs to another arrangement.
+
+  BEST-EFFORT, UNVERIFIED. Representative sustained arrangement of the newer
+  Gaia "Afterlife Landscape & Energetic Restoration Guided Meditation" stereo
+  48-kHz 24-bit FLAC (SHA-256
+  10bc9a33a5ece05ae33508e2a3d838a41506e487ff9268b9b5e99d7b26054b53).
+  The acoustic arrangement changes around minute eight; the 10–24 minute
+  core, not the earlier 0.3/1.5/4-Hz preparation, supplies these groups.
+  Source times are decoded-sample times, NOT transcribed Focus announcements.
+
+  Gaia's target 4-Hz family is approximately L/R 390/394, 491.883/495.883,
+  585.332/589.332 and reversed 989.766/985.766 Hz. Relative group energies
+  at held source windows are 0, -1.58, -2.79, -4.73 dB. Carrier ILD
+  modulates with a 30-second sinusoidal cycle and successive phases near
+  48, 3, -42 and 93 degrees, respectively (file-relative, approximate).
+  This differs from the older LL/SLI ~398/402 and 502/506 family and is
+  the deliberately chosen *newer reference*, not a merged hybrid.
+
+  A ~2349.3-Hz high-frequency element carries sidebands at ±42 Hz and shows
+  30-second ear-level motion. Its complex sideband phases are inconsistent
+  with a single pure-AM law in independent source windows. The combined
+  low-depth AM+FM below is a testable *production hypothesis*, not a solved
+  inversion of the original synthesis. Its 42-Hz modulation is NOT a 42-Hz
+  binaural beat, and the high carrier is rendered as a shared oscillator.
+
+  Farfield's measured MSS-era signal mechanisms motivate a 30-second
+  counter-rotation per tonal pair, a separate 7.5-second moving stereo
+  texture, and low-hump shaped noise with frequency-local positive sharing.
+  Noise spectrum, high-carrier modulation, relative bed/texture level, pan
+  depth and final peak are provisional pending native render-versus-source
+  validation; the 4-Hz carrier frequencies and relative carrier levels are
+  measured. No source audio, narration, music or original stems are included.
+sample_rate: 48000
+default_total: "18:00"
+output:
+  peak_dbfs: -16.0
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: gaia_theta_390_394
+        level_db: 0.0
+        pairs: [{left: 390.000, right: 394.000}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 48.0}
+      - name: gaia_theta_492_496
+        level_db: -1.6
+        pairs: [{left: 491.883, right: 495.883}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 3.0}
+      - name: gaia_theta_585_589
+        level_db: -2.8
+        pairs: [{left: 585.332, right: 589.332}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: -42.0}
+      - name: gaia_theta_990_986_reversed
+        level_db: -4.7
+        pairs: [{left: 989.766, right: 985.766}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 93.0}
+      - name: gaia_high_2349_mixed_42_modulation
+        level_db: -14.3
+        pairs: [{mono: 2349.310}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 101.0}
+        tremolo: {rate_hz: 42.0, depth: 0.50}
+        fm: {rate_hz: 42.0, deviation_hz: 10.0}
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: 19.0
+      shape: {peak_hz: 88.0, rise_db_per_decade: 16.0, fall_db_per_decade: -40.0}
+      stereo:
+        mode: independent
+        interaural_level_db: 0.0
+        correlated_bands:
+          - {band_hz: [20.0, 100.0], shared_fraction: 0.85}
+          - {band_hz: [100.0, 300.0], shared_fraction: 0.72}
+          - {band_hz: [300.0, 1000.0], shared_fraction: 0.30}
+          - {band_hz: [1000.0, 2000.0], shared_fraction: 0.09}
+          - {band_hz: [2000.0, 4000.0], shared_fraction: 0.25}
+          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.46}
+          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.18}
+    texture:
+      band_hz: [1400.0, 7000.0]
+      level_db: -15.0
+      shared_fraction: 0.46
+      pan: {period_s: 7.5, ild_amplitude_db: 6.0, phase_deg: 161.0}
+emerge: false

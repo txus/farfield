@@ -1,0 +1,363 @@
+{
+  "schema_version": "1.0",
+  "method": "20 second, Hann PSD and signed Fourier coherence; source quiet windows selected by <+1.5dB above quietest 4-8k source RMS; no source snippets published",
+  "profiles": {
+    "focus-27": {
+      "source_filename": "Afterlife Landscape & Energetic Restoration Guided Meditation.flac",
+      "quiet_minutes": [
+        10,
+        12,
+        14,
+        16,
+        17,
+        20,
+        21,
+        23
+      ],
+      "rejected_minutes": [],
+      "source_band_fit": {
+        "20-100": {
+          "reference_left_dbfs": -36.06,
+          "reference_right_dbfs": -36.28,
+          "reference_signed_rho": 0.8703,
+          "native_old_rho": 0.859,
+          "native_new_rho": 0.8587,
+          "signed_rho_improvement": -0.0003,
+          "level_residual_L_db": 3.04,
+          "level_residual_R_db": 3.11
+        },
+        "100-300": {
+          "reference_left_dbfs": -36.53,
+          "reference_right_dbfs": -36.16,
+          "reference_signed_rho": 0.7533,
+          "native_old_rho": 0.711,
+          "native_new_rho": 0.7079,
+          "signed_rho_improvement": -0.0031,
+          "level_residual_L_db": 2.97,
+          "level_residual_R_db": 2.55
+        },
+        "300-1000": {
+          "reference_left_dbfs": -47.39,
+          "reference_right_dbfs": -47.3,
+          "reference_signed_rho": 0.2969,
+          "native_old_rho": 0.438,
+          "native_new_rho": 0.4851,
+          "signed_rho_improvement": -0.0471,
+          "level_residual_L_db": 4.66,
+          "level_residual_R_db": 4.6
+        },
+        "1000-2000": {
+          "reference_left_dbfs": -59.48,
+          "reference_right_dbfs": -58.53,
+          "reference_signed_rho": 0.0887,
+          "native_old_rho": 0.084,
+          "native_new_rho": 0.1063,
+          "signed_rho_improvement": -0.0129,
+          "level_residual_L_db": -2.71,
+          "level_residual_R_db": -3.72
+        },
+        "2000-4000": {
+          "reference_left_dbfs": -59.79,
+          "reference_right_dbfs": -60.41,
+          "reference_signed_rho": 0.2545,
+          "native_old_rho": 0.324,
+          "native_new_rho": 0.5395,
+          "signed_rho_improvement": -0.2155,
+          "level_residual_L_db": -5.41,
+          "level_residual_R_db": -3.8
+        },
+        "4000-8000": {
+          "reference_left_dbfs": -66.53,
+          "reference_right_dbfs": -66.34,
+          "reference_signed_rho": 0.4579,
+          "native_old_rho": 0.102,
+          "native_new_rho": 0.4197,
+          "signed_rho_improvement": 0.3177,
+          "level_residual_L_db": -0.24,
+          "level_residual_R_db": -0.45
+        },
+        "8000-16000": {
+          "reference_left_dbfs": -82.29,
+          "reference_right_dbfs": -82.32,
+          "reference_signed_rho": 0.2758,
+          "native_old_rho": 0.158,
+          "native_new_rho": 0.3867,
+          "signed_rho_improvement": 0.007,
+          "level_residual_L_db": 1.68,
+          "level_residual_R_db": 1.6
+        }
+      }
+    },
+    "focus-34-35": {
+      "source_filename": "Interdimensional Home Guided Meditation.flac",
+      "quiet_minutes": [
+        10,
+        12,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "rejected_minutes": [],
+      "source_band_fit": {
+        "20-100": {
+          "reference_left_dbfs": -35.05,
+          "reference_right_dbfs": -35.64,
+          "reference_signed_rho": 0.8986,
+          "native_old_rho": 0.905,
+          "native_new_rho": 0.9046,
+          "signed_rho_improvement": 0.0004,
+          "level_residual_L_db": 1.87,
+          "level_residual_R_db": 2.4
+        },
+        "100-300": {
+          "reference_left_dbfs": -36.53,
+          "reference_right_dbfs": -36.56,
+          "reference_signed_rho": 0.6225,
+          "native_old_rho": 0.584,
+          "native_new_rho": 0.5842,
+          "signed_rho_improvement": 0.0002,
+          "level_residual_L_db": 4.6,
+          "level_residual_R_db": 4.71
+        },
+        "300-1000": {
+          "reference_left_dbfs": -48.99,
+          "reference_right_dbfs": -48.86,
+          "reference_signed_rho": 0.2744,
+          "native_old_rho": 0.324,
+          "native_new_rho": 0.3536,
+          "signed_rho_improvement": -0.0296,
+          "level_residual_L_db": 3.55,
+          "level_residual_R_db": 3.46
+        },
+        "1000-2000": {
+          "reference_left_dbfs": -60.42,
+          "reference_right_dbfs": -60.12,
+          "reference_signed_rho": 0.0709,
+          "native_old_rho": 0.07,
+          "native_new_rho": 0.1016,
+          "signed_rho_improvement": -0.0297,
+          "level_residual_L_db": -1.72,
+          "level_residual_R_db": -2.12
+        },
+        "2000-4000": {
+          "reference_left_dbfs": -61.56,
+          "reference_right_dbfs": -61.55,
+          "reference_signed_rho": 0.3313,
+          "native_old_rho": 0.215,
+          "native_new_rho": 0.3957,
+          "signed_rho_improvement": 0.0519,
+          "level_residual_L_db": -4.75,
+          "level_residual_R_db": -4.77
+        },
+        "4000-8000": {
+          "reference_left_dbfs": -67.44,
+          "reference_right_dbfs": -67.34,
+          "reference_signed_rho": 0.4555,
+          "native_old_rho": 0.08,
+          "native_new_rho": 0.4156,
+          "signed_rho_improvement": 0.3356,
+          "level_residual_L_db": 1.57,
+          "level_residual_R_db": 1.44
+        },
+        "8000-16000": {
+          "reference_left_dbfs": -83.2,
+          "reference_right_dbfs": -83.25,
+          "reference_signed_rho": 0.2782,
+          "native_old_rho": 0.141,
+          "native_new_rho": 0.3852,
+          "signed_rho_improvement": 0.0301,
+          "level_residual_L_db": 3.35,
+          "level_residual_R_db": 3.42
+        }
+      }
+    },
+    "focus-42": {
+      "source_filename": "Multidimensional Expressions Guided Meditation.flac",
+      "quiet_minutes": [
+        10,
+        11,
+        13,
+        14,
+        19,
+        20,
+        22
+      ],
+      "rejected_minutes": [
+        17
+      ],
+      "source_band_fit": {
+        "20-100": {
+          "reference_left_dbfs": -35.2,
+          "reference_right_dbfs": -35.37,
+          "reference_signed_rho": 0.8474,
+          "native_old_rho": 0.596,
+          "native_new_rho": 0.6113,
+          "signed_rho_improvement": 0.0153,
+          "level_residual_L_db": 3.75,
+          "level_residual_R_db": 3.36
+        },
+        "100-300": {
+          "reference_left_dbfs": -36.01,
+          "reference_right_dbfs": -35.75,
+          "reference_signed_rho": 0.6842,
+          "native_old_rho": 0.663,
+          "native_new_rho": 0.6613,
+          "signed_rho_improvement": -0.0017,
+          "level_residual_L_db": 3.91,
+          "level_residual_R_db": 3.54
+        },
+        "300-1000": {
+          "reference_left_dbfs": -48.44,
+          "reference_right_dbfs": -48.38,
+          "reference_signed_rho": 0.2753,
+          "native_old_rho": 0.321,
+          "native_new_rho": 0.3468,
+          "signed_rho_improvement": -0.0258,
+          "level_residual_L_db": 3.24,
+          "level_residual_R_db": 3.24
+        },
+        "1000-2000": {
+          "reference_left_dbfs": -60.15,
+          "reference_right_dbfs": -59.84,
+          "reference_signed_rho": 0.0704,
+          "native_old_rho": 0.066,
+          "native_new_rho": 0.0981,
+          "signed_rho_improvement": -0.0233,
+          "level_residual_L_db": -1.92,
+          "level_residual_R_db": -2.19
+        },
+        "2000-4000": {
+          "reference_left_dbfs": -61.31,
+          "reference_right_dbfs": -61.28,
+          "reference_signed_rho": 0.3319,
+          "native_old_rho": 0.212,
+          "native_new_rho": 0.3985,
+          "signed_rho_improvement": 0.0533,
+          "level_residual_L_db": -4.82,
+          "level_residual_R_db": -4.83
+        },
+        "4000-8000": {
+          "reference_left_dbfs": -67.18,
+          "reference_right_dbfs": -67.03,
+          "reference_signed_rho": 0.4539,
+          "native_old_rho": 0.076,
+          "native_new_rho": 0.4243,
+          "signed_rho_improvement": 0.3483,
+          "level_residual_L_db": 1.38,
+          "level_residual_R_db": 1.21
+        },
+        "8000-16000": {
+          "reference_left_dbfs": -82.92,
+          "reference_right_dbfs": -82.99,
+          "reference_signed_rho": 0.2756,
+          "native_old_rho": 0.143,
+          "native_new_rho": 0.4047,
+          "signed_rho_improvement": 0.0035,
+          "level_residual_L_db": 3.22,
+          "level_residual_R_db": 3.26
+        }
+      }
+    },
+    "focus-49": {
+      "source_filename": "Return to Wholeness Guided Meditation.flac",
+      "quiet_minutes": [
+        11,
+        15,
+        17,
+        19
+      ],
+      "rejected_minutes": [
+        10,
+        13,
+        14,
+        18
+      ],
+      "source_band_fit": {
+        "20-100": {
+          "reference_left_dbfs": -34.73,
+          "reference_right_dbfs": -34.78,
+          "reference_signed_rho": 0.7151,
+          "native_old_rho": 0.453,
+          "native_new_rho": 0.4703,
+          "signed_rho_improvement": 0.0173,
+          "level_residual_L_db": 2.83,
+          "level_residual_R_db": 2.76
+        },
+        "100-300": {
+          "reference_left_dbfs": -35.95,
+          "reference_right_dbfs": -35.75,
+          "reference_signed_rho": 0.6773,
+          "native_old_rho": 0.694,
+          "native_new_rho": 0.6922,
+          "signed_rho_improvement": 0.0018,
+          "level_residual_L_db": 2.81,
+          "level_residual_R_db": 2.57
+        },
+        "300-1000": {
+          "reference_left_dbfs": -47.67,
+          "reference_right_dbfs": -47.6,
+          "reference_signed_rho": 0.3292,
+          "native_old_rho": 0.49,
+          "native_new_rho": 0.4124,
+          "signed_rho_improvement": 0.0776,
+          "level_residual_L_db": 2.0,
+          "level_residual_R_db": 1.89
+        },
+        "1000-2000": {
+          "reference_left_dbfs": -60.17,
+          "reference_right_dbfs": -59.76,
+          "reference_signed_rho": 0.0753,
+          "native_old_rho": 0.272,
+          "native_new_rho": 0.129,
+          "signed_rho_improvement": 0.143,
+          "level_residual_L_db": -3.7,
+          "level_residual_R_db": -4.12
+        },
+        "2000-4000": {
+          "reference_left_dbfs": -61.24,
+          "reference_right_dbfs": -61.2,
+          "reference_signed_rho": 0.3362,
+          "native_old_rho": 0.202,
+          "native_new_rho": 0.4067,
+          "signed_rho_improvement": 0.0637,
+          "level_residual_L_db": -5.09,
+          "level_residual_R_db": -5.15
+        },
+        "4000-8000": {
+          "reference_left_dbfs": -67.19,
+          "reference_right_dbfs": -67.0,
+          "reference_signed_rho": 0.4651,
+          "native_old_rho": 0.058,
+          "native_new_rho": 0.4246,
+          "signed_rho_improvement": 0.3666,
+          "level_residual_L_db": 1.81,
+          "level_residual_R_db": 1.59
+        },
+        "8000-16000": {
+          "reference_left_dbfs": -83.45,
+          "reference_right_dbfs": -83.53,
+          "reference_signed_rho": 0.262,
+          "native_old_rho": 0.185,
+          "native_new_rho": 0.4119,
+          "signed_rho_improvement": -0.073,
+          "level_residual_L_db": 3.98,
+          "level_residual_R_db": 3.95
+        }
+      }
+    }
+  },
+  "source_level": "private user-supplied 48 kHz/24-bit stereo FLAC",
+  "audition_commit": "7a4861eb385026fa9bb5d80dbd9cf6004bdf8bb9",
+  "audition_run": "https://github.com/txus/farfield/actions/runs/51683407412",
+  "limitations": [
+    "Source audio mixes narration, music and other production layers: quiet-window gating is a heuristic, not stem isolation.",
+    "The 20-second Hann FFT cross-channel estimator yields signed in-band coherence, not perceptual scene identity.",
+    "RMS/peak level settings of the standalone preset are experimental; absolute band residuals are not causal attribution.",
+    "Source-specific stage labels are based on lesson title and acoustic patterns, not independent physiological measurements.",
+    "One representative cannot reconstruct incompatible older LL/SLI and newer Gaia production arrangements.",
+    "Reference audio is omitted. No PCM/audio, transcripts or waveform snippets are included."
+  ]
+}

@@ -94,9 +94,25 @@ class Rotation:
 
 
 @dataclass(frozen=True)
+class CarrierFm:
+    """Sinusoidal frequency modulation shared by a tone group's voices.
+
+    Instantaneous carrier frequency = base + deviation_hz*sin(2*pi*rate_hz*t
+    + phase_deg). The modulation is periodic in absolute sample time, so
+    a stable session can cross DSP blocks without resetting modulation.
+    """
+    rate_hz: float
+    deviation_hz: float
+    phase_deg: float = 0.0
+
+
+@dataclass(frozen=True)
 class Placement:
     crossfeed_db: float
     crossfeed_phase_deg: float
+    # Source phase offset applied to the copy from high_ear. When omitted
+    # this stays the negative of the low-ear offset, as in the MSS presets.
+    high_ear_crossfeed_phase_deg: float | None = None
 
 
 @dataclass(frozen=True)
@@ -121,6 +137,7 @@ class TextureSpec:
     surf_rate_hz: float | None = None
     surf_depth: float = 0.0
     surf_phase_deg: float = 0.0
+    shared_fraction: float = 0.0  # opt-in texture L/R correlation; 0 retains MSS default
 
 
 SAM_CARRIER_CEILING_HZ = 700.0
@@ -213,6 +230,8 @@ class Group:
     rotation: Rotation | None = None
     placement: Placement | None = None
     sam: SamSpec | None = None
+    ear_levels_db: tuple[float, float] = (0.0, 0.0)
+    fm: CarrierFm | None = None
 
     def beat_bounds(self) -> tuple[float, float]:
         if self.sam is not None:
@@ -254,6 +273,8 @@ class PinkSpec:
     stereo_depth_db: float | None = None
     interaural_delay_us: float | None = None
     comb_enabled: bool = True
+    interaural_level_db: float | None = None
+    correlated_bands: tuple[tuple[float, float, float, int], ...] = ()
 
     def resolved_slope(self) -> float:
         """Return the effective slope: override if set, else color default."""
@@ -436,9 +457,41 @@ def _parse_placement(raw: Any) -> Placement | None:
             "placement crossfeed_phase_deg must be in [-180, 180], "
             f"got {crossfeed_phase_deg}"
         )
+    high_phase = raw.get("high_ear_crossfeed_phase_deg")
+    if high_phase is not None:
+        high_phase = float(high_phase)
+        if not -180.0 <= high_phase <= 180.0:
+            raise ValueError(
+                "placement high_ear_crossfeed_phase_deg must be in [-180, 180], "
+                f"got {high_phase}"
+            )
     return Placement(
-        crossfeed_db=crossfeed_db, crossfeed_phase_deg=crossfeed_phase_deg
+        crossfeed_db=crossfeed_db, crossfeed_phase_deg=crossfeed_phase_deg,
+        high_ear_crossfeed_phase_deg=high_phase,
     )
+
+
+def _parse_carrier_fm(raw: Any) -> CarrierFm | None:
+    """Validate optional per-group carrier FM without changing old presets."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError("fm must be a mapping")
+    invalid = set(raw) - {"rate_hz", "deviation_hz", "phase_deg"}
+    if invalid:
+        raise ValueError(f"fm has unknown key(s): {sorted(invalid)}")
+    if "rate_hz" not in raw or "deviation_hz" not in raw:
+        raise ValueError("fm requires rate_hz and deviation_hz")
+    rate = float(raw["rate_hz"])
+    deviation = float(raw["deviation_hz"])
+    phase = float(raw.get("phase_deg", 0.0))
+    if not all(math.isfinite(x) for x in (rate, deviation, phase)):
+        raise ValueError("fm parameters must be finite")
+    if not 0.0 < rate <= 200.0:
+        raise ValueError("fm rate_hz must be in (0, 200]")
+    if not 0.0 < deviation <= 200.0:
+        raise ValueError("fm deviation_hz must be in (0, 200]")
+    return CarrierFm(rate_hz=rate, deviation_hz=deviation, phase_deg=phase)
 
 
 def _parse_rotation(raw: Any) -> Rotation | None:
@@ -633,6 +686,9 @@ def _parse_texture(raw: Any, has_bed: bool) -> TextureSpec | None:
     phase_deg = float(pan["phase_deg"])
     if not math.isfinite(phase_deg):
         raise ValueError(f"texture pan phase_deg must be finite, got {phase_deg}")
+    shared_fraction = float(raw.get("shared_fraction", 0.0))
+    if not math.isfinite(shared_fraction) or not 0.0 <= shared_fraction <= 1.0:
+        raise ValueError("texture shared_fraction must be finite and in [0, 1]")
     surf_rate_hz = None
     surf_depth = 0.0
     surf_phase_deg = 0.0
@@ -659,6 +715,7 @@ def _parse_texture(raw: Any, has_bed: bool) -> TextureSpec | None:
         pan_period_s=period_s,
         pan_ild_amplitude_db=ild_amplitude_db,
         pan_phase_deg=phase_deg,
+        shared_fraction=shared_fraction,
         surf_rate_hz=surf_rate_hz,
         surf_depth=surf_depth,
         surf_phase_deg=surf_phase_deg,
@@ -734,6 +791,8 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
 
     sam = _parse_sam(raw.get("sam"))
     if sam is not None:
+        if "fm" in raw:
+            raise ValueError("sam group cannot also use carrier fm")
         # sam: is a third group FORM, alternative to the stack and pairs
         # forms rather than an addition to either: it emits exactly one
         # carrier, whose two ears are the modulation itself, so every key
@@ -778,6 +837,7 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
     tremolo = _parse_tremolo(raw.get("tremolo"))
     gate = _parse_gate(raw.get("gate"))
     rotation = _parse_rotation(raw.get("rotation"))
+    carrier_fm = _parse_carrier_fm(raw.get("fm"))
     placement_raw = raw.get("placement")
     if rotation is not None and placement_raw is not None:
         # No measurement models the combination, and the two compose
@@ -792,6 +852,12 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
             "material uses both and the two do not compose"
         )
     placement = _parse_placement(raw.get("placement"))
+    ear_raw = raw.get("ear_levels_db", {})
+    if not isinstance(ear_raw, dict) or set(ear_raw) - {"left", "right"}:
+        raise ValueError("ear_levels_db must be a left/right mapping")
+    ear_levels_db = (float(ear_raw.get("left", 0.0)), float(ear_raw.get("right", 0.0)))
+    if not all(math.isfinite(value) and -24.0 <= value <= 24.0 for value in ear_levels_db):
+        raise ValueError("ear_levels_db values must be finite and within [-24, 24]")
     common = dict(
         name=str(raw["name"]),
         harmonics=tuple(float(h) for h in harmonics),
@@ -801,6 +867,8 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
         gate=gate,
         rotation=rotation,
         placement=placement,
+        ear_levels_db=ear_levels_db,
+        fm=carrier_fm,
     )
 
     raw_pairs = raw.get("pairs", defaults.get("pairs", DEFAULT_PAIRS))
@@ -929,6 +997,8 @@ def _parse_pink(raw: dict | None, is_alias: bool = False) -> PinkSpec | None:
     stereo_depth_db = None
     interaural_delay_us = None
     comb_enabled = True
+    interaural_level_db = None
+    correlated_bands: tuple[tuple[float, float, float, int], ...] = ()
 
     if "stereo" in raw:
         stereo_raw = raw["stereo"]
@@ -945,10 +1015,10 @@ def _parse_pink(raw: dict | None, is_alias: bool = False) -> PinkSpec | None:
                 raise ValueError("stereo mapping must have 'mode' key")
 
             mode = str(stereo_raw["mode"])
-            if mode not in ("pan", "crossfade", "static"):
+            if mode not in ("pan", "crossfade", "static", "independent"):
                 raise ValueError(
                     f"unknown stereo mode {mode!r}; "
-                    "expected 'pan', 'crossfade', or 'static'"
+                    "expected 'pan', 'crossfade', 'static', or 'independent'"
                 )
 
             stereo_mode = mode
@@ -1011,6 +1081,41 @@ def _parse_pink(raw: dict | None, is_alias: bool = False) -> PinkSpec | None:
                     )
 
                 comb_enabled = "comb_sweep_hz" in raw
+
+            elif mode == "independent":
+                # Frequency-local sharing is optional and never affects
+                # existing pan, crossfade, or static stereo presets.
+                invalid_keys = set(stereo_raw) - {
+                    "mode", "interaural_level_db", "correlated_bands"
+                }
+                if invalid_keys:
+                    raise ValueError(
+                        f"independent stereo has unsupported keys: {sorted(invalid_keys)}"
+                    )
+                if "interaural_level_db" not in stereo_raw:
+                    raise ValueError("independent stereo requires interaural_level_db")
+                interaural_level_db = float(stereo_raw["interaural_level_db"])
+                if not math.isfinite(interaural_level_db) or not -24.0 <= interaural_level_db <= 24.0:
+                    raise ValueError("interaural_level_db must be finite and in [-24, 24]")
+                bands = []
+                for band in stereo_raw.get("correlated_bands", []):
+                    if not isinstance(band, dict) or len(band.get("band_hz", ())) != 2:
+                        raise ValueError("correlated_bands needs a two-value band_hz")
+                    lo, hi = map(float, band["band_hz"])
+                    fraction = float(band["shared_fraction"])
+                    polarity = band.get("shared_polarity", 1)
+                    if type(polarity) is not int or polarity not in (-1, 1):
+                        raise ValueError("correlated_bands shared_polarity must be -1 or +1")
+                    if not all(math.isfinite(x) for x in (lo, hi, fraction)):
+                        raise ValueError("correlated_bands must be finite")
+                    if not (20.0 <= lo < hi < 20000.0) or not 0.0 <= fraction <= 1.0:
+                        raise ValueError("invalid correlated_bands range or shared_fraction")
+                    bands.append((lo, hi, fraction, polarity))
+                bands.sort()
+                if any(first[1] > second[0] for first, second in zip(bands, bands[1:])):
+                    raise ValueError("correlated_bands cannot overlap")
+                correlated_bands = tuple(bands)
+                comb_enabled = "comb_sweep_hz" in raw
         else:
             raise ValueError(
                 "stereo must be a string or mapping, "
@@ -1034,6 +1139,8 @@ def _parse_pink(raw: dict | None, is_alias: bool = False) -> PinkSpec | None:
         stereo_depth_db=stereo_depth_db,
         interaural_delay_us=interaural_delay_us,
         comb_enabled=comb_enabled,
+        interaural_level_db=interaural_level_db,
+        correlated_bands=correlated_bands,
     )
 
 

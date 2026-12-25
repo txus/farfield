@@ -1,0 +1,95 @@
+name: focus-49
+title: "Focus 49 — Gaia Return to Wholeness core (best-effort, unverified)"
+fidelity: best-effort
+notes: |
+  The 10 Hz trio also occurs in Step 2 (F12/15). Later groups near
+  784 and 1174.65 Hz with 40 Hz spacing recur in Steps 8 and 9.
+  They are omitted pending a time-varying stereo fit.
+
+  BEST-EFFORT, UNVERIFIED. Reference: newer dedicated Gaia Step 10 guided
+  meditation "Return to Wholeness" (48-kHz stereo 24-bit FLAC,
+  SHA-256 a3de55b77f49811b087ee3a1a01300ab2a0eb7aa111dcf1b2fa735af5b7da350).
+  The main source section around 8–23 minutes retains the MSS-style
+  0.300-Hz ground, 1.5008-Hz delta, ~4.001-Hz theta triad and intermittent
+  ~10-Hz alpha family; earlier preparatory and later exit audio is omitted.
+  These are decoded-source acoustic times, not spoken Focus confirmations.
+
+  Corresponding L/R pairs are 48.850/49.150, 97.2484/98.7492,
+  193.9976/197.9982, 244.9410/248.9422, 291.6647/295.6651,
+  386.9951/396.9950, 488.8829/498.8806, 582.3309/592.3318 Hz.
+  Fitted levels relative to the strongest delta pair are -2.49, 0,
+  -3.22, -6.06, -8.83, -14.21, -17.08, -19.31 dB. Theta/alpha carriers
+  counter-rotate on a measured ~30-second cycle; low ground/delta pairs do
+  not show the same 30-second motion. A distinct high-band 7.5-second
+  stereo texture is visible throughout relatively quiet source windows.
+
+  Crucially the lower ~49-Hz area is a RESOLVED 48.85-L/49.15-R pair,
+  yielding a ~0.30-Hz difference, NOT a genuinely shared 49-Hz mono line.
+  Older SLI/SLIV Focus 49 files have a different deep, mono-dominant mix
+  with 18.43/154.1-Hz common material and a weak true shared 49-Hz tone.
+  Those old observations remain valid for their editions, but the newer
+  dedicated Gaia reference supersedes that construction in this single
+  recommended preset. A 0.30-Hz binaural pair is not evidence for 49-Hz
+  binaural stimulation or a guaranteed physiological Focus level.
+
+  Relative bed and texture levels, source stereo noise-sharing law and
+  playback target peak are provisional and require native render and
+  held-out source tests. No source PCM, narration or proprietary stems are
+  included; this is not a complete guided timeline.
+sample_rate: 48000
+default_total: "16:00"
+output:
+  peak_dbfs: -16.0
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - {name: gaia_ground_0p30, level_db: -2.5, pairs: [{left: 48.850, right: 49.150}]}
+      - {name: gaia_delta_98, level_db: 0.0, pairs: [{left: 97.2484, right: 98.7492}]}
+      - name: gaia_theta_196
+        level_db: -3.2
+        pairs: [{left: 193.9976, right: 197.9982}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 71.0}
+      - name: gaia_theta_247
+        level_db: -6.1
+        pairs: [{left: 244.9410, right: 248.9422}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 25.0}
+      - name: gaia_theta_294
+        level_db: -8.8
+        pairs: [{left: 291.6647, right: 295.6651}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: -20.0}
+      - name: gaia_alpha_392
+        level_db: -14.2
+        pairs: [{left: 386.9951, right: 396.9950}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 47.0}
+      - name: gaia_alpha_494
+        level_db: -17.1
+        pairs: [{left: 488.8829, right: 498.8806}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 3.0}
+      - name: gaia_alpha_587
+        level_db: -19.3
+        pairs: [{left: 582.3309, right: 592.3318}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: -43.0}
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: 7.0
+      shape: {peak_hz: 88.0, rise_db_per_decade: 16.0, fall_db_per_decade: -41.0}
+      stereo:
+        mode: independent
+        interaural_level_db: 0.0
+        correlated_bands:
+          - {band_hz: [20.0, 100.0], shared_fraction: 0.73}
+          - {band_hz: [100.0, 300.0], shared_fraction: 0.72}
+          - {band_hz: [300.0, 1000.0], shared_fraction: 0.33}
+          - {band_hz: [1000.0, 2000.0], shared_fraction: 0.08}
+          - {band_hz: [2000.0, 4000.0], shared_fraction: 0.34}
+          - {band_hz: [4000.0, 8000.0], shared_fraction: 0.46}
+          - {band_hz: [8000.0, 16000.0], shared_fraction: 0.11}
+    texture:
+      band_hz: [1400.0, 7000.0]
+      level_db: -24.5
+      shared_fraction: 0.46
+      pan: {period_s: 7.5, ild_amplitude_db: 5.2, phase_deg: 161.0}
+emerge: false

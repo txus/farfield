@@ -26,21 +26,41 @@ own custom meditation sessions and have fun with it.
   math and the detector that verifies it.
 - **Noise beds**: pink/brown noise with slow amplitude modulation
   ("surf"), stereo decorrelation, and band-limited moving textures.
+  Optional independent per-ear noise, band-specific signed sharing and
+  per-ear tone gain offsets express source-derived stereo structure.
+- **High-frequency shared mono tones**: above the 1,500 Hz
+  binaural-fusion ceiling, monaural tones are permitted below Nyquist
+  and 20 kHz. Independent ear-specific binaural carriers still obey
+  the original fusion limit.
+- **Carrier frequency modulation**: opt-in per-group `fm` with a
+  sinusoidal frequency LFO (`rate_hz`, `deviation_hz`, `phase_deg`).
+  Unlike envelope tremolo or SAM's phase-only spatial sweep, this
+  changes instantaneous carrier frequency and keeps phase continuous
+  across rendering blocks; FM modulation limits are validated.
 - **An analysis pipeline** (`farfield.analysis`): coherent FFTs, envelope
   demodulation, and mid/side complex projection that separates true phase
   modulation from amplitude panning. It measures carriers, beat rates,
   modulation depths and layer timelines from any stereo recording — it's
   how the measured presets were made, and how the test suite verifies
   every render against its numbers.
-- **19 bundled presets** (in [`presets/`](presets/)) in five provenance
+- **27 bundled presets** (in [`presets/`](presets/)) in five provenance
   groups, strongest first:
   measured from the original tapes, measured from the MSS remasters, from
   the patents, best-effort reconstructions, and original designs. The
   measurement data behind the first two groups is published in
   [`docs/tape-analysis/`](docs/tape-analysis/). Best-effort presets are
-  community-contributed guesses at a recording that farfield has not
-  verified with its own pipeline; their notes say what is claimed and
-  what was chosen by ear.
+  community-contributed reconstructions not independently verified by Farfield;
+  their notes distinguish source measurements from synthesis assumptions.
+
+For Focus 18, start with [Heart Space](presets/focus-18-heart-space.yaml)
+for rotating tones or [HL Intro](presets/focus-18-hl-intro.yaml) for
+fixed-ear tones. Both render the interval when four pairs overlap.
+The [full-track checks](docs/tape-analysis/focus18-excerpt-analysis.md#full-track-checks)
+show when the pairs occur and where the synthesized backgrounds differ.
+
+See the [cross-recording evidence and confidence ratings](docs/tape-analysis/focus-evidence-summary.md)
+for the Focus 25–49 choices, the Step 8 tuning correction and unresolved
+differences across editions.
 
 The measured presets were reverse engineered by spectral analysis of
 personal copies of the classic gateway-era recordings and their modern

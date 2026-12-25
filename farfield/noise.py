@@ -394,6 +394,52 @@ def render_bed(
         stereo = crossfade_stereo(
             s1, s2, sample_rate, spec.lfo_period_s, spec.stereo_depth_db
         )
+    elif spec.stereo_mode == "independent":
+        # Separate shaped streams by default. In opt-in measured frequency
+        # bands an energy-preserving spectral transform creates a controlled
+        # L/R shared component, including optional inverted polarity.
+        if hasattr(rng, "spawn"):
+            left_rng, right_rng = rng.spawn(2)
+        else:  # pragma: no cover - older NumPy compatibility
+            left_rng = np.random.default_rng(rng.integers(2**63))
+            right_rng = np.random.default_rng(rng.integers(2**63))
+        left, right = _generate(left_rng), _generate(right_rng)
+        left_rms = float(np.sqrt(np.mean(left * left)))
+        right_rms = float(np.sqrt(np.mean(right * right)))
+        if left_rms > 0.0:
+            left = left / left_rms
+        if right_rms > 0.0:
+            right = right / right_rms
+
+        # Bounded 60-second FFT windows avoid duplicating the entire audio
+        # as complex spectra. The bands are validated as nonoverlapping by
+        # the session parser. The transform preserves total spectral energy.
+        bands = getattr(spec, "correlated_bands", ())
+        if bands:
+            chunk_length = max(1, int(sample_rate * 60))
+            for start in range(0, n_samples, chunk_length):
+                end = min(start + chunk_length, n_samples)
+                count = end - start
+                frequencies = np.fft.rfftfreq(count, 1.0 / sample_rate)
+                left_spec = np.fft.rfft(left[start:end])
+                right_spec = np.fft.rfft(right[start:end])
+                for low, high, fraction, polarity in bands:
+                    selector = (frequencies >= low) & (frequencies < high)
+                    if not np.any(selector):
+                        continue
+                    a = left_spec[selector].copy()
+                    b = right_spec[selector].copy()
+                    common = np.sqrt((1.0 + fraction) / 2.0)
+                    separate = np.sqrt((1.0 - fraction) / 2.0)
+                    left_spec[selector] = common * a + separate * b
+                    right_spec[selector] = polarity * (common * a - separate * b)
+                left[start:end] = np.fft.irfft(left_spec, n=count)
+                right[start:end] = np.fft.irfft(right_spec, n=count)
+
+        ild_db = float(spec.interaural_level_db)
+        left_gain = 10.0 ** (ild_db / 40.0)
+        right_gain = 10.0 ** (-ild_db / 40.0)
+        stereo = np.stack([left_gain * left, right_gain * right], axis=1)
     elif spec.stereo_mode == "static":
         mono = _generate(rng)
         stereo = static_stereo(mono, sample_rate, spec.interaural_delay_us)
@@ -414,7 +460,10 @@ def render_texture(
     band-limited noise streams -> crossfade_stereo, RMS-normalized like
     render_bed.
 
-    Two streams, not one mono source panned. The MSS tape's moving band is
+    Two streams, not one mono source panned. By default they remain
+    independent; opt-in shared_fraction models partially correlated later
+    Gaia references without changing the measured MSS defaults.
+    The MSS tape's moving band is
     substantially DECORRELATED between the ears (measured magnitude-squared
     coherence 0.24-0.38 across 2.8-5.6 kHz, against a 0.05-0.15 floor
     elsewhere in the bed); a panned mono source would read close to 1.0
@@ -452,6 +501,13 @@ def render_texture(
         child2 = np.random.default_rng(rng.integers(2 ** 63))
     s1 = sosfilt(sos, child1.standard_normal(n_samples))
     s2 = sosfilt(sos, child2.standard_normal(n_samples))
+    # Original MSS texture remains exactly decorrelated by default.
+    # A Gaia reference may explicitly mix a shared fraction of the same
+    # band-limited stream into the other ear, while preserving each channel's
+    # 7.5-second time-varying ILD gain.
+    shared = float(getattr(spec, "shared_fraction", 0.0))
+    if shared > 0.0:
+        s2 = shared * s1 + np.sqrt(max(0.0, 1.0 - shared * shared)) * s2
 
     if getattr(spec, "surf_rate_hz", None) is not None:
         envelope = surf_envelope(
