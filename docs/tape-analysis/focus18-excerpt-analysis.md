@@ -22,6 +22,24 @@ For each target, use a periodic Hann window at the native sample rate, then sele
 
 The **365.25 / 374.75 Hz** pair had zero hits in the other nine [Gaia practices](https://www.gaia.com/course/the-monroe-institute-experience) combined (819 windows) at either threshold, using the same stronger-channel rule. Narrowing to ±0.05 Hz retained 52 Heart Space hits at 12 dB. Shifting both fourth-pair targets together by +2.35 or −2.35 Hz gave zero hits in each respective Focus 18 recording. These are descriptive comparisons within the tested material.
 
+### SyncCreation controls
+
+In the two Access Channel recordings, **neither fourth pair passed** in any
+complete window. The 1.0 FLAC track 04 contributes 102 windows and the 2.0
+MP3 track 03 contributes 96. Each pair therefore gives 0/198 at both 12
+and 18 dB using the same two-bin searches and channel rules as above.
+The two files were identified by their Eleven cues at 11:26 and 15:45.
+The title of the 1.0 file says Focus 12. Track 03 in that set guides
+Free Flow Focus 10 and is excluded from this denominator.
+
+As a positive control, tones near 198, 202, 298, 302, 396.25 and 403.75 Hz
+passed together in both ears in all twelve windows of each four-minute
+sample (1.0 at 14:00–18:00 and 2.0 at 21:00–25:00) at 18 dB. The three
+±40 Hz groups in 2.0 did not pass in 1.0. Keep the two [Focus 11
+variants](https://github.com/txus/farfield/pull/6) separate from each other
+and from these Focus 18 holds. This additional comparison leaves the Focus
+18 gains and specificity rating unchanged.
+
 ### What the holds leave out
 
 - **Heart Space.** The lower trio approaches steady levels near 05:30. The fourth pair follows near 07:50 and remains strong at 25:00–27:00 as the trio fades. At 11:00–24:00, outside the fitted excerpt, all four pass in 12 of 13 one-minute checks. The 30-second cycle explains about 90–99% of the variation in each tone's stereo balance.
