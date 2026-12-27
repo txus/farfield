@@ -110,6 +110,16 @@ arrangement. Compare channel levels and phase before assigning a
 direction. The [two Focus 11 variants](https://github.com/txus/farfield/pull/6)
 do not change the Lifeline or Voyager tunings.
 
+## Movement inside the backgrounds
+
+In 20:00–34:00, the Lifeline Free Flow and Intro sources each show a roughly 10 s change in frequency-dependent balance. Predictions across halves give r = 0.752 and 0.775 respectively. In the upper bands the measured pattern matches itself 120 s later with r = 0.988 and 0.973. Short fits near 9.84 s and a similar two-minute pattern can coexist. This does not prove a specific loop edit.
+
+Voyager, 20:00–31:00, has a 9.87 s change (held-out r = 0.857). Similar motion in Voyager 25 weakens its value as a level identifier. Changes in shared loudness around 35 s do not establish a second rotating group. During the 39:40–41:00 return, 434 of 474 tone-frame tests favor the indexed ear, 40 are inconclusive and none qualify in reverse.
+
+Confidence is high for recurring band movement in all three primary passages. This is distinct from which ear contains a particular pitch. Keep the tone tests and the changing background as separate listening checks. The current steady renders have no new motion guarantee.
+
+For the background check, sum power per ear in 40 eighth-octave bands from 500 Hz to 16 kHz, using 0.5 s Hann frames every 0.25 s. Fit a period and six harmonics to the first half of the left-minus-right dB series. Test the prediction against the second half without changing phase. Lag r instead compares the observed pattern with its delayed self. Upper-band lag checks use 2,828–8,000 Hz. Both are centered correlations within a recording.
+
 ## Rechecking the numbers
 
 Use the native stereo decode, a periodic Hann window, no overlap or zero
