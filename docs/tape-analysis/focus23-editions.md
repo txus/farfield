@@ -85,6 +85,31 @@ It is a poor separator. Peaks near 1,583.91, 1,599.93 and 1,615.60 Hz
 coexist in both channels from 17:20 to 31:20. Those strongest peaks are
 unequally spaced. Keep the Lifeline and Voyager high groups separate.
 
+## The same pitches can occur in both ears
+
+The four Voyager negative-gap tests also pass on SyncCreation Access
+Channel. This matters when deciding whether a match establishes ear
+assignment. The Eleven cue identifies 1.0 track 04 (11:26, despite a
+Focus 12 title) and 2.0 track 03 (15:45).
+
+| Twelve 20-second windows | Voyager L/R | Reversed R/L | All eight tones in both ears |
+| --- | ---: | ---: | ---: |
+| 1.0, 14:00–18:00 | 12 / 12 | 12 / 12 | 12 / 12 |
+| 2.0, 21:00–25:00 | 9 / 6 | 10 / 10 | 9 / 6 |
+
+Each cell gives the number of joint detections at **12 dB / 18 dB**.
+Require all four pairs listed above except 247.96/251.96. The 1.0
+spectrum contains strong shared lines near 257 and 261 Hz. The 2.0
+recording has several close lines there. Removing that pair leaves six
+tones in both ears in 12/12 windows per edition at 18 dB. The six-tone
+test gives 0/102 across the 1.0 Free Flow 10 control and 0/33 at
+16:00–27:00 of 2.0 Expanded Awareness.
+
+A positive L/R test alone cannot establish dominance or a binaural
+arrangement. Compare channel levels and phase before assigning a
+direction. The [two Focus 11 variants](https://github.com/txus/farfield/pull/6)
+do not change the Lifeline or Voyager tunings.
+
 ## Rechecking the numbers
 
 Use the native stereo decode, a periodic Hann window, no overlap or zero
