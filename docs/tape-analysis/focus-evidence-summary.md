@@ -17,7 +17,6 @@ The strongest separation in the ten Gaia recordings is Heart Space’s fourth pa
 | 12 | High | Moderate | SyncCreation 2.0’s 495 L / 505 R passes 27/33 versus 0/33 for 11. The 10 Hz trio in Gaia Step 2 recurs in Step 10. |
 | 15 | High | Moderate | Wave V sustains a signed +7.30, −7.30, −7.30 Hz trio. Other editions have different pitches and channel order. |
 | 18 | High | Moderate | Heart Space and HL Intro both have 9.50 Hz spacing. The rotating 365.25/374.75 Hz pair distinguishes Heart Space here. |
-| 20 | Unrated | Unrated | No isolated recording interval. A spoken sleep count alone does not justify a new preset. |
 | 21 | High | Low | Gaia Steps 5 and 8 share a low 0.80 Hz spacing, the retuned lower trio and three 16.5 Hz gaps. Older X27 uses 16 Hz. |
 | 22, 24, 26 | Unrated | Unrated | No verified isolated passages for these three labels. Historical tables are excluded from the ratings. |
 | 23 | High | Low | Lifeline has upward upper pairs and a 1,600 Hz group. Voyager sustains a different, reversed set also heard in transitions. |
