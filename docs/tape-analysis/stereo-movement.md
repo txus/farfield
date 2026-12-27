@@ -4,6 +4,13 @@
 
 Track frequency, ear assignment and the changing background separately. In the clearest examples, two pitches change sides over 30 s while the background repeats four times. Other recordings keep the main tones in their usual ears while individual bands change balance. These observations describe recordings. No new modulation is enabled in the presets by this review.
 
+The separate [Original Human Plus comparison](focus11-original-human-plus.md)
+adds Attention and Regenerate alongside Sleep. Attention reverses the
+three pairs and shows a 12.08 s change of background balance. Its
+held-out balance correlation with Sleep is −0.69 during access and
+−0.99 in the later control. These are additional tests outside the
+36-recording movement table below.
+
 ## Results to use when listening
 
 - **Gaia Steps 1–10.** In 12:00–22:00 the principal background fit is 7.498–7.502 s, with held-out r from 0.784 to 0.945. Each step also has a 30 s exchange of the two reference pitches. The 194/198 Hz pair, or 390/394 Hz in Steps 6 and 7, has 177.8–180.0° phase separation between its two balance curves. Individual predictions give r from 0.900 to 0.967. These two rates recur in mixed exercises as well. They cannot identify a particular Focus level.

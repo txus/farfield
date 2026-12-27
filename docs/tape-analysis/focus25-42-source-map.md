@@ -154,9 +154,11 @@ sample is inside the longer one.
 At 784 and 1,174.65 Hz neither fixed triplet passes with either flank
 placement in any of the 102 complete 1.0 Access Channel windows or 96 in
 2.0. This additional screen uses a fixed offset and channel combination.
-Keep the Gaia measurements above separate. The [two Focus 11
+Keep the Gaia measurements above separate. The [three Focus 11
 variants](https://github.com/txus/farfield/pull/6) illustrate why a spacing
-alone cannot identify a recording or level.
+alone cannot identify a recording or level. In [Original Human Plus](focus11-original-human-plus.md),
+the 404.98 L / 412.37 R Hz pair in Attention reverses the direction in
+Sleep and Regenerate. The lower two pairs persist after closure.
 
 ### Separate the older F42 and F49 observations from Gaia
 
