@@ -128,6 +128,36 @@ In Gaia Step 8, the middle section contains **48.60 / 49.40 Hz** in both channel
 
 Two later groups near 784 ±40 and 1,174.65 ±40 Hz first become prominent around minute 13. Both groups pass together in **39, 28 and 22 of 91** windows in Steps 8, 9 and 10 respectively. At 18 dB the counts are 16, 11 and 10. Steps 1–7 have zero joint hits. This distinguishes these later arrangements from Step 5 without isolating a particular Focus level.
 
+### Compare the carrier as well as the 40 Hz offset
+
+Two SyncCreation Access Channel recordings provide a separate check on
+what a ±40 Hz spacing can identify. These additional controls sit outside
+the 26-recording comparison CSV. The 1.0 and 2.0 versions use the same
+six prominent pitches near 200, 300 and 400 Hz in both ears, with different
+fine tuning. Only the 2.0 sample shows the three groups below.
+
+| Center and flank placement | 1.0 track 04, 14:00–18:00 | 2.0 track 03, 21:00–25:00 | 2.0 track 03, 16:00–27:00 | 2.0 Focus 12, 16:00–27:00 |
+| --- | ---: | ---: | ---: | ---: |
+| 256.87 Hz, shared | 0/12 | 7/12 | 13/33 | 22/33 |
+| 323.63 Hz, opposing | 0/12 | 12/12 | 24/33 | 28/33 |
+| 384.87 Hz, opposing | 0/12 | 12/12 | 25/33 | 30/33 |
+
+For these controls, use non-overlapping 20-second Hann spectra. Select the
+strongest channel-average bin within three bins of the rounded carrier
+target (256.87, 323.625 or 384.875 Hz). Test both flanks exactly 800 bins
+away in the channel average for shared signals or the half-difference
+for opposing signals. All three bins must reach 12 dB above their local
+median magnitude at offsets of 21–100 bins. An opposing-only test gives
+zero hits for the first group in both longer samples. The shorter 2.0
+sample is inside the longer one.
+
+At 784 and 1,174.65 Hz neither fixed triplet passes with either flank
+placement in any of the 102 complete 1.0 Access Channel windows or 96 in
+2.0. This additional screen uses a fixed offset and channel combination.
+Keep the Gaia measurements above separate. The [two Focus 11
+variants](https://github.com/txus/farfield/pull/6) illustrate why a spacing
+alone cannot identify a recording or level.
+
 ### Separate the older F42 and F49 observations from Gaia
 
 The shared 42 Hz line passes 42/42 windows in SLIV F42 from 20:00 to 34:00. In the same interval in **both** SLI Freeflow F49 and SLIV Intro F49, shared 18.433 and 49 Hz lines each pass 42/42. A shared line near 154.1 Hz passes 42/42 in Freeflow and 33/42 in Intro. A common pitch in both ears has zero interaural frequency difference.
