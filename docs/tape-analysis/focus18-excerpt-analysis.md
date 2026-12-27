@@ -47,6 +47,19 @@ and from these Focus 18 holds. This additional comparison leaves the Focus
 
 The approximate acoustic boundaries use a nine-second median of six-second tone projections at one-second hops and a point 6 dB below median steady pair power. The one-minute checks use a Blackman–Harris window and quadratic interpolation of peaks in combined channel power. Times refer to signal changes, independent of narration.
 
+## Stereo movement by layer
+
+“Fixed” describes the predominant ear of a tone. It does not describe every part of the recording.
+
+| Passage | Carrier behavior | Background behavior |
+| --- | --- | --- |
+| Heart Space, 12:00–22:00 | At 194/198 Hz the two balance curves are 179.8° apart on a 30 s cycle. The 365.25/374.75 Hz group also changes sides. | A separate 7.50 s cycle predicts the next five minutes across 40 bands (r = 0.857). In 3,084–6,168 Hz the measured 5th to 95th percentiles are −5.95 to +5.57 dB. |
+| HL Intro, 19:00–36:00 | No corresponding sustained 30 s exchange at the main pairs. | The background repeats locally near 9.7–9.8 s. At 9.75 s lag r = 0.93. The fixed-phase prediction across halves fails (r = −0.159). |
+
+The distinction is well supported within both passages. For HL, confidence in a single exact cycle across the full exercise is low. The earlier render comparison checks tone placement and level. It does not establish that the changing spectrum of either background was recreated. A uniform pan of the complete mix would also move the ear-specific HL tones.
+
+For the background check, sum power per ear in 40 eighth-octave bands from 500 Hz to 16 kHz, using 0.5 s Hann frames every 0.25 s. Fit a period and six harmonics to the first half of the left-minus-right dB series. Test the prediction against the second half without changing phase. Lag r instead compares the observed pattern with its delayed self. Upper-band lag checks use 2,828–8,000 Hz. Both are centered correlations within a recording.
+
 ## Render comparison
 
 The original [draft renderer](https://github.com/meramsey/farfield/tree/0362619e89bd1511be4aa1bd73d1dca323566075) produced three 120-second in-memory renders per preset with seeds 90210–90212. Compare the middle 60 seconds with one-minute source sections starting at minutes 9, 12, 16, 19 and 22 for Heart Space and 20, 22, 24, 28 and 30 for HL. The measurements below are median pair powers in dB relative to pair 1. Absolute output levels and listening quality remain unverified.

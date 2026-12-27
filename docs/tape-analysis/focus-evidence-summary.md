@@ -1,6 +1,6 @@
 # What the recordings support
 
-26 December 2026 · 36 distinct full recordings · approximately 22 h 58 min 28 s.
+27 December 2026 · 36 distinct full recordings · approximately 22 h 58 min 28 s.
 
 The strongest separation in the ten Gaia recordings is Heart Space’s fourth pair. The biggest preset correction is in Step 8. The two results answer different questions. A close fit to one recording can coexist with substantial overlap between levels.
 
@@ -44,6 +44,14 @@ The newer comparisons use a Hann window, 0.05 Hz bin spacing and local prominenc
 - **25 and 27.** Keep LL for 25 and Step 7 for 27. The Voyager upper spacings resolve near 3.966 and 3.999 Hz respectively. The LL/LLV 25 high group is absent at both tested tunings in all 110 Voyager 25 windows. Step 7’s two ±42 Hz groups pass together in 44/91 windows. The model includes only the higher group. See the [cross-edition research](https://github.com/txus/farfield/pull/5).
 - **34/35, 42 and 49.** Preserve Steps 8, 9 and 10 as separate references. Both triplets near 784 ±40 and 1,174.65 ±40 Hz occur together in 39, 28 and 22 of 91 windows respectively at 12 dB, versus 0/637 across Steps 1–7. Their timing and stereo phase vary. Leave them out of permanent steady layers. Step 9 is provisional for 42 until the 42/49 boundary is established.
 - **34–45.** Keep the X27 model separate. At 22:00–30:00 a +2.35 Hz shifted left-ear flank control passes 22/24 windows. This weakens the inference of a unique isolated modulation mechanism.
+
+## Stereo movement and listening checks
+
+The [36-recording movement register](stereo-movement.md) separates the balance of individual tones from the changing background, shared loudness and signed stereo correlation. In all ten Gaia steps, 30 s exchanges of the reference pitches coexist with a 7.5 s background cycle. The two balance curves of each reference pair are 177.8–180.0° apart. This includes the mixed Step 2, Step 3, Step 6 and Step 9 recordings.
+
+A single movement model would erase differences between editions. The older 21 recordings separate into a roughly 13.19 s GV background and roughly 9.8 s in X27. A narrow 4 s change near 2.4 kHz in older 34/35 material does not imply a whole-mix pan. The two older 49 passages have changes in stereo correlation without a reliable repeated exchange through the middle. [SyncCreation](focus11-synccreation.md) 1.0 and 2.0 use different moving spectral patterns.
+
+These observations refine the listening criteria. Existing checks of frequency, tone level and phase placement alone do not validate the motion of a synthesized background. The preset definitions and playback defaults are unchanged.
 
 ## Step 8 tuning and render check
 

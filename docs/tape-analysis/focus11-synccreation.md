@@ -108,6 +108,17 @@ checks higher centers separately.
    [Selected counts](focus11-synccreation-checks.csv) retain the failed
    and shifted tests. Blank narrower checks are inapplicable to triplets.
 
+## What moves in the source audio
+
+| Edition | Background evidence | Continuity |
+| --- | --- | --- |
+| 1.0, track 04 | Several spectral dips move together near 9.83 s from 16:40. The right pattern leads the left by about 1.9 s there. | Moderate. Across 14:00–18:00 the balance repeats at a 9.75 s lag (r = 0.83), but a single fit loses phase across halves (r = 0.185). |
+| 2.0, track 03 | A pronounced dip travels through roughly 1.1–9.7 kHz and back in 12.50 s. The right pattern follows by about 1.56 s. | High. Across 21:00–25:00 the second half tracks the first-half model (r = 0.942). Expanded Awareness 2.0 also carries a 12.50 s cycle (r = 0.773). |
+
+The offsets describe the timing of changes in spectral color. They do not specify a delay for an entire audio channel. The detailed offsets come from short passage fits. The longer test uses left-minus-right level in 40 bands between 500 Hz and 16 kHz, 0.5 s Hann frames every 0.25 s and a fixed six-harmonic prediction across halves. Lag r compares the data with a delayed copy. Both correlations describe the recordings.
+
+The recordings support two distinct variants. The sideband spacings and the much slower background cycles are different quantities. Matching the pitches and average noise level alone can still leave a static-sounding result. Neither steady example should be treated as a recreation of those moving dips.
+
 ## What the renders approximate
 
 The 1.0 hold uses thirteen common tones. The 2.0 hold uses shared FM near
