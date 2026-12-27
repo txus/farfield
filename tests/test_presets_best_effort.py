@@ -4,6 +4,7 @@ from tests.support import load_preset, preset_metadata
 
 BEST_EFFORT = [
     "focus-11-gamma-pink", "focus-11-gamma-theta-pink", "focus-11-older-flac",
+    "focus-11-original-human-plus",
     "focus-11-synccreation-1-0", "focus-11-synccreation-2-0",
     "focus-18-hl-intro", "focus-18-heart-space",
     "focus-25", "focus-27", "focus-34-35", "focus-34-45", "focus-42", "focus-49",
@@ -27,6 +28,7 @@ def test_best_effort_says_so_in_title_and_notes(name):
 
 @pytest.mark.parametrize("name", [
     "focus-11-gamma-pink", "focus-11-older-flac",
+    "focus-11-original-human-plus",
     "focus-11-synccreation-1-0", "focus-11-synccreation-2-0",
 ])
 def test_best_effort_disclaims_farfield_measurement(name):

@@ -35,10 +35,12 @@ Free Flow Focus 10 and is excluded from this denominator.
 As a positive control, tones near 198, 202, 298, 302, 396.25 and 403.75 Hz
 passed together in both ears in all twelve windows of each four-minute
 sample (1.0 at 14:00–18:00 and 2.0 at 21:00–25:00) at 18 dB. The three
-±40 Hz groups in 2.0 did not pass in 1.0. Keep the two [Focus 11
-variants](https://github.com/txus/farfield/pull/6) separate from each other
-and from these Focus 18 holds. This additional comparison leaves the Focus
-18 gains and specificity rating unchanged.
+±40 Hz groups in 2.0 did not pass in 1.0. The [three Focus 11 variants](https://github.com/txus/farfield/pull/6)
+also include Original Human Plus. In HP001 Attention the upper pair is
+404.98 L / 412.37 R Hz near Eleven, with the opposite ear order to Sleep
+and Regenerate. This differs from the shared SyncCreation pitches above.
+The 198-window control covers only SyncCreation. Focus 18 gains and the
+specificity rating are unchanged.
 
 ### What the holds leave out
 

@@ -43,7 +43,7 @@ own custom meditation sessions and have fun with it.
   modulation depths and layer timelines from any stereo recording — it's
   how the measured presets were made, and how the test suite verifies
   every render against its numbers.
-- **29 bundled presets** (in [`presets/`](presets/)) in five provenance
+- **30 bundled presets** (in [`presets/`](presets/)) in five provenance
   groups, strongest first:
   measured from the original tapes, measured from the MSS remasters, from
   the patents, best-effort reconstructions, and original designs. The
@@ -52,7 +52,12 @@ own custom meditation sessions and have fun with it.
   community-contributed reconstructions not independently verified by Farfield;
   their notes distinguish source measurements from synthesis assumptions.
 
-For Focus 11, compare [SyncCreation 1.0](presets/focus-11-synccreation-1-0.yaml)
+For Focus 11, [Original Human Plus](presets/focus-11-original-human-plus.yaml)
+uses three ear-specific pairs and a moving background. The
+[three-recording comparison](docs/tape-analysis/focus11-original-human-plus.md)
+explains the reversed channels in Attention and the return to Ten.
+
+Compare [SyncCreation 1.0](presets/focus-11-synccreation-1-0.yaml)
 and [SyncCreation 2.0](presets/focus-11-synccreation-2-0.yaml). Both are
 adjustable four-minute holds. Only 2.0 includes three groups of 40 Hz
 sidebands. The [edition comparison](docs/tape-analysis/focus11-synccreation.md)
