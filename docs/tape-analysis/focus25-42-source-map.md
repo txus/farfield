@@ -173,6 +173,15 @@ The 20-second follow-up uses different windows from the 16-second transition sur
 3. Compare each peak with the median magnitude 1–5 Hz either side of its target bin in the selected ear, using 20 log10 of the ratio. Columns `pass12` and `pass18` count windows clearing the respective dB thresholds. The control moves every target up 2.35 Hz and uses 12 dB. It tests sensitivity to nearby peaks, without estimating a false-positive probability.
 4. Frequencies in the CSV are search targets. The finer Voyager estimates above come from longer windows. A miss may reflect masking, detuning or insufficient signal.
 
+## Stereo movement across editions
+
+The [recording register and method](stereo-movement.md) add a separate check of left-minus-right level in 40 frequency bands. The original transition times and CSV keep their original scope. These checks cover fixed passages and overlapping two-minute windows throughout 36 recordings.
+
+- In all ten Gaia steps the paired tones exchange sides over about 30 s, while the higher background repeats every 7.5 s. This also occurs in mixed exercises, so neither rate identifies a level.
+- Voyager 25 has a stable 9.87 s background. The Lifeline 25 examples are less regular. In both Lifeline 27 passages the movement recurs around 10 s and correlates strongly with itself 120 s later.
+- The roughly 4 s change in Reset, Reset Freeflow and X27 Intro 34–45 is concentrated near 2.4 kHz. The whole background need not follow that cycle.
+- The earlier SLIV 42 sign change is confirmed. In 30 s excerpts at 18:00, 22:30 and 31:30 the 4–8 kHz signed correlation is +0.998, −0.997 and +0.300. In both older 49 files upper-band correlation also changes sign around the middle passage, without a reliable continuous pan inside 20:00–34:00.
+
 ## Research quality and next work
 
 1. **Stage identification:** use earlier-Focus fingerprints to identify inherited carrier families. The stage-inferred labels follow filenames, not verified timecoded narration.
