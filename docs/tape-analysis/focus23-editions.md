@@ -107,8 +107,12 @@ test gives 0/102 across the 1.0 Free Flow 10 control and 0/33 at
 
 A positive L/R test alone cannot establish dominance or a binaural
 arrangement. Compare channel levels and phase before assigning a
-direction. The [two Focus 11 variants](https://github.com/txus/farfield/pull/6)
-do not change the Lifeline or Voyager tunings.
+direction. The [three Focus 11 variants](https://github.com/txus/farfield/pull/6)
+illustrate the distinction. The two SyncCreation editions share pitches
+between ears. In Original Human Plus, HP001 Attention has a 404.98 L /
+412.37 R Hz pair near Eleven and reverses all three pairs relative to
+Sleep and Regenerate. These comparisons leave Lifeline and Voyager tunings
+unchanged.
 
 ## Movement inside the backgrounds
 
