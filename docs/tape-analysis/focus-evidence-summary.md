@@ -1,6 +1,6 @@
 # What the recordings support
 
-25 December 2026 · 34 distinct full recordings · approximately 21 h 50 min 14 s.
+26 December 2026 · 36 distinct full recordings · approximately 22 h 58 min 28 s.
 
 The strongest separation in the ten Gaia recordings is Heart Space’s fourth pair. The biggest preset correction is in Step 8. The two results answer different questions. A close fit to one recording can coexist with substantial overlap between levels.
 
@@ -13,8 +13,8 @@ The strongest separation in the ten Gaia recordings is Heart Space’s fourth pa
 | C1 / 1 | High | Low | All four Gateway introductions end with pairs near 467/483, 592/608 and 568/632 Hz. Some recur earlier. |
 | 3 | Unrated | Unrated | No verified isolated interval in this collection. The earlier 4 Hz candidate near 300 Hz also occurs beyond entry. |
 | 10 | High | Low | Gaia Step 1 has 0.30, 1.50 and three 4 Hz gaps in 30/30 central windows. Several practices reuse these pairs. |
-| 11 | High | Low | HP040 has 167.35/171.35 Hz in 16/16 selected windows. SyncCreation’s 40 Hz modulation also appears in its Focus 12. |
-| 12 | High | Moderate | SyncCreation’s 495 L / 505 R passes 27/33 versus 0/33 for 11. The 10 Hz trio in Gaia Step 2 recurs in Step 10. |
+| 11 | High | Low | HP040 has 167.35/171.35 Hz in 16/16 selected windows. Both SyncCreation editions have six shared tones in 12/12 matched windows each. The three 2.0 groups with ±40 Hz flanks recur in its Focus 12. |
+| 12 | High | Moderate | SyncCreation 2.0’s 495 L / 505 R passes 27/33 versus 0/33 for 11. The 10 Hz trio in Gaia Step 2 recurs in Step 10. |
 | 15 | High | Moderate | Wave V sustains a signed +7.30, −7.30, −7.30 Hz trio. Other editions have different pitches and channel order. |
 | 18 | High | Moderate | Heart Space and HL Intro both have 9.50 Hz spacing. The rotating 365.25/374.75 Hz pair distinguishes Heart Space here. |
 | 20 | Unrated | Unrated | No isolated recording interval. A spoken sleep count alone does not justify a new preset. |
@@ -33,12 +33,13 @@ The strongest separation in the ten Gaia recordings is Heart Space’s fourth pa
 
 ## Counting and controls
 
-The combined scans cover 3,917 non-overlapping 20-second windows. Of those, 2,301 have at least one targeted pair test in the numerical exports. The remainder contribute timeline spectra, level or stereo measurements. The count excludes nested excerpts, an unverified ten-second clip and one duplicate decoded Free Flow recording. It includes 20 other full recordings, ten Gaia practices and four Gateway introductions. Window counts measure persistence within a mix. Adjacent windows and different releases can share material.
+The combined scans cover 4,121 non-overlapping 20-second windows. Of those, 2,568 have at least one targeted pair test in the numerical exports. The remainder contribute timeline spectra, level or stereo measurements. The count excludes nested excerpts, an unverified ten-second clip and one duplicate decoded Free Flow recording. It includes 22 other full recordings, ten Gaia practices and four Gateway introductions. The two 1.0 FLACs add 204 windows. The complete 2.0 Access Channel scan adds 63 targeted windows to the prior 33 without adding another recording. Window counts measure persistence within a mix. Adjacent windows and different releases can share material.
 
 The newer comparisons use a Hann window, 0.05 Hz bin spacing and local prominence above nearby bins. A group passes when all required members pass together. Use the designated channels for fixed pairs and allow the stronger channel per pitch for rotating groups. Compare 12 dB with 18 dB and check shifted frequencies, adjacent stages, longer transforms and other releases. The earlier selected-window studies have their own search tolerances. Their hit rates should not be pooled into one detection probability. A line in both ears, a within-channel sideband and an interaural frequency difference are separate observations.
 
 ## Decisions by release
 
+- **11.** Use [separate 1.0 and 2.0 Access Channel holds](focus11-synccreation.md). In the 1.0 set, spoken cues identify track 04 as Eleven and track 03 as a Focus 10 control. In 2.0, track 03 guides Eleven. At 256.87 Hz the shared ±40 Hz flanks pass in 13/33 windows in 2.0 Eleven and 22/33 in 2.0 Twelve. Testing only opposing flanks misses them. No such group passes in the 1.0 Eleven scan. Preserve the earlier Human Plus measurements separately.
 - **18.** Prefer [Heart Space](focus18-excerpt-analysis.md) for the moving version. Its 365.25/374.75 Hz pair passes 52/91 windows at 12 dB, 40/91 at 18 dB and 0/819 in the other Gaia tracks. HL Intro uses 367.25/376.75 Hz with predominantly fixed ears. Retain both versions.
 - **23.** In the [Lifeline comparison](https://github.com/txus/farfield/pull/4), the 501.925/505.925 Hz pair passes 38/42 Intro windows but only 3/42 Free Flow windows at 12 dB. Keep the two lower controls. Test the extra pair and the 1,599.775 ±16 Hz flanks separately. Voyager has four reversed pairs at 22:00–28:00.
 - **25 and 27.** Keep LL for 25 and Step 7 for 27. The Voyager upper spacings resolve near 3.966 and 3.999 Hz respectively. The LL/LLV 25 high group is absent at both tested tunings in all 110 Voyager 25 windows. Step 7’s two ±42 Hz groups pass together in 44/91 windows. The model includes only the higher group. See the [cross-edition research](https://github.com/txus/farfield/pull/5).

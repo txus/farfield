@@ -43,7 +43,7 @@ own custom meditation sessions and have fun with it.
   modulation depths and layer timelines from any stereo recording — it's
   how the measured presets were made, and how the test suite verifies
   every render against its numbers.
-- **27 bundled presets** (in [`presets/`](presets/)) in five provenance
+- **29 bundled presets** (in [`presets/`](presets/)) in five provenance
   groups, strongest first:
   measured from the original tapes, measured from the MSS remasters, from
   the patents, best-effort reconstructions, and original designs. The
@@ -51,6 +51,13 @@ own custom meditation sessions and have fun with it.
   [`docs/tape-analysis/`](docs/tape-analysis/). Best-effort presets are
   community-contributed reconstructions not independently verified by Farfield;
   their notes distinguish source measurements from synthesis assumptions.
+
+For Focus 11, compare [SyncCreation 1.0](presets/focus-11-synccreation-1-0.yaml)
+and [SyncCreation 2.0](presets/focus-11-synccreation-2-0.yaml). Both are
+adjustable four-minute holds. Only 2.0 includes three groups of 40 Hz
+sidebands. The [edition comparison](docs/tape-analysis/focus11-synccreation.md)
+separates shared pitches from ear-specific tones and describes the controls.
+The three earlier Focus 11 examples remain available under their original names.
 
 For Focus 18, start with [Heart Space](presets/focus-18-heart-space.yaml)
 for rotating tones or [HL Intro](presets/focus-18-hl-intro.yaml) for

@@ -1,0 +1,124 @@
+name: focus-11-synccreation-2-0
+title: "Focus 11 — SyncCreation 2.0 Access Channel (best-effort, unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Farfield has not re-measured this recording.
+  The contributor identified the Access Channel by narration on track 03
+  of their SyncCreation 2.0 copy. This hold models 21:00-25:00. It keeps
+  the six shared upper tones at their 2.0 tunings and the denser low
+  clusters. Twenty-two selected shared peaks recur in four one-minute
+  spectra. The nearby 256.9065 Hz candidate fails that check and is omitted.
+  Multiple lines can arise from repetition of a single waveform.
+
+  The 256.87 Hz carrier has shared flanks at +/-40 Hz. The 323.63 and
+  384.87 Hz carriers have opposite-polarity flanks. The three groups
+  passed in 7, 12 and 12 of 12 windows at 12 dB. The opposing groups also
+  occur outside Eleven. Shared sinusoidal FM and two closed SAM paths
+  approximate these directions and the first sideband ratios. The source
+  generator is unknown. Synthesis also produces weaker higher orders.
+
+  Frequencies are rounded peak estimates. Tone levels use the strongest
+  mid-channel peak at 49.9316 Hz as reference. The three modulation indices
+  fit the first sideband-to-carrier ratios using J1/J0, with carrier gains
+  corrected for J0. The stereo noise fit, fixed depths, sustained timing
+  and phase origins are modeling choices. This does not recreate a source
+  loop, speech, entry or return. Requires carrier FM and independent stereo.
+sample_rate: 44100
+default_total: "04:00"
+output:
+  peak_dbfs: -16.0
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: shared_49_6633
+        level_db: -12.27
+        pairs: [{mono: 49.6633}]
+      - name: shared_49_7975
+        level_db: -2.31
+        pairs: [{mono: 49.7975}]
+      - name: shared_49_9316
+        level_db: 0.00
+        pairs: [{mono: 49.9316}]
+      - name: shared_50_0659
+        level_db: -0.92
+        pairs: [{mono: 50.0659}]
+      - name: shared_50_2002
+        level_db: -7.54
+        pairs: [{mono: 50.2002}]
+      - name: shared_50_3344
+        level_db: -14.62
+        pairs: [{mono: 50.3344}]
+      - name: shared_50_4686
+        level_db: -3.05
+        pairs: [{mono: 50.4686}]
+      - name: shared_50_6027
+        level_db: -18.42
+        pairs: [{mono: 50.6027}]
+      - name: shared_50_7370
+        level_db: -17.24
+        pairs: [{mono: 50.7370}]
+      - name: shared_99_1923
+        level_db: -5.30
+        pairs: [{mono: 99.1923}]
+      - name: shared_99_3265
+        level_db: -9.75
+        pairs: [{mono: 99.3265}]
+      - name: shared_100_6688
+        level_db: -10.33
+        pairs: [{mono: 100.6688}]
+      - name: shared_100_8029
+        level_db: -7.09
+        pairs: [{mono: 100.8029}]
+      - name: shared_197_9817
+        level_db: -12.03
+        pairs: [{mono: 197.9817}]
+      - name: shared_202_0087
+        level_db: -13.82
+        pairs: [{mono: 202.0087}]
+      - name: shared_257_0409
+        level_db: -16.57
+        pairs: [{mono: 257.0409}]
+      - name: shared_260_9334
+        level_db: -17.23
+        pairs: [{mono: 260.9334}]
+      - name: shared_261_0676
+        level_db: -20.09
+        pairs: [{mono: 261.0676}]
+      - name: shared_297_9795
+        level_db: -14.24
+        pairs: [{mono: 297.9795}]
+      - name: shared_302_0062
+        level_db: -15.56
+        pairs: [{mono: 302.0062}]
+      - name: shared_396_2321
+        level_db: -11.38
+        pairs: [{mono: 396.2321}]
+      - name: shared_403_7487
+        level_db: -12.69
+        pairs: [{mono: 403.7487}]
+      - name: shared_fm_257
+        level_db: -11.04
+        pairs: [{mono: 256.87}]
+        fm: {rate_hz: 40.0, deviation_hz: 18.6204, phase_deg: 90.0}
+      - name: opposing_sam_324
+        level_db: -10.01
+        sam: {carrier_hz: 323.63, rate_hz: 40.0, depth_rad: 0.57845, path: closed}
+      - name: opposing_sam_385
+        level_db: -10.96
+        sam: {carrier_hz: 384.87, rate_hz: 40.0, depth_rad: 0.70210, path: closed}
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: 5.99
+      shape: {peak_hz: 72.85, rise_db_per_decade: 24.0, fall_db_per_decade: -22.06}
+      stereo:
+        mode: independent
+        interaural_level_db: 0.0
+        correlated_bands:
+          - {band_hz: [20.0, 40.0], shared_fraction: 0.05, shared_polarity: -1}
+          - {band_hz: [40.0, 70.0], shared_fraction: 0.80}
+          - {band_hz: [70.0, 130.0], shared_fraction: 0.47}
+          - {band_hz: [130.0, 200.0], shared_fraction: 0.09}
+emerge: false
