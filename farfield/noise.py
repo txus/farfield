@@ -410,11 +410,12 @@ def render_bed(
 def render_texture(
     n_samples: int, sample_rate: int, spec, rng: np.random.Generator
 ) -> np.ndarray:
-    """Render the panned band-limited texture layer: TWO independent
-    band-limited noise streams -> crossfade_stereo, RMS-normalized like
-    render_bed.
+    """Render two band-limited noise streams through crossfade_stereo.
 
-    Two streams, not one mono source panned. The MSS tape's moving band is
+    The streams are independent by default. Optional sharing sets their
+    correlation before the surf and pan gains. Output RMS follows render_bed.
+
+    The MSS tape's moving band is
     substantially DECORRELATED between the ears (measured magnitude-squared
     coherence 0.24-0.38 across 2.8-5.6 kHz, against a 0.05-0.15 floor
     elsewhere in the bed); a panned mono source would read close to 1.0
@@ -430,6 +431,7 @@ def render_texture(
 
     The spec object is duck-typed and should provide:
       - .band_hz: (lo, hi) bandpass edges in Hz
+      - .shared_fraction: optional pre-pan correlation in [0, 1], default 0
       - .pan_period_s: pan LFO period in seconds
       - .pan_ild_amplitude_db: pan ILD sinusoid amplitude in dB (not
         peak-to-peak; crossfade_stereo's depth_db IS peak-to-peak, so this
@@ -452,6 +454,11 @@ def render_texture(
         child2 = np.random.default_rng(rng.integers(2 ** 63))
     s1 = sosfilt(sos, child1.standard_normal(n_samples))
     s2 = sosfilt(sos, child2.standard_normal(n_samples))
+    # These weights sum to one in power. Skip the mix at zero to preserve
+    # existing seeded MSS renders exactly.
+    shared = float(getattr(spec, "shared_fraction", 0.0))
+    if shared > 0.0:
+        s2 = shared * s1 + np.sqrt(max(0.0, 1.0 - shared * shared)) * s2
 
     if getattr(spec, "surf_rate_hz", None) is not None:
         envelope = surf_envelope(

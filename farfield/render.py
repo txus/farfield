@@ -657,6 +657,7 @@ def sidecar(session: Session, timeline: Timeline) -> dict:
         return {
             "band_hz": list(t.spec.band_hz),
             "level_db": t.spec.level_db,
+            **({"shared_fraction": t.spec.shared_fraction} if t.spec.shared_fraction else {}),
             "pan": {
                 "period_s": t.spec.pan_period_s,
                 "ild_amplitude_db": t.spec.pan_ild_amplitude_db,
