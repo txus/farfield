@@ -14,10 +14,12 @@ notes: |
   This hold retains the inherited 49.743/50.493 Hz 0.750 Hz ground pair; it
   is ALSO present in known Focus 21-era arrangements and is not identified as
   a new F23-exclusive signal. A persistent approximately 199.22 Hz LEFT
-  carrier is the more distinctive post-entry line. Its possible 200.7 Hz
-  RIGHT counterpart is detectable in only 13 of 62 overlapping core windows;
-  hence the right component is modeled very weakly, as a listening hypothesis,
-  NOT as a verified continuously present 1.5 Hz binaural pair.
+  carrier is the more distinctive post-entry line. The 200.72 Hz right
+  member passes 13 of 62 overlapping 45 s core windows and all seven
+  disjoint 120 s windows from 20:00 to 34:00. Its phase is consistent
+  across the later eight minutes. A continuous right member is plausible.
+  The existing 24 dB attenuation remains a listening hypothesis.
+  Compare muted and stronger versions with scripts/audition_focus23_right.py.
 
   Distinct source fit [1320,1440) and independent comparison [1800,1920).
   Stereo/music contamination may remain in these intervals. The recurring
@@ -29,8 +31,8 @@ notes: |
   This two-group baseline omits those upper pairs and the 1599.775 Hz
   carrier with flanking peaks 16 Hz away. The optional LL Intro trials in
   scripts/supplement_focus23_preview.py test them separately. The Wave VII
-  Voyager recording has a different tuning. See the edition comparison in
-  docs/tape-analysis/focus23-editions.md.
+  Voyager recording has a different tuning. See the edition comparison at
+  https://github.com/txus/farfield/pull/14.
 
   Background color and the 110 Hz spectral peak are best-effort. The
   -35 dB/decade high-side slope came from an independent prototype.

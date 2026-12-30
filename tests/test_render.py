@@ -268,6 +268,14 @@ def test_sidecar_is_json_serialisable_and_describes_layers():
     assert layer["end_s"] == 4.0
     assert layer["carriers_start"]["left"] == [200.0]
     assert layer["carriers_start"]["right"] == [204.0]
+    assert "ear_levels_db" not in layer
+
+
+def test_sidecar_describes_per_ear_level_offsets():
+    levels = {"left": 0.96, "right": -0.96}
+    session = load_session_dict(_one_segment(carrier_base=200.0, ear_levels_db=levels))
+    payload = json.loads(json.dumps(sidecar(session, resolve(session))))
+    assert payload["layers"][0]["ear_levels_db"] == levels
 
 
 def test_stacked_carriers_do_modulate_within_a_channel():

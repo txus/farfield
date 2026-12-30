@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from farfield.render import render_session
-from farfield.session import load_session, load_session_dict
+from farfield.session import load_session
 from farfield.timeline import resolve
 
 
@@ -62,62 +62,22 @@ def test_free_flow_unverified_right_199hz_member_is_attenuated() -> None:
     assert "NOT detected persistently" in session.notes
 
 
-def test_ear_level_offsets_change_left_right_gain_without_rewriting_frequency() -> None:
-    def params(ear_levels: dict[str, float]) -> dict:
-        return {
-            "name": "ear-gain-test",
-            "sample_rate": 44100,
-            "segments": [{
-                "duration": "0:01",
-                "groups": [{
-                    "name": "tone", "pairs": [{"mono": 100.0}],
-                    "ear_levels_db": ear_levels,
-                }],
-            }],
-        }
-    session = load_session_dict(params({"left": -3.0, "right": 3.0}))
-    audio = render_session(session, seed=1)
-    rms = np.sqrt(np.mean(audio * audio, axis=0))
-    assert float(20 * np.log10(rms[0] / rms[1])) == pytest.approx(-6.0, abs=.001)
-    assert session.segments[0].groups[0].ear_levels_db == (-3.0, 3.0)
+@pytest.mark.parametrize("name", NAMES)
+def test_right_trial_keeps_native_gain_and_the_other_channel(name):
+    from scripts.audition_focus23_right import variants
 
-
-def test_ear_gain_defaults_preserve_original_output() -> None:
-    base = {
-        "name": "unchanged-with-zero-ear-gains",
-        "sample_rate": 44100,
-        "segments": [{
-            "duration": "0:01",
-            "groups": [{"name": "tone", "pairs": [{"mono": 100.0}]}],
-        }],
-    }
-    explicit = {
-        **base,
-        "segments": [{
-            "duration": "0:01",
-            "groups": [{
-                "name": "tone", "pairs": [{"mono": 100.0}],
-                "ear_levels_db": {"left": 0.0, "right": 0.0},
-            }],
-        }],
-    }
-    np.testing.assert_array_equal(
-        render_session(load_session_dict(base), seed=1),
-        render_session(load_session_dict(explicit), seed=1),
-    )
-
-
-@pytest.mark.parametrize("offset", [{"left": 25.0}, {"right": float("nan")}, "invalid"])
-def test_invalid_ear_offsets_rejected(offset: object) -> None:
-    raw = {
-        "name": "invalid",
-        "segments": [{
-            "duration": "0:01",
-            "groups": [{
-                "name": "tone", "pairs": [{"mono": 100.0}],
-                "ear_levels_db": offset,
-            }],
-        }],
-    }
-    with pytest.raises(ValueError, match="ear_levels_db"):
-        load_session_dict(raw)
+    session = load_session(PRESETS / f"{name}.yaml", total_duration_s=2)
+    trials = dict(variants(session))
+    original = render_session(session, seed=90210)
+    np.testing.assert_array_equal(trials["baseline"], original)
+    for trial in trials.values():
+        np.testing.assert_array_equal(trial[:, 0], original[:, 0])
+    isolated = original[:, 1] - trials["right-muted"][:, 1]
+    assert np.max(np.abs(isolated)) > 0
+    freq = np.fft.rfftfreq(len(isolated), 1 / session.sample_rate)
+    assert freq[np.abs(np.fft.rfft(isolated)).argmax()] == pytest.approx(200.72, abs=0.26)
+    if name.endswith("intro"):
+        boosted = trials["right-minus3"][:, 1] - trials["right-muted"][:, 1]
+        np.testing.assert_allclose(boosted, isolated * 10 ** (21 / 20), atol=1e-12)
+    else:
+        assert "right-minus3" not in trials

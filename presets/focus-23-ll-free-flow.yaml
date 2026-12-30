@@ -16,7 +16,8 @@ notes: |
   rather than claiming a continuous well-balanced 0.75 Hz binaural pair.
   The persistent approximately 199.246 Hz LEFT line is post-entry-associated,
   whereas the approximately 200.7 Hz RIGHT line is NOT detected persistently
-  across the 71 overlapping core screening windows. A much weaker right
+  across the 71 overlapping core screening windows or in any of the seven
+  120 s checks from 20:00 to 34:00. A much weaker right
   candidate is retained only as an explicitly uncertain acoustic arrangement;
   this is not a demonstrated continuously active 1.5 Hz binaural pair.
 
@@ -27,7 +28,7 @@ notes: |
 
   This two-group baseline omits the upper lines. The right tone near
   506 Hz passed only 3/42 checks from 20:00 to 34:00. Keep LL Intro and
-  Wave VII Voyager tuning separate. See docs/tape-analysis/focus23-editions.md.
+  Wave VII Voyager tuning separate. See the comparison in https://github.com/txus/farfield/pull/14.
 
   Spectral shape, fixed ear offsets and overall level are best-effort.
   The -38 dB/decade high-side slope came from an independent prototype.

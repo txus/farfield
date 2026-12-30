@@ -798,6 +798,8 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
     ear_raw = raw.get("ear_levels_db", {})
     if not isinstance(ear_raw, dict) or set(ear_raw) - {"left", "right"}:
         raise ValueError("ear_levels_db must be a left/right mapping")
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in ear_raw.values()):
+        raise ValueError("ear_levels_db values must be numbers")
     ear_levels_db = (float(ear_raw.get("left", 0.0)), float(ear_raw.get("right", 0.0)))
     if not all(math.isfinite(v) and -24.0 <= v <= 24.0 for v in ear_levels_db):
         raise ValueError("ear_levels_db must contain finite values within [-24, 24]")
