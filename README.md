@@ -43,7 +43,7 @@ own custom meditation sessions and have fun with it.
   modulation depths and layer timelines from any stereo recording — it's
   how the measured presets were made, and how the test suite verifies
   every render against its numbers.
-- **30 bundled presets** (in [`presets/`](presets/)) in five provenance
+- **Bundled presets** (in [`presets/`](presets/)) in five provenance
   groups, strongest first:
   measured from the original tapes, measured from the MSS remasters, from
   the patents, best-effort reconstructions, and original designs. The
@@ -51,24 +51,6 @@ own custom meditation sessions and have fun with it.
   [`docs/tape-analysis/`](docs/tape-analysis/). Best-effort presets are
   community-contributed reconstructions not independently verified by Farfield;
   their notes distinguish source measurements from synthesis assumptions.
-
-For Focus 11, [Original Human Plus](presets/focus-11-original-human-plus.yaml)
-uses three ear-specific pairs and a moving background. The
-[three-recording comparison](docs/tape-analysis/focus11-original-human-plus.md)
-explains the reversed channels in Attention and the return to Ten.
-
-Compare [SyncCreation 1.0](presets/focus-11-synccreation-1-0.yaml)
-and [SyncCreation 2.0](presets/focus-11-synccreation-2-0.yaml). Both are
-adjustable four-minute holds. Only 2.0 includes three groups of 40 Hz
-sidebands. The [edition comparison](docs/tape-analysis/focus11-synccreation.md)
-separates shared pitches from ear-specific tones and describes the controls.
-The three earlier Focus 11 examples remain available under their original names.
-
-For Focus 18, start with [Heart Space](presets/focus-18-heart-space.yaml)
-for rotating tones or [HL Intro](presets/focus-18-hl-intro.yaml) for
-fixed-ear tones. Both render the interval when four pairs overlap.
-The [full-track checks](docs/tape-analysis/focus18-excerpt-analysis.md#full-track-checks)
-show when the pairs occur and where the synthesized backgrounds differ.
 
 See the [cross-recording evidence and confidence ratings](docs/tape-analysis/focus-evidence-summary.md)
 for the Focus 25–49 choices, the Step 8 tuning correction and unresolved
@@ -113,6 +95,14 @@ registry. Renders get an 8 s fade-in/out (`--fade 0` disables), `--seed`
 makes them reproducible, and `--json` writes a sidecar describing every
 layer.
 
+For a moving texture, set `shared_fraction` inside the segment's
+`texture` mapping to choose a left/right correlation before panning.
+The default `0` keeps the streams independent. At `1` they share the
+same noise and retain separate pan gains. For example, `shared_fraction: 0.46`
+mixes 0.46 times the left stream with √(1 − 0.46²) times the independent
+right stream. The final mix can have a different correlation. The JSON
+sidecar includes the setting when it is nonzero.
+
 ## Roadmap
 
 - [x] **Layered sessions** — stacked carrier pairs, mono anchors,
@@ -131,7 +121,10 @@ layer.
   technique most requested in the wider community, including in Tom
   Campbell's freely published audio experiments
 - [ ] **Monaural beats** — both members summed pre-pan into both ears
-- [ ] **Carrier FM** — per-group LFO on carrier frequency
+- [x] **Carrier FM** — per-group sinusoidal LFO on carrier frequency.
+  For example, add `fm: {rate_hz: 40, deviation_hz: 10, phase_deg: 90}`
+  to a non-SAM group. Check the full excursion against the carrier limits.
+  The rendered JSON records the resolved rate, deviation and phase.
 - [ ] **Arbitrary SAM spatial paths** — any periodic azimuth trajectory
   θ(t) via ITD(θ) = (d/c)·sin θ
 - [ ] **Real-time streaming output** — render to an audio device instead

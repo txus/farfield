@@ -8,7 +8,7 @@ multiple groups per segment is what makes the patent protocols expressible.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -229,9 +229,9 @@ class Group:
     gate: Gate | None = None
     rotation: Rotation | None = None
     placement: Placement | None = None
+    fm: CarrierFm | None = field(default=None, kw_only=True)
     sam: SamSpec | None = None
     ear_levels_db: tuple[float, float] = (0.0, 0.0)
-    fm: CarrierFm | None = None
 
     def beat_bounds(self) -> tuple[float, float]:
         if self.sam is not None:
@@ -791,14 +791,14 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
 
     sam = _parse_sam(raw.get("sam"))
     if sam is not None:
-        if "fm" in raw:
-            raise ValueError("sam group cannot also use carrier fm")
+        if "ear_levels_db" in raw:
+            raise ValueError("ear_levels_db is not supported on a sam group")
         # sam: is a third group FORM, alternative to the stack and pairs
         # forms rather than an addition to either: it emits exactly one
         # carrier, whose two ears are the modulation itself, so every key
         # that describes a set of paired tones is meaningless here and is
         # rejected rather than silently ignored.
-        for key in ("beat", "pairs", "carrier_base", "harmonics", "high_ear"):
+        for key in ("beat", "pairs", "carrier_base", "harmonics", "high_ear", "fm"):
             if key in raw:
                 raise ValueError(
                     f"group {raw['name']!r} uses 'sam', so {key!r} does not "
@@ -855,9 +855,11 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
     ear_raw = raw.get("ear_levels_db", {})
     if not isinstance(ear_raw, dict) or set(ear_raw) - {"left", "right"}:
         raise ValueError("ear_levels_db must be a left/right mapping")
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in ear_raw.values()):
+        raise ValueError("ear_levels_db values must be numbers")
     ear_levels_db = (float(ear_raw.get("left", 0.0)), float(ear_raw.get("right", 0.0)))
-    if not all(math.isfinite(value) and -24.0 <= value <= 24.0 for value in ear_levels_db):
-        raise ValueError("ear_levels_db values must be finite and within [-24, 24]")
+    if not all(math.isfinite(v) and -24.0 <= v <= 24.0 for v in ear_levels_db):
+        raise ValueError("ear_levels_db must contain finite values within [-24, 24]")
     common = dict(
         name=str(raw["name"]),
         harmonics=tuple(float(h) for h in harmonics),
@@ -866,9 +868,9 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
         tremolo=tremolo,
         gate=gate,
         rotation=rotation,
+        fm=carrier_fm,
         placement=placement,
         ear_levels_db=ear_levels_db,
-        fm=carrier_fm,
     )
 
     raw_pairs = raw.get("pairs", defaults.get("pairs", DEFAULT_PAIRS))

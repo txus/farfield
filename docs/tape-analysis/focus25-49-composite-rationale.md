@@ -74,18 +74,22 @@ See `focus34-45-high-carrier-am-source-review.md` for further details.
   than SLIV, but is not an interaural 49 Hz difference. The wide 2–4
   kHz covariance is lower and is modeled separately.
 
-### Proposed renderer changes
+### Renderer dependencies
 
-These six presets depend on the opt-in `bed.stereo.mode: independent`
-frequency-local correlation / polarity control and `ear_levels_db` already
-proposed in [Focus 18 Draft PR #2](https://github.com/txus/farfield/pull/2).
-The composite branch is stacked on that Focus 18 contribution; shared DSP
-should be reconciled before merging independently. The only new synthesis
-behavior is a **mono-only high-frequency** relaxation of the binaural
-fusion ceiling and opt-in sinusoidal carrier-frequency modulation: shared tones above 1500 Hz are accepted only below
-Nyquist/20 kHz; independent left/right binaural carriers retain the
-existing 1500 Hz ceiling. This is required for the source-measured
-F34–45 2.397/7.190/11.983 kHz shared harmonic arrangement.
+The six holds use [fixed ear gains](https://github.com/txus/farfield/pull/8),
+[high shared carriers and adaptive plots](https://github.com/txus/farfield/pull/9),
+[FM and crossfeed phases](https://github.com/txus/farfield/pull/10),
+[texture sharing](https://github.com/txus/farfield/pull/11) and
+[signed noise bands](https://github.com/txus/farfield/pull/12).
+The original 1,500 Hz limit remains for ear-specific carriers. Shared
+mono tones must stay below both Nyquist and 20 kHz. The latter path
+allows the 2.397/7.190/11.983 kHz arrangement in the 34–45 example.
+
+[Focus 18](https://github.com/txus/farfield/pull/2),
+[the research survey](https://github.com/txus/farfield/pull/5) and
+[the Focus 11 variants](https://github.com/txus/farfield/pull/13) have
+their own changes. Step 9 remains provisional pending confirmation of
+the narrated Focus 42/49 boundary.
 
 ### Verification gates
 

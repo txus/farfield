@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Small numerical controls for opt-in Focus 18 stereo extensions."""
+"""Small numerical controls for independent stereo noise beds."""
 import numpy as np
 import pytest
 from scipy.signal import butter, sosfilt
 
 from farfield.noise import render_bed
-from farfield.render import render_session
+from farfield.render import sidecar
+from farfield.timeline import resolve
 from farfield.session import PinkSpec, load_session_dict
 
 
@@ -42,24 +43,6 @@ def test_negative_band_sharing_does_not_invert_other_bands() -> None:
     assert abs(correlation(200, 400)) < 0.35
 
 
-def test_ear_group_levels_apply_signed_left_right_gain() -> None:
-    session = load_session_dict({
-        "name": "gain-test",
-        "fidelity": "original",
-        "segments": [{
-            "duration": "0:02",
-            "groups": [{
-                "name": "mono",
-                "pairs": [{"mono": 100.0}],
-                "ear_levels_db": {"left": -2.0, "right": 2.0},
-            }],
-        }],
-    })
-    audio = render_session(session, seed=1)
-    rms = np.sqrt(np.mean(audio * audio, axis=0))
-    assert 20 * np.log10(rms[0] / rms[1]) == pytest.approx(-4.0, abs=0.001)
-
-
 def test_reject_overlapping_frequency_sharing_bands() -> None:
     with pytest.raises(ValueError, match="cannot overlap"):
         load_session_dict({
@@ -80,3 +63,23 @@ def test_reject_overlapping_frequency_sharing_bands() -> None:
                 },
             }],
         })
+
+
+def test_sidecar_includes_bed_level_difference_and_resolved_sharing():
+    bands = [
+        {"band_hz": [20, 100], "shared_fraction": 0.85},
+        {"band_hz": [100, 300], "shared_fraction": 0.72, "shared_polarity": -1},
+    ]
+    stereo = {
+        "mode": "independent",
+        "interaural_level_db": 0.0,
+        "correlated_bands": bands,
+    }
+    session = load_session_dict({
+        "name": "metadata",
+        "segments": [{"duration": 1, "groups": [{"name": "g", "pairs": [{"mono": 200}]}],
+                      "bed": {"level_db": -10, "stereo": stereo}}],
+    })
+    bed = sidecar(session, resolve(session))["pink"][0]
+    assert bed["interaural_level_db"] == 0.0
+    assert bed["correlated_bands"] == [{**bands[0], "shared_polarity": 1}, bands[1]]

@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from farfield.render import render_session
-from farfield.session import load_session, load_session_dict
+from farfield.session import load_session
 from farfield.timeline import resolve
 
 PRESET_DIR = Path(__file__).resolve().parents[1] / "presets"
@@ -124,29 +124,6 @@ def test_focus34_45_high_carrier_and_am_sidebands_are_mono() -> None:
         assert -14.0 < difference_db < -7.0
 
 
-def test_high_shared_mono_does_not_remove_binaural_fusion_ceiling() -> None:
-    # Mono high-frequency harmonic lines can be rendered below Nyquist.
-    assert np.isfinite(render_session(load("focus-34-45"), seed=42)).all()
-    # Keep the existing binaural-fusion constraint on independent ear tones.
-    broken = load_session_dict({
-        "name": "high-binaural",
-        "segments": [{
-            "duration": "0:02",
-            "groups": [{"name": "too-high", "pairs": [
-                {"left": 2396.667, "right": 2400.667}
-            ]}],
-        }],
-    })
-    with pytest.raises(ValueError, match="fusion ceiling"):
-        render_session(broken)
-    # Missing tone groups are still invalid; no special empty-group mode
-    # is needed by the corrected Focus 34–45 reconstruction.
-    with pytest.raises(ValueError, match="at least one group"):
-        load_session_dict({"name": "empty", "segments": [
-            {"duration": "0:02", "groups": [], "bed": {"level_db": -10.0}}
-        ]})
-
-
 def test_source_measured_high_carrier_modulations_are_present() -> None:
     focus25 = {g.name: g for g in load("focus-25").segments[0].groups}
     assert focus25["shared_2016hz_am36"].pairs_spec[0].mono == pytest.approx(2015.8)
@@ -157,30 +134,6 @@ def test_source_measured_high_carrier_modulations_are_present() -> None:
     assert upper.tremolo.rate_hz == pytest.approx(42.0)
     assert upper.fm.rate_hz == pytest.approx(42.0)
     assert upper.rotation.period_s == pytest.approx(30.0)
-
-
-def test_opt_in_carrier_fm_has_antiphase_sidebands() -> None:
-    session = load_session_dict({
-        "name": "mono-frequency-modulation",
-        "segments": [{"duration": "0:02", "groups": [{
-            "name": "fm-control", "pairs": [{"mono": 2000.0}],
-            "fm": {"rate_hz": 40.0, "deviation_hz": 25.0},
-        }]}],
-    })
-    audio = render_session(session)
-    assert audio.shape == (2 * session.sample_rate, 2)
-    assert np.array_equal(audio[:, 0], audio[:, 1])
-    win = np.hanning(audio.shape[0])
-    spectrum = np.fft.rfft(audio[:, 0] * win)
-    freqs = np.fft.rfftfreq(len(audio), 1.0 / session.sample_rate)
-    def coefficient(hz: float):
-        return spectrum[np.argmin(abs(freqs-hz))]
-    center, lo, hi = (coefficient(f) for f in (2000.0, 1960.0, 2040.0))
-    level = 20.0 * np.log10(abs(hi / center))
-    assert -15.0 < level < -6.0
-    # FM first-order sidebands carry opposite algebraic signs (unlike AM).
-    phase_closure = np.angle(lo * hi / (center * center), deg=True)
-    assert abs(phase_closure) > 120.0
 
 
 def test_new_gaia_f42_f49_do_not_invent_high_frequency_binaural_pairs() -> None:

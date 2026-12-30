@@ -413,11 +413,15 @@ def render_bed(
 
         # Bounded 60-second FFT windows avoid duplicating the entire audio
         # as complex spectra. The bands are validated as nonoverlapping by
-        # the session parser. The transform preserves total spectral energy.
+        # the session parser. Each FFT estimates the same underlying audio
+        # in the overlap, so use complementary gains that sum to one.
         bands = getattr(spec, "correlated_bands", ())
         if bands:
             chunk_length = max(1, int(sample_rate * 60))
-            for start in range(0, n_samples, chunk_length):
+            overlap = sample_rate if n_samples > chunk_length else 0
+            fade = 0.5 - 0.5 * np.cos(np.linspace(0.0, np.pi, overlap))
+            tails = np.empty((2, overlap))
+            for start in range(0, n_samples, chunk_length - overlap):
                 end = min(start + chunk_length, n_samples)
                 count = end - start
                 frequencies = np.fft.rfftfreq(count, 1.0 / sample_rate)
@@ -433,8 +437,21 @@ def render_bed(
                     separate = np.sqrt((1.0 - fraction) / 2.0)
                     left_spec[selector] = common * a + separate * b
                     right_spec[selector] = polarity * (common * a - separate * b)
-                left[start:end] = np.fft.irfft(left_spec, n=count)
-                right[start:end] = np.fft.irfft(right_spec, n=count)
+
+                # Keep the last second of raw inputs untouched for the next
+                # FFT. Even a one-sample remainder then has a full overlap.
+                keep = count if end == n_samples else count - overlap
+                for channel, spectrum, tail in (
+                    (left, left_spec, tails[0]), (right, right_spec, tails[1])
+                ):
+                    block = np.fft.irfft(spectrum, n=count)
+                    if start:
+                        block[:overlap] = (1.0 - fade) * tail + fade * block[:overlap]
+                    channel[start:start + keep] = block[:keep]
+                    if keep < count:
+                        tail[:] = block[keep:]
+                if end == n_samples:
+                    break
 
         ild_db = float(spec.interaural_level_db)
         left_gain = 10.0 ** (ild_db / 40.0)
@@ -456,13 +473,11 @@ def render_bed(
 def render_texture(
     n_samples: int, sample_rate: int, spec, rng: np.random.Generator
 ) -> np.ndarray:
-    """Render the panned band-limited texture layer: TWO independent
-    band-limited noise streams -> crossfade_stereo, RMS-normalized like
-    render_bed.
+    """Render two band-limited noise streams through crossfade_stereo.
 
-    Two streams, not one mono source panned. By default they remain
-    independent; opt-in shared_fraction models partially correlated later
-    Gaia references without changing the measured MSS defaults.
+    The streams are independent by default. Optional sharing sets their
+    correlation before the surf and pan gains. Output RMS follows render_bed.
+
     The MSS tape's moving band is
     substantially DECORRELATED between the ears (measured magnitude-squared
     coherence 0.24-0.38 across 2.8-5.6 kHz, against a 0.05-0.15 floor
@@ -479,6 +494,7 @@ def render_texture(
 
     The spec object is duck-typed and should provide:
       - .band_hz: (lo, hi) bandpass edges in Hz
+      - .shared_fraction: optional pre-pan correlation in [0, 1], default 0
       - .pan_period_s: pan LFO period in seconds
       - .pan_ild_amplitude_db: pan ILD sinusoid amplitude in dB (not
         peak-to-peak; crossfade_stereo's depth_db IS peak-to-peak, so this
@@ -501,10 +517,8 @@ def render_texture(
         child2 = np.random.default_rng(rng.integers(2 ** 63))
     s1 = sosfilt(sos, child1.standard_normal(n_samples))
     s2 = sosfilt(sos, child2.standard_normal(n_samples))
-    # Original MSS texture remains exactly decorrelated by default.
-    # A Gaia reference may explicitly mix a shared fraction of the same
-    # band-limited stream into the other ear, while preserving each channel's
-    # 7.5-second time-varying ILD gain.
+    # These weights sum to one in power. Skip the mix at zero to preserve
+    # existing seeded MSS renders exactly.
     shared = float(getattr(spec, "shared_fraction", 0.0))
     if shared > 0.0:
         s2 = shared * s1 + np.sqrt(max(0.0, 1.0 - shared * shared)) * s2
