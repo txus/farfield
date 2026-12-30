@@ -15,6 +15,8 @@ PATENT = ["sleep-90", "wake", "sam-gamma"]
 # (tests/test_presets_best_effort.py holds their disclosure assertions).
 BEST_EFFORT = [
     "focus-11-gamma-pink", "focus-11-gamma-theta-pink", "focus-11-older-flac",
+    "focus-11-original-human-plus",
+    "focus-11-synccreation-1-0", "focus-11-synccreation-2-0",
 ]
 
 

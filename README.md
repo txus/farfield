@@ -26,21 +26,39 @@ own custom meditation sessions and have fun with it.
   math and the detector that verifies it.
 - **Noise beds**: pink/brown noise with slow amplitude modulation
   ("surf"), stereo decorrelation, and band-limited moving textures.
+  Optional independent per-ear noise, band-specific signed sharing and
+  per-ear tone gain offsets express source-derived stereo structure.
+- **Carrier frequency modulation**: opt-in per-group `fm` with a
+  sinusoidal frequency LFO (`rate_hz`, `deviation_hz`, `phase_deg`).
+  Unlike envelope tremolo or SAM's phase-only spatial sweep, this
+  changes instantaneous carrier frequency and keeps phase continuous
+  across rendering blocks; FM modulation limits are validated.
 - **An analysis pipeline** (`farfield.analysis`): coherent FFTs, envelope
   demodulation, and mid/side complex projection that separates true phase
   modulation from amplitude panning. It measures carriers, beat rates,
   modulation depths and layer timelines from any stereo recording — it's
   how the measured presets were made, and how the test suite verifies
   every render against its numbers.
-- **19 bundled presets** (in [`presets/`](presets/)) in five provenance
+- **Bundled presets** (in [`presets/`](presets/)) in five provenance
   groups, strongest first:
   measured from the original tapes, measured from the MSS remasters, from
   the patents, best-effort reconstructions, and original designs. The
   measurement data behind the first two groups is published in
   [`docs/tape-analysis/`](docs/tape-analysis/). Best-effort presets are
-  community-contributed guesses at a recording that farfield has not
-  verified with its own pipeline; their notes say what is claimed and
-  what was chosen by ear.
+  community-contributed reconstructions not independently verified by Farfield;
+  their notes distinguish source measurements from synthesis assumptions.
+
+For Focus 11, [Original Human Plus](presets/focus-11-original-human-plus.yaml)
+uses three ear-specific pairs and a moving background. The
+[three-recording comparison](https://github.com/meramsey/farfield/blob/489744de9febe1a644a3d78cb0c8a6694a061aaa/docs/tape-analysis/focus11-original-human-plus.md)
+explains the reversed channels in Attention and the return to Ten.
+
+Compare [SyncCreation 1.0](presets/focus-11-synccreation-1-0.yaml)
+and [SyncCreation 2.0](presets/focus-11-synccreation-2-0.yaml). Both are
+adjustable four-minute holds. Only 2.0 includes three groups of 40 Hz
+sidebands. The [edition comparison](docs/tape-analysis/focus11-synccreation.md)
+separates shared pitches from ear-specific tones and describes the controls.
+The three earlier Focus 11 examples remain available under their original names.
 
 The measured presets were reverse engineered by spectral analysis of
 personal copies of the classic gateway-era recordings and their modern
@@ -99,7 +117,10 @@ layer.
   technique most requested in the wider community, including in Tom
   Campbell's freely published audio experiments
 - [ ] **Monaural beats** — both members summed pre-pan into both ears
-- [ ] **Carrier FM** — per-group LFO on carrier frequency
+- [x] **Carrier FM** — per-group sinusoidal LFO on carrier frequency.
+  For example, add `fm: {rate_hz: 40, deviation_hz: 10, phase_deg: 90}`
+  to a non-SAM group. Check the full excursion against the carrier limits.
+  The rendered JSON records the resolved rate, deviation and phase.
 - [ ] **Arbitrary SAM spatial paths** — any periodic azimuth trajectory
   θ(t) via ITD(θ) = (d/c)·sin θ
 - [ ] **Real-time streaming output** — render to an audio device instead

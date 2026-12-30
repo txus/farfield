@@ -309,12 +309,28 @@ def _render_layer(
                 carrier_phase - deviation + math.radians(sam.offset_right_deg)
             )
 
+        fm_deviation = None
+        if group.fm is not None:
+            # The absolute-sample LFO phase is independent of DSP block
+            # length. Integrating its frequency trajectory in phase_track
+            # keeps a continuous FM carrier across adjacent render blocks.
+            absolute_idx = np.arange(
+                layer.start_sample + b0, layer.start_sample + b1,
+                dtype=np.float64,
+            )
+            fm_deviation = group.fm.deviation_hz * np.sin(
+                2.0 * np.pi * group.fm.rate_hz * absolute_idx / sample_rate
+                + np.radians(group.fm.phase_deg)
+            )
+
         for voice in voices:
             freq = (
                 voice.freq_start
                 if voice.freq_start == voice.freq_end
                 else _ramp_slice(voice.freq_start, voice.freq_end, n, b0, b1)
             )
+            if fm_deviation is not None:
+                freq = freq + fm_deviation
             key = (group.name,) + voice.key
             track = _phase_block(key, freq, blen, b0)
             _place(voice.amplitude * np.sin(track), voice.ear)
@@ -324,11 +340,14 @@ def _render_layer(
                 # phase offset, so it needs no accumulator of its own:
                 # sin(track + offset) IS its whole trajectory.
                 low_ear = "right" if group.high_ear == "left" else "left"
-                sign = 1.0 if voice.ear == low_ear else -1.0
+                offset = placement.crossfeed_phase_deg
+                if voice.ear != low_ear:
+                    high_phase = placement.high_ear_crossfeed_phase_deg
+                    offset = -offset if high_phase is None else high_phase
                 cross = (
                     voice.amplitude * db_to_gain(placement.crossfeed_db)
                 ) * np.sin(
-                    track + sign * np.radians(placement.crossfeed_phase_deg)
+                    track + np.radians(offset)
                 )
                 _place(cross, "left" if voice.ear == "right" else "right")
 
@@ -461,8 +480,10 @@ def validate_timeline(timeline: Timeline) -> None:
                 "localisation ceiling"
             )
         for voice in expand_voices(layer.group):
-            highest = max(voice.freq_start, voice.freq_end)
-            lowest = min(voice.freq_start, voice.freq_end)
+            deviation = (layer.group.fm.deviation_hz
+                         if layer.group.fm is not None else 0.0)
+            highest = max(voice.freq_start, voice.freq_end) + deviation
+            lowest = min(voice.freq_start, voice.freq_end) - deviation
             if highest > CARRIER_CEILING_HZ:
                 raise ValueError(
                     f"highest carrier {highest:.1f} Hz exceeds the binaural "
@@ -606,6 +627,28 @@ def sidecar(session: Session, timeline: Timeline) -> dict:
                     if layer.group.gate is not None
                     else {}
                 ),
+                **(
+                    {"placement": {
+                        "high_ear": layer.group.high_ear,
+                        "crossfeed_db": layer.group.placement.crossfeed_db,
+                        "crossfeed_phase_deg": layer.group.placement.crossfeed_phase_deg,
+                        "high_ear_crossfeed_phase_deg": (
+                            layer.group.placement.high_ear_crossfeed_phase_deg
+                        ),
+                    }}
+                    if layer.group.placement is not None
+                    and layer.group.placement.high_ear_crossfeed_phase_deg is not None
+                    else {}
+                ),
+                **(
+                    {"fm": {
+                        "rate_hz": layer.group.fm.rate_hz,
+                        "deviation_hz": layer.group.fm.deviation_hz,
+                        "phase_deg": layer.group.fm.phase_deg,
+                    }}
+                    if layer.group.fm is not None
+                    else {}
+                ),
                 "rotation": (
                     {
                         "period_s": layer.group.rotation.period_s,
@@ -661,6 +704,17 @@ def sidecar(session: Session, timeline: Timeline) -> dict:
             entry["stereo_depth_db"] = p.spec.stereo_depth_db
         if p.spec.interaural_delay_us is not None:
             entry["interaural_delay_us"] = p.spec.interaural_delay_us
+        if p.spec.interaural_level_db is not None:
+            entry["interaural_level_db"] = p.spec.interaural_level_db
+        if p.spec.correlated_bands:
+            entry["correlated_bands"] = [
+                {
+                    "band_hz": [lo, hi],
+                    "shared_fraction": fraction,
+                    "shared_polarity": polarity,
+                }
+                for lo, hi, fraction, polarity in p.spec.correlated_bands
+            ]
         return entry
 
     pink = [_bed_entry(p) for p in timeline.pink_layers]
