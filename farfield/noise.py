@@ -413,11 +413,15 @@ def render_bed(
 
         # Bounded 60-second FFT windows avoid duplicating the entire audio
         # as complex spectra. The bands are validated as nonoverlapping by
-        # the session parser. The transform preserves total spectral energy.
+        # the session parser. Each FFT estimates the same underlying audio
+        # in the overlap, so use complementary gains that sum to one.
         bands = getattr(spec, "correlated_bands", ())
         if bands:
             chunk_length = max(1, int(sample_rate * 60))
-            for start in range(0, n_samples, chunk_length):
+            overlap = sample_rate if n_samples > chunk_length else 0
+            fade = 0.5 - 0.5 * np.cos(np.linspace(0.0, np.pi, overlap))
+            tails = np.empty((2, overlap))
+            for start in range(0, n_samples, chunk_length - overlap):
                 end = min(start + chunk_length, n_samples)
                 count = end - start
                 frequencies = np.fft.rfftfreq(count, 1.0 / sample_rate)
@@ -433,8 +437,21 @@ def render_bed(
                     separate = np.sqrt((1.0 - fraction) / 2.0)
                     left_spec[selector] = common * a + separate * b
                     right_spec[selector] = polarity * (common * a - separate * b)
-                left[start:end] = np.fft.irfft(left_spec, n=count)
-                right[start:end] = np.fft.irfft(right_spec, n=count)
+
+                # Keep the last second of raw inputs untouched for the next
+                # FFT. Even a one-sample remainder then has a full overlap.
+                keep = count if end == n_samples else count - overlap
+                for channel, spectrum, tail in (
+                    (left, left_spec, tails[0]), (right, right_spec, tails[1])
+                ):
+                    block = np.fft.irfft(spectrum, n=count)
+                    if start:
+                        block[:overlap] = (1.0 - fade) * tail + fade * block[:overlap]
+                    channel[start:start + keep] = block[:keep]
+                    if keep < count:
+                        tail[:] = block[keep:]
+                if end == n_samples:
+                    break
 
         ild_db = float(spec.interaural_level_db)
         left_gain = 10.0 ** (ild_db / 40.0)

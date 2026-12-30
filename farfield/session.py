@@ -737,6 +737,8 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
 
     sam = _parse_sam(raw.get("sam"))
     if sam is not None:
+        if "ear_levels_db" in raw:
+            raise ValueError("ear_levels_db is not supported on a sam group")
         # sam: is a third group FORM, alternative to the stack and pairs
         # forms rather than an addition to either: it emits exactly one
         # carrier, whose two ears are the modulation itself, so every key
@@ -798,9 +800,11 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
     ear_raw = raw.get("ear_levels_db", {})
     if not isinstance(ear_raw, dict) or set(ear_raw) - {"left", "right"}:
         raise ValueError("ear_levels_db must be a left/right mapping")
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in ear_raw.values()):
+        raise ValueError("ear_levels_db values must be numbers")
     ear_levels_db = (float(ear_raw.get("left", 0.0)), float(ear_raw.get("right", 0.0)))
-    if not all(math.isfinite(value) and -24.0 <= value <= 24.0 for value in ear_levels_db):
-        raise ValueError("ear_levels_db values must be finite and within [-24, 24]")
+    if not all(math.isfinite(v) and -24.0 <= v <= 24.0 for v in ear_levels_db):
+        raise ValueError("ear_levels_db must contain finite values within [-24, 24]")
     common = dict(
         name=str(raw["name"]),
         harmonics=tuple(float(h) for h in harmonics),

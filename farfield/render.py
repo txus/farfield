@@ -402,8 +402,11 @@ def _render_layer(
             b0,
             b1,
         )
-        ear_gain = np.array([db_to_gain(value) for value in group.ear_levels_db])
-        buf *= (gain * window)[:, None] * ear_gain[None, :]
+        buf *= (gain * window)[:, None]
+        # Opt-in fixed ear-level offsets. Keeping the legacy zero-gain path
+        # unchanged preserves existing preset render samples and defaults.
+        if group.ear_levels_db != (0.0, 0.0):
+            buf *= np.array([db_to_gain(v) for v in group.ear_levels_db])[None, :]
         start = layer.start_sample + b0
         out[start : start + blen] += buf
 
@@ -563,6 +566,14 @@ def sidecar(session: Session, timeline: Timeline) -> dict:
             {
                 "group": layer.group.name,
                 "level_db": layer.group.level_db,
+                **(
+                    {"ear_levels_db": {
+                        "left": layer.group.ear_levels_db[0],
+                        "right": layer.group.ear_levels_db[1],
+                    }}
+                    if layer.group.ear_levels_db != (0.0, 0.0)
+                    else {}
+                ),
                 "start_s": layer.start_sample / rate,
                 "end_s": (layer.start_sample + layer.n_samples) / rate,
                 "beat_start": start_beat,
@@ -650,6 +661,17 @@ def sidecar(session: Session, timeline: Timeline) -> dict:
             entry["stereo_depth_db"] = p.spec.stereo_depth_db
         if p.spec.interaural_delay_us is not None:
             entry["interaural_delay_us"] = p.spec.interaural_delay_us
+        if p.spec.interaural_level_db is not None:
+            entry["interaural_level_db"] = p.spec.interaural_level_db
+        if p.spec.correlated_bands:
+            entry["correlated_bands"] = [
+                {
+                    "band_hz": [lo, hi],
+                    "shared_fraction": fraction,
+                    "shared_polarity": polarity,
+                }
+                for lo, hi, fraction, polarity in p.spec.correlated_bands
+            ]
         return entry
 
     pink = [_bed_entry(p) for p in timeline.pink_layers]

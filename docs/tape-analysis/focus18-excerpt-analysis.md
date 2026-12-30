@@ -144,3 +144,9 @@ Random-noise samples cannot be expected to reproduce the same waveform as the re
 - Do not infer or promise a special listener response; these are descriptions of audio signals.
 
 [`focus18-excerpt-measurements.json`](focus18-excerpt-measurements.json) preserves the original source-only fit. The full-track checks and render comparison above supplement that earlier record.
+
+## Follow-up on the stereo bed
+
+The [background check](focus18-band-audit.md) compares five minutes per
+recording with three seeded renders per variant. It separates high-band
+energy, left/right similarity and movement after the noise join fix.
