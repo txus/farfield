@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from farfield.render import render_session
+from farfield.render import render_session, sidecar
+from farfield.timeline import resolve
 from farfield.session import load_session_dict
 
 RATE = 48000
@@ -151,3 +152,41 @@ def test_rotation_and_placement_together_rejected():
                  "placement": {"crossfeed_db": -3.4,
                                "crossfeed_phase_deg": 41.0}}]}],
         })
+
+
+def _independent_phase_session(high_ear, high_phase):
+    return load_session_dict({
+        "name": "placement", "title": "Independent phases",
+        "fidelity": "best-effort", "sample_rate": RATE,
+        "output": {"edge_fade_s": 0.0},
+        "segments": [{"duration": 2, "groups": [
+            {"name": "g", "level_db": 0.0, "harmonics": [1.0],
+             "high_ear": high_ear, "pairs": [{"center": 49.0, "beat": 2.0}],
+             "placement": {"crossfeed_db": -1.38,
+                           "crossfeed_phase_deg": -26.25,
+                           "high_ear_crossfeed_phase_deg": high_phase}}]}],
+    })
+
+
+@pytest.mark.parametrize("high_ear,main", [("right", 1), ("left", 0)])
+def test_independent_crossfeed_follows_member_for_either_ear(high_ear, main):
+    session = _independent_phase_session(high_ear, -23.35)
+    audio = render_session(session)
+    for hz, direct, phase in [(48, 1 - main, -26.25), (50, main, -23.35)]:
+        ratio = _demod(audio, hz, 1 - direct) / _demod(audio, hz, direct)
+        assert np.angle(ratio, deg=True) == pytest.approx(phase, abs=0.01)
+        assert 20 * np.log10(abs(ratio)) == pytest.approx(-1.38, abs=0.01)
+    placement = sidecar(session, resolve(session))["layers"][0]["placement"]
+    assert placement["high_ear_crossfeed_phase_deg"] == -23.35
+    assert placement["crossfeed_phase_deg"] == -26.25
+
+
+@pytest.mark.parametrize("bad", [-181, 181, float("nan")])
+def test_invalid_high_member_phase_is_rejected(bad):
+    with pytest.raises(ValueError, match="high_ear_crossfeed_phase_deg"):
+        _independent_phase_session("right", bad)
+
+
+def test_legacy_placement_sidecar_is_unchanged():
+    session = _placement_session()
+    assert "placement" not in sidecar(session, resolve(session))["layers"][0]
