@@ -403,6 +403,10 @@ def _render_layer(
             b1,
         )
         buf *= (gain * window)[:, None]
+        # Opt-in fixed ear-level offsets. Keeping the legacy zero-gain path
+        # unchanged preserves existing preset render samples and defaults.
+        if group.ear_levels_db != (0.0, 0.0):
+            buf *= np.array([db_to_gain(v) for v in group.ear_levels_db])[None, :]
         start = layer.start_sample + b0
         out[start : start + blen] += buf
 
@@ -562,6 +566,14 @@ def sidecar(session: Session, timeline: Timeline) -> dict:
             {
                 "group": layer.group.name,
                 "level_db": layer.group.level_db,
+                **(
+                    {"ear_levels_db": {
+                        "left": layer.group.ear_levels_db[0],
+                        "right": layer.group.ear_levels_db[1],
+                    }}
+                    if layer.group.ear_levels_db != (0.0, 0.0)
+                    else {}
+                ),
                 "start_s": layer.start_sample / rate,
                 "end_s": (layer.start_sample + layer.n_samples) / rate,
                 "beat_start": start_beat,
