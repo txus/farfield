@@ -12,11 +12,14 @@ dependencies = [
     "PyYAML>=6.0",
 ]
 
+[project.optional-dependencies]
+sstim = ["sstim>=0.5.1"]
+
 [project.scripts]
 farfield = "farfield.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8.0", "pytest-xdist>=3.5"]
+dev = ["pytest>=8.0", "pytest-xdist>=3.5", "sstim>=0.5.1"]
 
 [build-system]
 requires = ["hatchling"]

@@ -81,6 +81,19 @@ registry. Renders get an 8 s fade-in/out (`--fade 0` disables), `--seed`
 makes them reproducible, and `--json` writes a sidecar describing every
 layer.
 
+`--sstim` writes the same tones, beats and pulses as Turtle in
+[SSTIM](https://w3id.org/sstim), an open vocabulary for sensory stimulation,
+so a render can be compared with stimuli made by other tools. It needs the
+optional extra and a URL of yours to name the records under:
+
+```sh
+pip install '.[sstim]'
+farfield render presets/focus-10.yaml --sstim https://example.org/focus-10/
+```
+
+The export does not cover SAM, rotation or crossfeed placement yet, so
+sessions that use them are refused rather than described as something else.
+
 ## Roadmap
 
 - [x] **Layered sessions** — stacked carrier pairs, mono anchors,

@@ -242,6 +242,13 @@ def _build_parser() -> argparse.ArgumentParser:
     render.add_argument("--seed", type=int, default=0)
     render.add_argument("--json", action="store_true", help="also write the sidecar")
     render.add_argument(
+        "--sstim",
+        metavar="URL",
+        default=None,
+        help="also write an SSTIM description (.ttl), its records named under "
+        "this URL of yours, ending in / or #",
+    )
+    render.add_argument(
         "--fade",
         type=float,
         default=8.0,
@@ -319,6 +326,12 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         output = Path(args.output) if args.output else Path(f"{session.name}.wav")
+        description = None
+        if args.sstim is not None:
+            from farfield.sstim_export import sstim_turtle
+
+            # Before the render: a session it refuses should not cost one.
+            description = sstim_turtle(session, resolve(session), args.sstim)
         audio = fade_edges(
             render_session(session, seed=args.seed), session.sample_rate, args.fade
         )
@@ -327,6 +340,8 @@ def main(argv: list[str] | None = None) -> int:
             output.with_suffix(".json").write_text(
                 json.dumps(sidecar(session, resolve(session)), indent=2)
             )
+        if description is not None:
+            output.with_suffix(".ttl").write_text(description, encoding="utf-8")
     except (FileNotFoundError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
