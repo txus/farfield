@@ -8,7 +8,7 @@ multiple groups per segment is what makes the patent protocols expressible.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -228,8 +228,8 @@ class Group:
     gate: Gate | None = None
     rotation: Rotation | None = None
     placement: Placement | None = None
+    fm: CarrierFm | None = field(default=None, kw_only=True)
     sam: SamSpec | None = None
-    fm: CarrierFm | None = None
 
     def beat_bounds(self) -> tuple[float, float]:
         if self.sam is not None:
@@ -783,14 +783,12 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
 
     sam = _parse_sam(raw.get("sam"))
     if sam is not None:
-        if "fm" in raw:
-            raise ValueError("sam group cannot also use carrier fm")
         # sam: is a third group FORM, alternative to the stack and pairs
         # forms rather than an addition to either: it emits exactly one
         # carrier, whose two ears are the modulation itself, so every key
         # that describes a set of paired tones is meaningless here and is
         # rejected rather than silently ignored.
-        for key in ("beat", "pairs", "carrier_base", "harmonics", "high_ear"):
+        for key in ("beat", "pairs", "carrier_base", "harmonics", "high_ear", "fm"):
             if key in raw:
                 raise ValueError(
                     f"group {raw['name']!r} uses 'sam', so {key!r} does not "
@@ -852,8 +850,8 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
         tremolo=tremolo,
         gate=gate,
         rotation=rotation,
-        placement=placement,
         fm=carrier_fm,
+        placement=placement,
     )
 
     raw_pairs = raw.get("pairs", defaults.get("pairs", DEFAULT_PAIRS))

@@ -83,7 +83,7 @@ def test_fm_excursion_is_included_in_carrier_validation(frequency, reason):
 
 
 def test_sam_group_rejects_fm():
-    with pytest.raises(ValueError, match="sam group cannot also use carrier fm"):
+    with pytest.raises(ValueError, match="sam.*fm"):
         load_session_dict({
             "name": "invalid",
             "segments": [{"duration": 1, "groups": [{
