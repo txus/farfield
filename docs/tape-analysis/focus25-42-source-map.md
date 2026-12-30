@@ -4,6 +4,8 @@ The original transition survey covers ten MP3 files with nine unique decoded wav
 
 The [follow-up measurements](focus25-49-source-comparison.csv) compare 26 recordings, including the nine distinct originals, two Lifeline F23 controls, two older F49 exercises, three Gateway Wave VII introductions and all ten Gaia practices. The [edition comparison](#edition-comparison) distinguishes repeatable features within a recording from their usefulness for identifying a level. All source audio remains private.
 
+[Run the 20 s and stereo checks on a local recording](recheck-focus-audio.md).
+
 ## Estimated acoustic transitions in the original survey
 
 | Focus | Recording | New acoustic body appears | Returns/changes toward exit | Evidence quality |

@@ -2,6 +2,8 @@
 
 27 December 2026 · 36 recordings · 1,326 overlapping two-minute checks
 
+[Run the 20 s and stereo checks on a local recording](recheck-focus-audio.md).
+
 Track frequency, ear assignment and the changing background separately. In the clearest examples, two pitches change sides over 30 s while the background repeats four times. Other recordings keep the main tones in their usual ears while individual bands change balance. These observations describe recordings. No new modulation is enabled in the presets by this review.
 
 The separate [Original Human Plus comparison](focus11-original-human-plus.md)
