@@ -26,13 +26,6 @@ own custom meditation sessions and have fun with it.
   math and the detector that verifies it.
 - **Noise beds**: pink/brown noise with slow amplitude modulation
   ("surf"), stereo decorrelation, and band-limited moving textures.
-  Optional independent per-ear noise, band-specific signed sharing and
-  per-ear tone gain offsets express source-derived stereo structure.
-- **Carrier frequency modulation**: opt-in per-group `fm` with a
-  sinusoidal frequency LFO (`rate_hz`, `deviation_hz`, `phase_deg`).
-  Unlike envelope tremolo or SAM's phase-only spatial sweep, this
-  changes instantaneous carrier frequency and keeps phase continuous
-  across rendering blocks; FM modulation limits are validated.
 - **An analysis pipeline** (`farfield.analysis`): coherent FFTs, envelope
   demodulation, and mid/side complex projection that separates true phase
   modulation from amplitude panning. It measures carriers, beat rates,
@@ -45,20 +38,9 @@ own custom meditation sessions and have fun with it.
   the patents, best-effort reconstructions, and original designs. The
   measurement data behind the first two groups is published in
   [`docs/tape-analysis/`](docs/tape-analysis/). Best-effort presets are
-  community-contributed reconstructions not independently verified by Farfield;
-  their notes distinguish source measurements from synthesis assumptions.
-
-For Focus 11, [Original Human Plus](presets/focus-11-original-human-plus.yaml)
-uses three ear-specific pairs and a moving background. The
-[three-recording comparison](https://github.com/meramsey/farfield/blob/489744de9febe1a644a3d78cb0c8a6694a061aaa/docs/tape-analysis/focus11-original-human-plus.md)
-explains the reversed channels in Attention and the return to Ten.
-
-Compare [SyncCreation 1.0](presets/focus-11-synccreation-1-0.yaml)
-and [SyncCreation 2.0](presets/focus-11-synccreation-2-0.yaml). Both are
-adjustable four-minute holds. Only 2.0 includes three groups of 40 Hz
-sidebands. The [edition comparison](docs/tape-analysis/focus11-synccreation.md)
-separates shared pitches from ear-specific tones and describes the controls.
-The three earlier Focus 11 examples remain available under their original names.
+  community-contributed guesses at a recording that farfield has not
+  verified with its own pipeline; their notes say what is claimed and
+  what was chosen by ear.
 
 The measured presets were reverse engineered by spectral analysis of
 personal copies of the classic gateway-era recordings and their modern
@@ -98,6 +80,58 @@ presets in [`presets/`](presets/) are ordinary examples of them, not a
 registry. Renders get an 8 s fade-in/out (`--fade 0` disables), `--seed`
 makes them reproducible, and `--json` writes a sidecar describing every
 layer.
+
+For a moving texture, set `shared_fraction` inside the segment's
+`texture` mapping to choose a left/right correlation before panning.
+The default `0` keeps the streams independent. At `1` they share the
+same noise and retain separate pan gains. For example, `shared_fraction: 0.46`
+mixes 0.46 times the left stream with √(1 − 0.46²) times the independent
+right stream. The final mix can have a different correlation. The JSON
+sidecar includes the setting when it is nonzero.
+
+## Adjustable Focus holds
+
+These eleven best-effort presets use Mik’s *Focus Level Signal Index*
+(edition 3). Each plays a steady passage for ten minutes by default.
+Change the length with `--duration`. There is no guided entry or return.
+
+```sh
+uv run farfield render presets/focus-25-voyager.yaml --duration 20:00 --json
+uv run farfield describe presets/focus-42-sliv.yaml
+```
+
+| Focus | Preset names | What differs |
+| --- | --- | --- |
+| 21 | `focus-21-gaia`, `focus-21-gv`, `focus-21-x27` | Gaia exchanges tones between ears. GV and X27 use different upper pairs. |
+| 23 | `focus-23-voyager` | Five left-high pairs and a shared cluster near 1600 Hz. |
+| 25 | `focus-25-voyager` | Four upper pairs spaced about 3.966 Hz apart within each pair. |
+| 27 | `focus-27-voyager`, `focus-27-lifeline` | Different low pairs and different models of the flanks near 2397 Hz. |
+| 34/35 | `focus-34-35-sliiv` | One combined passage with a shared cluster near 2407 Hz. |
+| 42 | `focus-42-sliv` | A shared 42 Hz tone plus alternating ear assignments. |
+| 49 | `focus-49-sli`, `focus-49-sliv` | Shared 18.433 and 49 Hz tones at different relative levels. |
+
+The 34/35 and both 49 holds use identical channels. Keep playback at a
+comfortable level even if the lowest tones are inaudible. A shared tone
+has zero frequency difference between ears. Shared mono carriers must
+stay below both 20 kHz and half the sample rate. The 1500 Hz ceiling
+still applies to ear-specific carriers.
+
+Each YAML names its source entries and documents estimated mix settings
+and omissions. Tests check the generated signals against selected frequency
+landmarks. The recordings were unavailable for independent listening or
+full mix comparisons. The numbers identify passages in particular editions
+and make no prediction about a listener’s state.
+
+## Focus 11 editions
+
+Three four-minute best-effort holds supplement the earlier examples.
+[Original Human Plus](docs/tape-analysis/focus11-original-human-plus.md)
+uses three ear-specific pairs and a moving background. Compare
+[SyncCreation 1.0](presets/focus-11-synccreation-1-0.yaml) with
+[SyncCreation 2.0](presets/focus-11-synccreation-2-0.yaml) for two
+different sets of shared pitches. Only the 2.0 hold includes three
+groups with 40 Hz flanks. The [edition comparison](docs/tape-analysis/focus11-synccreation.md)
+explains the evidence and the limits of the models.
 
 ## Roadmap
 

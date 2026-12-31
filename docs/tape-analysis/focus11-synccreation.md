@@ -3,7 +3,7 @@
 Use [1.0](../../presets/focus-11-synccreation-1-0.yaml) and
 [2.0](../../presets/focus-11-synccreation-2-0.yaml) for separate four-minute
 Access Channel holds. The original three Focus 11 presets retain their
-names and settings. [Original Human Plus](https://github.com/meramsey/farfield/blob/489744de9febe1a644a3d78cb0c8a6694a061aaa/docs/tape-analysis/focus11-original-human-plus.md) adds a
+names and settings. [Original Human Plus](focus11-original-human-plus.md) adds a
 separate three-pair hold. All six are best-effort reconstructions. Confidence
 is **high** that the two measured passages contain the six common tones
 and **low** that the pattern uniquely identifies Focus 11 across series.

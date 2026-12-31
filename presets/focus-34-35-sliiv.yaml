@@ -1,0 +1,54 @@
+name: focus-34-35-sliiv
+title: "Focus 34/35 — SLIIV Free Flow (unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Based on Mik's Focus Level Signal Index,
+  edition 3, SF34, S212–S216, 22:00–30:00. Farfield has not re-measured
+  the recording. The long SLIIV and X27 copies represent the same audio.
+  The evidence does not separate Focus 34 from 35.
+
+  The shared cluster is rendered as three steady lines. The two outer
+  lines pass in 20 of 24 windows. Their relative levels approximate the
+  channel-averaged peak differences from the center. Initial phases are
+  a design choice. The modulation mechanism remains uncertain.
+
+  The four strongest persistent odd harmonics of the 60.253 Hz series
+  are much louder on the right in the source. Here both ears share them,
+  about 3 dB below the relative right-channel estimates to approximate
+  their combined power. Their origin is unknown. Higher harmonics, moving
+  stereo detail and the source timeline are omitted. The quiet static
+  pink background is an estimate. Output is normalized for this hold.
+sample_rate: 48000
+default_total: "10:00"
+output: {peak_dbfs: -3.0}
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: center
+        level_db: 0.0
+        pairs: [{mono: 2407.05}]
+      - name: lower-flank
+        level_db: -10.5
+        pairs: [{mono: 2364.85}]
+      - name: upper-flank
+        level_db: -8.4
+        pairs: [{mono: 2449.20}]
+      - name: fundamental
+        level_db: -20.9
+        pairs: [{mono: 60.253}]
+      - name: third
+        level_db: -18.4
+        pairs: [{mono: 180.76}]
+      - name: fifth
+        level_db: -29.2
+        pairs: [{mono: 301.27}]
+      - name: seventh
+        level_db: -33.8
+        pairs: [{mono: 421.78}]
+    bed:
+      level_db: -12.0
+      color: pink
+      stereo: {mode: static, interaural_delay_us: 0}
+emerge: false

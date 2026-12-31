@@ -18,7 +18,7 @@ notes: |
   Colored noise and one 12.07 s moving band approximate the background.
   Their level, shape, phase and depth are synthesis choices. The hold omits
   speech, cues, speed drift, uncertain common lines and the closing exchange.
-  Measurements in the research PR (https://github.com/txus/farfield/pull/5).
+  See docs/tape-analysis/focus11-original-human-plus.md for measurements.
 sample_rate: 44100
 default_total: "04:00"
 output:

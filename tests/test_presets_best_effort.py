@@ -1,12 +1,6 @@
 import pytest
 
-from tests.support import load_preset, preset_metadata
-
-BEST_EFFORT = [
-    "focus-11-gamma-pink", "focus-11-gamma-theta-pink", "focus-11-older-flac",
-    "focus-11-original-human-plus",
-    "focus-11-synccreation-1-0", "focus-11-synccreation-2-0",
-]
+from tests.support import BEST_EFFORT, load_preset, preset_metadata
 
 
 @pytest.mark.parametrize("name", BEST_EFFORT)
