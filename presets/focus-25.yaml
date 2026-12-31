@@ -29,7 +29,7 @@ notes: |
   measured synthesizer settings. An opt-in frequency-local stereo bed reflects
   low coherence in 4-8 kHz but strong positive sharing in 8-16 kHz.
   No 60/120 Hz interference, speech/music, original audio or exit sequence
-  is reproduced. See research Draft PR #5 and the group rationale report.
+  is reproduced. See docs/tape-analysis/focus25-42-source-map.md.
 sample_rate: 44100
 default_total: "20:00"
 output:

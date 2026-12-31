@@ -39,12 +39,23 @@ jobs:
         run: uv run python -m pytest -q tests/test_missing_focus_levels.py tests/test_gaia_variants.py tests/test_gaia_mss_stage_fit.py tests/test_texture_shared.py
       - name: Generate six native Farfield 60-second WAVs
         run: uv run python scripts/render_new_focus_previews.py --duration 60.0 --seed 90210
-      - name: Install FFmpeg and encode 320 kbps MP3s
+      - name: Locate FFmpeg for 320 kbps MP3 copies
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          if ! command -v ffmpeg >/dev/null; then
+            # The previous job spent its entire time budget refreshing apt.
+            binary=$(uv run --no-project --with imageio-ffmpeg==0.6.0 python -c \
+              'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
+            test -x "$binary"
+            mkdir -p "$RUNNER_TEMP/audio-tools"
+            ln -s "$binary" "$RUNNER_TEMP/audio-tools/ffmpeg"
+            echo "$RUNNER_TEMP/audio-tools" >> "$GITHUB_PATH"
+          fi
+      - name: Encode 320 kbps MP3s
+        shell: bash
+        run: |
+          set -euo pipefail
           for wav in .farfield-work/new-focus-previews/*.wav; do
             ffmpeg -nostdin -hide_banner -loglevel error -y \
               -i "$wav" -c:a libmp3lame -b:a 320k \

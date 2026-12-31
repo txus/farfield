@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Small numerical controls for independent stereo noise beds."""
+from dataclasses import replace
+
 import numpy as np
 import pytest
 from scipy.signal import butter, sosfilt
@@ -43,25 +45,83 @@ def test_negative_band_sharing_does_not_invert_other_bands() -> None:
     assert abs(correlation(200, 400)) < 0.35
 
 
+def _load_bed(algorithm, stereo) -> PinkSpec:
+    session = load_session_dict({
+        "name": "bed",
+        "sample_rate": 48000,
+        "segments": [{
+            "duration": "0:02",
+            "groups": [{"name": "tone", "pairs": [{"mono": 100.0}]}],
+            "bed": {
+                "algorithm": algorithm, "color": "pink", "level_db": -10.0,
+                "stereo": stereo,
+            },
+        }],
+    })
+    spec = session.segments[0].pink
+    assert spec is not None
+    return spec
+
+
+@pytest.mark.parametrize("with_band", [False, True])
+def test_independent_lfsr_rejected_at_load(with_band):
+    stereo = {"mode": "independent", "interaural_level_db": 0}
+    if with_band:
+        stereo["correlated_bands"] = [
+            {"band_hz": [100, 500], "shared_fraction": 0.75, "shared_polarity": -1}
+        ]
+    with pytest.raises(ValueError, match="lfsr.*independent.*fft"):
+        _load_bed("lfsr", stereo)
+
+
+def test_independent_lfsr_rejected_for_programmatic_spec():
+    spec = replace(_fixture_spec(ild_db=0), algorithm="lfsr")
+    with pytest.raises(ValueError, match="lfsr.*independent.*fft"):
+        render_bed(2 * 48000, 48000, spec, np.random.default_rng(42))
+
+
+def test_lfsr_still_accepts_single_stream_modes():
+    assert _load_bed("lfsr", "pan").stereo_mode == "pan"
+    static = {"mode": "static", "interaural_delay_us": 100}
+    assert _load_bed("lfsr", static).stereo_mode == "static"
+
+
+def test_independent_fft_honors_negative_band_target():
+    spec = _load_bed("fft", {
+        "mode": "independent",
+        "interaural_level_db": 0,
+        "correlated_bands": [
+            {"band_hz": [100, 500], "shared_fraction": 0.75, "shared_polarity": -1}
+        ],
+    })
+    bed = render_bed(2 * 48000, 48000, spec, np.random.default_rng(42))
+    hz = np.fft.rfftfreq(len(bed), 1 / 48000)
+    left, right = np.fft.rfft(bed, axis=0)[(hz >= 100) & (hz < 500)].T
+    correlation = np.vdot(left, right).real / (np.linalg.norm(left) * np.linalg.norm(right))
+    assert correlation == pytest.approx(-0.75, abs=0.05)
+
+
+def test_reject_missing_shared_fraction():
+    with pytest.raises(ValueError, match=r"correlated_bands\[1\].*shared_fraction"):
+        _load_bed("fft", {
+            "mode": "independent",
+            "interaural_level_db": 0,
+            "correlated_bands": [
+                {"band_hz": [20, 100], "shared_fraction": 0.0},
+                {"band_hz": [100, 500]},
+            ],
+        })
+
+
 def test_reject_overlapping_frequency_sharing_bands() -> None:
     with pytest.raises(ValueError, match="cannot overlap"):
-        load_session_dict({
-            "name": "overlap",
-            "segments": [{
-                "duration": "0:02",
-                "groups": [{"name": "tone", "pairs": [{"mono": 100.0}]}],
-                "bed": {
-                    "level_db": -10.0,
-                    "stereo": {
-                        "mode": "independent",
-                        "interaural_level_db": 0.0,
-                        "correlated_bands": [
-                            {"band_hz": [40.0, 80.0], "shared_fraction": 0.5},
-                            {"band_hz": [60.0, 100.0], "shared_fraction": 0.5},
-                        ],
-                    },
-                },
-            }],
+        _load_bed("fft", {
+            "mode": "independent",
+            "interaural_level_db": 0.0,
+            "correlated_bands": [
+                {"band_hz": [40.0, 80.0], "shared_fraction": 0.5},
+                {"band_hz": [60.0, 100.0], "shared_fraction": 0.5},
+            ],
         })
 
 

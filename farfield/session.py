@@ -1085,6 +1085,11 @@ def _parse_pink(raw: dict | None, is_alias: bool = False) -> PinkSpec | None:
                 comb_enabled = "comb_sweep_hz" in raw
 
             elif mode == "independent":
+                # The fixed-seed LFSR would produce the same stream twice.
+                if algorithm == "lfsr":
+                    raise ValueError(
+                        "lfsr cannot produce independent stereo streams. Use fft"
+                    )
                 # Frequency-local sharing is optional and never affects
                 # existing pan, crossfade, or static stereo presets.
                 invalid_keys = set(stereo_raw) - {
@@ -1100,9 +1105,11 @@ def _parse_pink(raw: dict | None, is_alias: bool = False) -> PinkSpec | None:
                 if not math.isfinite(interaural_level_db) or not -24.0 <= interaural_level_db <= 24.0:
                     raise ValueError("interaural_level_db must be finite and in [-24, 24]")
                 bands = []
-                for band in stereo_raw.get("correlated_bands", []):
+                for index, band in enumerate(stereo_raw.get("correlated_bands", [])):
                     if not isinstance(band, dict) or len(band.get("band_hz", ())) != 2:
                         raise ValueError("correlated_bands needs a two-value band_hz")
+                    if "shared_fraction" not in band:
+                        raise ValueError(f"correlated_bands[{index}] requires shared_fraction")
                     lo, hi = map(float, band["band_hz"])
                     fraction = float(band["shared_fraction"])
                     polarity = band.get("shared_polarity", 1)

@@ -330,7 +330,7 @@ def render_bed(
     n_samples: int, sample_rate: int, spec, rng: np.random.Generator
 ) -> np.ndarray:
     """Render a noise bed with color, comb filter, surf modulation, and a
-    stereo stage (pan / two-stream crossfade / static interaural delay).
+    stereo stage (pan, crossfade, static delay or independent streams).
 
     The spec object is duck-typed and should provide:
       - .algorithm: 'fft' or 'lfsr' string
@@ -346,7 +346,10 @@ def render_bed(
       - .surf_phase_deg: surf LFO phase offset in degrees (optional,
         default 0.0). Both crossfade streams get the SAME envelope, so
         the surf is common mode: it swells the total, it does not pan.
-      - .stereo_mode: 'pan', 'crossfade' or 'static'
+      - .stereo_mode: 'pan', 'crossfade', 'static' or 'independent'
+      - .interaural_level_db: left minus right in dB ('independent' only)
+      - .correlated_bands: optional (low Hz, high Hz, magnitude, polarity)
+        tuples for the two independent FFT streams
       - .lfo_period_s: crossfade LFO period in seconds ('crossfade' only)
       - .stereo_depth_db: crossfade peak-to-peak ILD ('crossfade' only)
       - .interaural_delay_us: fixed L/R lead in microseconds, positive =
@@ -395,6 +398,9 @@ def render_bed(
             s1, s2, sample_rate, spec.lfo_period_s, spec.stereo_depth_db
         )
     elif spec.stereo_mode == "independent":
+        # A programmatically constructed spec can bypass the YAML parser.
+        if spec.algorithm == "lfsr":
+            raise ValueError("lfsr cannot produce independent stereo streams. Use fft")
         # Separate shaped streams by default. In opt-in measured frequency
         # bands an energy-preserving spectral transform creates a controlled
         # L/R shared component, including optional inverted polarity.

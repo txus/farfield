@@ -85,10 +85,9 @@ The original 1,500 Hz limit remains for ear-specific carriers. Shared
 mono tones must stay below both Nyquist and 20 kHz. The latter path
 allows the 2.397/7.190/11.983 kHz arrangement in the 34–45 example.
 
-[Focus 18](https://github.com/txus/farfield/pull/2),
-[the research survey](https://github.com/txus/farfield/pull/5) and
-[the Focus 11 variants](https://github.com/txus/farfield/pull/13) have
-their own changes. Step 9 remains provisional pending confirmation of
+The [research survey](focus25-42-source-map.md) is available alongside
+this analysis. [Focus 18](https://github.com/txus/farfield/pull/2) and
+[Focus 11](https://github.com/txus/farfield/pull/13) have separate changes. Step 9 remains provisional pending confirmation of
 the narrated Focus 42/49 boundary.
 
 ### Verification gates

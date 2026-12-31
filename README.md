@@ -26,17 +26,6 @@ own custom meditation sessions and have fun with it.
   math and the detector that verifies it.
 - **Noise beds**: pink/brown noise with slow amplitude modulation
   ("surf"), stereo decorrelation, and band-limited moving textures.
-  Optional independent per-ear noise, band-specific signed sharing and
-  per-ear tone gain offsets express source-derived stereo structure.
-- **High-frequency shared mono tones**: above the 1,500 Hz
-  binaural-fusion ceiling, monaural tones are permitted below Nyquist
-  and 20 kHz. Independent ear-specific binaural carriers still obey
-  the original fusion limit.
-- **Carrier frequency modulation**: opt-in per-group `fm` with a
-  sinusoidal frequency LFO (`rate_hz`, `deviation_hz`, `phase_deg`).
-  Unlike envelope tremolo or SAM's phase-only spatial sweep, this
-  changes instantaneous carrier frequency and keeps phase continuous
-  across rendering blocks; FM modulation limits are validated.
 - **An analysis pipeline** (`farfield.analysis`): coherent FFTs, envelope
   demodulation, and mid/side complex projection that separates true phase
   modulation from amplitude panning. It measures carriers, beat rates,
@@ -49,12 +38,9 @@ own custom meditation sessions and have fun with it.
   the patents, best-effort reconstructions, and original designs. The
   measurement data behind the first two groups is published in
   [`docs/tape-analysis/`](docs/tape-analysis/). Best-effort presets are
-  community-contributed reconstructions not independently verified by Farfield;
-  their notes distinguish source measurements from synthesis assumptions.
-
-See the [cross-recording evidence and confidence ratings](docs/tape-analysis/focus-evidence-summary.md)
-for the Focus 25–49 choices, the Step 8 tuning correction and unresolved
-differences across editions.
+  community-contributed guesses at a recording that farfield has not
+  verified with its own pipeline; their notes say what is claimed and
+  what was chosen by ear.
 
 The measured presets were reverse engineered by spectral analysis of
 personal copies of the classic gateway-era recordings and their modern
@@ -102,6 +88,48 @@ same noise and retain separate pan gains. For example, `shared_fraction: 0.46`
 mixes 0.46 times the left stream with √(1 − 0.46²) times the independent
 right stream. The final mix can have a different correlation. The JSON
 sidecar includes the setting when it is nonzero.
+
+## Adjustable Focus holds
+
+The edition-specific holds use Mik’s *Focus Level Signal Index* and
+the accompanying recording analyses. Each best-effort preset models a
+steady passage without guided entry or return. Check `default_total`
+in the YAML or change the length with `--duration`.
+
+```sh
+uv run farfield render presets/focus-25-voyager.yaml --duration 20:00 --json
+uv run farfield describe presets/focus-42-sliv.yaml
+```
+
+| Focus | Preset names | What differs |
+| --- | --- | --- |
+| 21 | `focus-21-gaia`, `focus-21-gv`, `focus-21-x27` | Gaia exchanges tones between ears. GV and X27 use different upper pairs. |
+| 23 | `focus-23-voyager` | Five left-high pairs and a shared cluster near 1600 Hz. |
+| 25 | `focus-25` | The LL/LLV model retains the shared 2015.8 Hz carrier and 36 Hz modulation. |
+| 25 | `focus-25-voyager` | Four upper pairs spaced about 3.966 Hz apart within each pair. |
+| 27 | `focus-27` | Gaia Step 7 uses four moving pairs and a shared upper tone near 2349.31 Hz. |
+| 27 | `focus-27-voyager`, `focus-27-lifeline` | Different low pairs and different models of the flanks near 2397 Hz. |
+| 34/35 | `focus-34-35` | Gaia Step 8 uses seven fitted pairs with stereo movement. |
+| 34/35 | `focus-34-35-sliiv` | One combined passage with a shared cluster near 2407 Hz. |
+| 34–45 | `focus-34-45` | X27 has shared upper harmonics and 42 Hz sidebands. |
+| 42 | `focus-42` | Gaia Step 9 is provisional pending the spoken 42/49 boundary. |
+| 42 | `focus-42-sliv` | A shared 42 Hz tone plus alternating ear assignments. |
+| 49 | `focus-49` | Gaia Step 10 resolves the low pair around 49 Hz. |
+| 49 | `focus-49-sli`, `focus-49-sliv` | Shared 18.433 and 49 Hz tones at different relative levels. |
+
+See the [cross-edition measurements](docs/tape-analysis/focus-evidence-summary.md)
+for the six LL, Gaia and X27 additions. The SLIIV 34/35 and SLI and SLIV
+49 holds use identical channels. Keep playback at a
+comfortable level even if the lowest tones are inaudible. A shared tone
+has zero frequency difference between ears. Shared mono carriers must
+stay below both 20 kHz and half the sample rate. The 1500 Hz ceiling
+still applies to ear-specific carriers.
+
+Each YAML names its source entries and documents estimated mix settings
+and omissions. Tests check the generated signals against selected frequency
+landmarks. The recordings were unavailable for independent listening or
+full mix comparisons. The numbers identify passages in particular editions
+and make no prediction about a listener’s state.
 
 ## Roadmap
 

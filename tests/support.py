@@ -16,6 +16,30 @@ from farfield.session import Session, load_session
 PRESET_DIR = Path(__file__).resolve().parent.parent / "presets"
 
 
+BEST_EFFORT = [
+    "focus-11-gamma-pink",
+    "focus-11-gamma-theta-pink",
+    "focus-11-older-flac",
+    "focus-21-gaia",
+    "focus-21-gv",
+    "focus-21-x27",
+    "focus-23-voyager",
+    "focus-25",
+    "focus-25-voyager",
+    "focus-27",
+    "focus-27-lifeline",
+    "focus-27-voyager",
+    "focus-34-35",
+    "focus-34-35-sliiv",
+    "focus-34-45",
+    "focus-42",
+    "focus-42-sliv",
+    "focus-49",
+    "focus-49-sli",
+    "focus-49-sliv",
+]
+
+
 def preset_path(name: str) -> Path:
     return PRESET_DIR / f"{name}.yaml"
 
