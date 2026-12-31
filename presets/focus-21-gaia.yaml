@@ -1,0 +1,65 @@
+name: focus-21-gaia
+title: "Focus 21 — Gaia Step 5, shifted trio (unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Based on Mik's Focus Level Signal Index,
+  edition 3, Gaia Step 5 (G5, S123–S128). Farfield has not re-measured
+  the recording. This adjustable hold models the 12:00–22:00 passage.
+
+  In all 30 twenty-second windows, the 0.80 Hz ground pair accompanies
+  a trio with gaps near 4.00, 4.30 and 3.70 Hz. The upper 16.5 Hz trio
+  passed in 29 windows and runs continuously here. The earlier 0.30 Hz
+  and 1.50 Hz pairs drop out before this passage and are omitted.
+
+  The six moving pairs exchange sides over 30 s. The two pitches near
+  196 Hz move in opposition, a pattern extended here to the other pairs.
+  The ground pair's ear order is uncertain. Left-low is a design choice.
+  A separate noise band models the reported 7.5 s background movement.
+  The texture pan is set to 6 dB to target a 5.53 dB balance swing in
+  the 3–6 kHz band after mixing with the bed. The mix levels, rotation
+  depths, phase offsets and noise spectrum are estimates.
+sample_rate: 48000
+default_total: "10:00"
+output:
+  peak_dbfs: -6.0
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: ground
+        level_db: -30.0
+        pairs: [{left: 48.599, right: 49.399}]
+      - name: lower-196
+        level_db: -32.0
+        pairs: [{left: 193.998, right: 197.999}]
+        rotation: {period_s: 30.0, depth: 0.99, phase_deg: 0.0}
+      - name: lower-247
+        level_db: -34.0
+        pairs: [{left: 244.791, right: 249.093}]
+        rotation: {period_s: 30.0, depth: 0.99, phase_deg: -45.0}
+      - name: lower-294
+        level_db: -36.0
+        pairs: [{left: 291.816, right: 295.515}]
+        rotation: {period_s: 30.0, depth: 0.99, phase_deg: -90.0}
+      - name: upper-587
+        level_db: -44.0
+        pairs: [{left: 579.082, right: 595.580}]
+        rotation: {period_s: 30.0, depth: 0.99, phase_deg: 90.0}
+      - name: upper-784
+        level_db: -46.0
+        pairs: [{left: 775.745, right: 792.245}]
+        rotation: {period_s: 30.0, depth: 0.99, phase_deg: 45.0}
+      - name: upper-988
+        level_db: -48.0
+        pairs: [{left: 979.516, right: 996.021}]
+        rotation: {period_s: 30.0, depth: 0.99, phase_deg: 0.0}
+    bed:
+      level_db: -27.0
+      shape: {peak_hz: 90.0, rise_db_per_decade: 15.0, fall_db_per_decade: -34.0}
+      stereo: {mode: crossfade, lfo_period_s: 7.5, depth_db: 0.1}
+    texture:
+      band_hz: [3000, 6000]
+      level_db: -52.0
+      pan: {period_s: 7.5, ild_amplitude_db: 6.0, phase_deg: 0.0}
+emerge: false

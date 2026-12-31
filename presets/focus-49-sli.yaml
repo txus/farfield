@@ -1,0 +1,38 @@
+name: focus-49-sli
+title: "Focus 49 — SLI Free Flow (unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Based on Mik's Focus Level Signal Index,
+  edition 3, SF49, S245–S246, 20:00–34:00. Farfield has not re-measured
+  the recording. All three low lines pass the 18 dB prominence test in
+  42 of 42 windows. Each is shared by the ears. There is no 49 Hz
+  interaural difference in this arrangement.
+
+  Levels approximate the median peak differences relative to 154.1 Hz.
+  The 49 Hz line is stronger relative to 18.433 Hz here than in SLIV.
+  This hold emphasizes the tones over a quiet estimated pink background.
+  Both channels are identical. The 3480.5/3431.5 Hz ear-dominant tones
+  seen in two snapshots, upper-band changes and transitions are omitted.
+  The lowest tone may be inaudible. Keep playback volume comfortable.
+sample_rate: 48000
+default_total: "10:00"
+output: {peak_dbfs: -3.0}
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: shared-low
+        level_db: -0.7
+        pairs: [{mono: 18.433}]
+      - name: shared-49
+        level_db: -4.8
+        pairs: [{mono: 49.0}]
+      - name: shared-upper
+        level_db: 0.0
+        pairs: [{mono: 154.1}]
+    bed:
+      level_db: -12.0
+      color: pink
+      stereo: {mode: static, interaural_delay_us: 0}
+emerge: false

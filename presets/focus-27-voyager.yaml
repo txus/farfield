@@ -1,0 +1,39 @@
+name: focus-27-voyager
+title: "Focus 27 — Voyager, Wave VII (unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Based on Mik's Focus Level Signal Index,
+  edition 3, GW27 (S188, S194–S196), 17:40–31:40. Farfield has not re-measured
+  the recording. This is a steady hold without approach or return.
+
+  The upper quartet spans about 3.999 Hz. The weakest member near
+  504 Hz passes in 41/42 windows at 12 dB, only 17 at 18 dB. It and
+  the varying flanks of the 2397 Hz tone are held throughout here.
+  The intermittent 400 Hz pair and 4329 Hz line are omitted.
+
+  Frequencies use median passing 80 s fits. Pair levels average the
+  two channels' median 20 s peaks in dB relative to the low pair.
+  Both ears use equal gains. Shared tones assume matching phase.
+  The 10 s local recurrence is approximated with a fixed cycle.
+  Noise color, depth and gain are estimates.
+sample_rate: 48000
+default_total: "10:00"
+output: {peak_dbfs: -3.0}
+defaults: {harmonics: [1.0]}
+segments:
+  - duration: hold
+    groups:
+      - {name: voyager_low, level_db: 0.00, pairs: [{left: 49.1801, right: 48.8100}]}
+      - {name: upper_504, level_db: -22.93, pairs: [{left: 501.9291, right: 505.9285}]}
+      - {name: upper_600, level_db: -17.91, pairs: [{left: 597.9159, right: 601.9153}]}
+      - {name: upper_755, level_db: -15.83, pairs: [{left: 752.8940, right: 756.8935}]}
+      - {name: upper_900, level_db: -15.70, pairs: [{left: 897.8736, right: 901.8731}]}
+      - {name: low_flank_2397, level_db: -40.33, pairs: [{mono: 2354.6685}]}
+      - {name: layer_2397, level_db: -31.64, pairs: [{mono: 2396.6627}]}
+      - {name: high_flank_2397, level_db: -41.41, pairs: [{mono: 2438.6567}]}
+    bed:
+      level_db: 0.0
+      color: brown
+      slope_db_per_decade: -18.0
+      stereo: {mode: crossfade, lfo_period_s: 10.0, depth_db: 3.0}
+emerge: false

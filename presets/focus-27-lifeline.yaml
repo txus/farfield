@@ -1,0 +1,43 @@
+name: focus-27-lifeline
+title: "Focus 27 — Lifeline Free Flow (unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Based on Mik's Focus Level Signal Index, edition 3,
+  LF27, S181–S183. Farfield has not re-measured the recording.
+  The five pairs and the shared 2397 Hz tone with both sidebands passed
+  all 42 windows at 18 dB from 20:00–34:00. The weaker candidates near
+  200 and 400 Hz never reached that threshold and are omitted.
+
+  Pair gains use the mean of the two median peaks in dBFS, relative to
+  the low pair. The 2355 and 2439 Hz lines are modeled by tremolo at
+  42 Hz. Depth 0.79 gives sidebands about 9.7 dB below the center.
+  The gain includes 4.36 dB compensation for the attenuated center.
+  The 2397 Hz tone is 3.91 dB louder on the right, matching the
+  median peak difference. Its sidebands inherit the same offset.
+
+  The broadband sweep uses the 10 s balance cycle and the approximate
+  3–6 kHz level spread. Bed color and level are estimates. This steady
+  hold omits the longer 120 s pattern, entry and return.
+sample_rate: 48000
+default_total: "10:00"
+output: {peak_dbfs: -3.0}
+defaults: {harmonics: [1.0]}
+segments:
+  - duration: hold
+    groups:
+      - {name: low50, level_db: 0.0, pairs: [{left: 49.75, right: 50.50}]}
+      - {name: upper504, level_db: -16.53, pairs: [{left: 502, right: 506}]}
+      - {name: upper600, level_db: -13.27, pairs: [{left: 598, right: 602}]}
+      - {name: upper755, level_db: -12.12, pairs: [{left: 753, right: 757}]}
+      - {name: upper900, level_db: -11.17, pairs: [{left: 898, right: 902}]}
+      - name: shared2397
+        level_db: -14.19
+        ear_levels_db: {left: -1.954, right: 1.954}
+        pairs: [{mono: 2397}]
+        tremolo: {rate_hz: 42, depth: 0.79}
+    bed:
+      level_db: 1.0
+      color: brown
+      slope_db_per_decade: -18.0
+      stereo: {mode: crossfade, lfo_period_s: 10.0, depth_db: 3.22}
+emerge: false

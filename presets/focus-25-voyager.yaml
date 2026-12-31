@@ -1,0 +1,38 @@
+name: focus-25-voyager
+title: "Focus 25 — Voyager, Wave VII (unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Based on Mik's Focus Level Signal Index,
+  edition 3, GW25 (S171–S175), 16:20–27:20. Farfield has not re-measured
+  the recording. This is a steady hold without approach or return.
+
+  The four upper pairs span about 3.966 Hz in all 33 windows at
+  18 dB prominence. The two lower 4 Hz pairs are sustained here
+  despite weaker intervals. The intermittent 400 Hz pair, weaker
+  low pairs and faint 4329 Hz line are omitted. No Lifeline sidebands.
+
+  Frequencies use median passing 80 s fits. Pair levels average the
+  two channels' median 20 s peaks in dB relative to the low pair.
+  Both ears use equal gains.
+  The 9.87 s band movement is extended across the bed.
+  Noise color, depth and gain are estimates.
+sample_rate: 48000
+default_total: "10:00"
+output: {peak_dbfs: -3.0}
+defaults: {harmonics: [1.0]}
+segments:
+  - duration: hold
+    groups:
+      - {name: voyager_low, level_db: 0.00, pairs: [{left: 49.1800, right: 48.8101}]}
+      - {name: early_250, level_db: -18.23, pairs: [{left: 247.9638, right: 251.9647}]}
+      - {name: early_300, level_db: -17.03, pairs: [{left: 297.9577, right: 301.9539}]}
+      - {name: upper_504, level_db: -18.97, pairs: [{left: 501.9777, right: 505.9429}]}
+      - {name: upper_600, level_db: -17.17, pairs: [{left: 598.0099, right: 601.9758}]}
+      - {name: upper_755, level_db: -18.04, pairs: [{left: 752.9657, right: 756.9315}]}
+      - {name: upper_900, level_db: -17.79, pairs: [{left: 898.0063, right: 901.9723}]}
+    bed:
+      level_db: 0.0
+      color: brown
+      slope_db_per_decade: -18.0
+      stereo: {mode: crossfade, lfo_period_s: 9.87, depth_db: 3.0}
+emerge: false
