@@ -1,0 +1,37 @@
+name: focus-21-x27
+title: "Focus 21 — X27 Free Flow (unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Based on Mik's Focus Level Signal Index, edition 3,
+  X21, S114–S116. Farfield has not re-measured the recording.
+  X27 names the edition. This hold models its Focus 21 passage.
+  The three lower pairs near 4 Hz spacing and three upper pairs near
+  16 Hz spacing all passed in 36 of 36 windows at 18 dB from 18:00–30:00.
+  The low 49.75/50.50 and 99.25/100.75 pairs failed in this passage.
+  The possible 60 Hz hum and its multiples are also omitted.
+
+  Frequencies use the 20:00–22:00 short fits rounded to 0.001 Hz. Pair
+  levels are differences between mean L/R peaks in dBFS. Equal ear gains
+  omit an apparent left bias of about 4.7 dB. The local balance cycle
+  near 9.82 s is held fixed despite weaker long-term timing. The 3–6 kHz
+  level spread and upper spectrum slope are applied to the full bed.
+  Its overall level is a mix choice. Entry and return are omitted.
+sample_rate: 48000
+default_total: "10:00"
+output: {peak_dbfs: -3.0}
+defaults: {harmonics: [1.0]}
+segments:
+  - duration: hold
+    groups:
+      - {name: lower200, level_db: 0.0, pairs: [{left: 197.974, right: 201.973}]}
+      - {name: lower250, level_db: -2.02, pairs: [{left: 247.970, right: 251.968}]}
+      - {name: lower300, level_db: -3.62, pairs: [{left: 297.962, right: 301.961}]}
+      - {name: upper600, level_db: -2.75, pairs: [{left: 591.926, right: 607.924}]}
+      - {name: upper755, level_db: -9.86, pairs: [{left: 746.906, right: 762.904}]}
+      - {name: upper900, level_db: -15.36, pairs: [{left: 891.888, right: 907.886}]}
+    bed:
+      level_db: 1.0
+      color: brown
+      slope_db_per_decade: -19.0
+      stereo: {mode: crossfade, lfo_period_s: 9.82, depth_db: 3.13}
+emerge: false
