@@ -158,8 +158,12 @@ def describe_lines(session: Session, timeline: Timeline) -> list[str]:
                 f"{group.level_db:+.1f} dB{_tremolo_suffix(group.tremolo)}"
             )
             continue
+        ears = ""
+        if group.ear_levels_db != (0.0, 0.0):
+            left, right = group.ear_levels_db
+            ears = f"  ear offsets L {left:+.2f} dB / R {right:+.2f} dB"
         if group.pairs_spec is not None:
-            suffix = _tremolo_suffix(group.tremolo) + _gate_suffix(group.gate)
+            suffix = _tremolo_suffix(group.tremolo) + _gate_suffix(group.gate) + ears
             for i, pair in enumerate(group.pairs_spec):
                 desc = _pair_description(pair, group.high_ear)
                 lines.append(
@@ -178,7 +182,7 @@ def describe_lines(session: Session, timeline: Timeline) -> list[str]:
             f"  {start:>8} - {end:<8} {group.name:<10} {beat:<20} "
             f"{group.level_db:+6.1f} dB   "
             f"base {group.carrier_base:.0f} Hz, "
-            f"{binaural_beats} binaural / {monaural} monaural per channel"
+            f"{binaural_beats} binaural / {monaural} monaural per channel{ears}"
         )
     for bed in timeline.pink_layers:
         start = format_duration(bed.start_sample / rate)
