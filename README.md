@@ -89,6 +89,26 @@ mixes 0.46 times the left stream with √(1 − 0.46²) times the independent
 right stream. The final mix can have a different correlation. The JSON
 sidecar includes the setting when it is nonzero.
 
+## Checking a session
+
+Use `farfield describe` to check a session before rendering. If a requested
+duration cannot fit the fixed passages and crossfades, the error gives the
+minimum length. Adjustable holds share the available time to within one sample.
+
+- Set `output.peak_dbfs` to a finite value at or below 0. WAV export rejects
+  nonfinite samples and levels outside the PCM range.
+- Keep tones, harmonics and texture bands below half the sample rate.
+  For FM, leave room above the carrier for the deviation plus the modulation
+  rate. This bandwidth estimate does not cover every higher sideband.
+- Use `algorithm: fft` for two-stream crossfades or custom spectral shaping.
+  The fixed LFSR generator supports pink noise with pan or static stereo.
+- Discontinuous SAM requires at least three steps. SAM supports tremolo
+  but rejects isochronic gates.
+
+The visualizer uses longer windows for closely spaced tones. Hover over a
+meter for its measurement duration. A dash means the available audio or
+the four-second window limit prevents a separate estimate for that tone.
+
 ## Adjustable Focus holds
 
 These eleven best-effort presets use Mik’s *Focus Level Signal Index*

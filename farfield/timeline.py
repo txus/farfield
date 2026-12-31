@@ -17,6 +17,7 @@ from farfield.session import (
     Segment,
     Session,
     TextureSpec,
+    _overlap_samples,
 )
 from farfield.voices import expand_voices
 
@@ -241,24 +242,12 @@ def _emerge_segment(last: Segment, emerge: Emerge) -> Segment:
 def resolve(session: Session) -> Timeline:
     rate = session.sample_rate
     segments = list(session.segments)
+    overlaps = _overlap_samples(segments, session.emerge, rate)
     emerging = session.emerge is not None
     if emerging:
         segments.append(_emerge_segment(segments[-1], session.emerge))
 
     lengths = [int(round(s.duration_s * rate)) for s in segments]
-
-    # Overlap between segment i and i+1, clamped to both their lengths.
-    overlaps: list[int] = []
-    for i in range(len(segments) - 1):
-        requested = int(round(segments[i].overlap_s * rate))
-        overlaps.append(max(0, min(requested, lengths[i], lengths[i + 1])))
-    if emerging:
-        # The emerge block crossfades with what precedes it rather than
-        # butting on: the outgoing segment (and its pink noise) fades out
-        # across exactly the window the emerge glide fades in over.
-        overlaps[-1] = min(
-            int(round(EMERGE_FADE_IN_S * rate)), lengths[-2], lengths[-1]
-        )
 
     starts: list[int] = [0]
     for i in range(1, len(segments)):
