@@ -99,7 +99,10 @@ layer.
   technique most requested in the wider community, including in Tom
   Campbell's freely published audio experiments
 - [ ] **Monaural beats** — both members summed pre-pan into both ears
-- [ ] **Carrier FM** — per-group LFO on carrier frequency
+- [x] **Carrier FM** — per-group sinusoidal LFO on carrier frequency.
+  For example, add `fm: {rate_hz: 40, deviation_hz: 10, phase_deg: 90}`
+  to a non-SAM group. Check the full excursion against the carrier limits.
+  The rendered JSON records the resolved rate, deviation and phase.
 - [ ] **Arbitrary SAM spatial paths** — any periodic azimuth trajectory
   θ(t) via ITD(θ) = (d/c)·sin θ
 - [ ] **Real-time streaming output** — render to an audio device instead

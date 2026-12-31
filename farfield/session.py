@@ -8,7 +8,7 @@ multiple groups per segment is what makes the patent protocols expressible.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -94,9 +94,25 @@ class Rotation:
 
 
 @dataclass(frozen=True)
+class CarrierFm:
+    """Sinusoidal frequency modulation shared by a tone group's voices.
+
+    Instantaneous carrier frequency = base + deviation_hz*sin(2*pi*rate_hz*t
+    + phase_deg). The modulation is periodic in absolute sample time, so
+    a stable session can cross DSP blocks without resetting modulation.
+    """
+    rate_hz: float
+    deviation_hz: float
+    phase_deg: float = 0.0
+
+
+@dataclass(frozen=True)
 class Placement:
     crossfeed_db: float
     crossfeed_phase_deg: float
+    # Source phase offset applied to the copy from high_ear. When omitted
+    # this stays the negative of the low-ear offset, as in the MSS presets.
+    high_ear_crossfeed_phase_deg: float | None = None
 
 
 @dataclass(frozen=True)
@@ -212,6 +228,7 @@ class Group:
     gate: Gate | None = None
     rotation: Rotation | None = None
     placement: Placement | None = None
+    fm: CarrierFm | None = field(default=None, kw_only=True)
     sam: SamSpec | None = None
 
     def beat_bounds(self) -> tuple[float, float]:
@@ -436,9 +453,41 @@ def _parse_placement(raw: Any) -> Placement | None:
             "placement crossfeed_phase_deg must be in [-180, 180], "
             f"got {crossfeed_phase_deg}"
         )
+    high_phase = raw.get("high_ear_crossfeed_phase_deg")
+    if high_phase is not None:
+        high_phase = float(high_phase)
+        if not -180.0 <= high_phase <= 180.0:
+            raise ValueError(
+                "placement high_ear_crossfeed_phase_deg must be in [-180, 180], "
+                f"got {high_phase}"
+            )
     return Placement(
-        crossfeed_db=crossfeed_db, crossfeed_phase_deg=crossfeed_phase_deg
+        crossfeed_db=crossfeed_db, crossfeed_phase_deg=crossfeed_phase_deg,
+        high_ear_crossfeed_phase_deg=high_phase,
     )
+
+
+def _parse_carrier_fm(raw: Any) -> CarrierFm | None:
+    """Validate optional per-group carrier FM without changing old presets."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError("fm must be a mapping")
+    invalid = set(raw) - {"rate_hz", "deviation_hz", "phase_deg"}
+    if invalid:
+        raise ValueError(f"fm has unknown key(s): {sorted(invalid)}")
+    if "rate_hz" not in raw or "deviation_hz" not in raw:
+        raise ValueError("fm requires rate_hz and deviation_hz")
+    rate = float(raw["rate_hz"])
+    deviation = float(raw["deviation_hz"])
+    phase = float(raw.get("phase_deg", 0.0))
+    if not all(math.isfinite(x) for x in (rate, deviation, phase)):
+        raise ValueError("fm parameters must be finite")
+    if not 0.0 < rate <= 200.0:
+        raise ValueError("fm rate_hz must be in (0, 200]")
+    if not 0.0 < deviation <= 200.0:
+        raise ValueError("fm deviation_hz must be in (0, 200]")
+    return CarrierFm(rate_hz=rate, deviation_hz=deviation, phase_deg=phase)
 
 
 def _parse_rotation(raw: Any) -> Rotation | None:
@@ -739,7 +788,7 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
         # carrier, whose two ears are the modulation itself, so every key
         # that describes a set of paired tones is meaningless here and is
         # rejected rather than silently ignored.
-        for key in ("beat", "pairs", "carrier_base", "harmonics", "high_ear"):
+        for key in ("beat", "pairs", "carrier_base", "harmonics", "high_ear", "fm"):
             if key in raw:
                 raise ValueError(
                     f"group {raw['name']!r} uses 'sam', so {key!r} does not "
@@ -778,6 +827,7 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
     tremolo = _parse_tremolo(raw.get("tremolo"))
     gate = _parse_gate(raw.get("gate"))
     rotation = _parse_rotation(raw.get("rotation"))
+    carrier_fm = _parse_carrier_fm(raw.get("fm"))
     placement_raw = raw.get("placement")
     if rotation is not None and placement_raw is not None:
         # No measurement models the combination, and the two compose
@@ -800,6 +850,7 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
         tremolo=tremolo,
         gate=gate,
         rotation=rotation,
+        fm=carrier_fm,
         placement=placement,
     )
 
