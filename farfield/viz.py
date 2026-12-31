@@ -110,7 +110,7 @@ def build_payload(
     left_freqs, left_mags, hop_s = channels[0]
     _, right_mags, _ = channels[1]
 
-    meter_block = max(1, int(rate * METER_HOP_S))
+    meter_block = max(1, min(len(audio), int(rate * METER_HOP_S)))
     meter_ceiling = 1e-12
     tracks = []
     for freq in carriers:
@@ -134,7 +134,7 @@ def build_payload(
             "right": _encode(_to_bytes(right_mags, ceiling)),
         },
         "meters": {
-            "hop_s": METER_HOP_S,
+            "hop_s": meter_block / rate,
             "carriers": [
                 {
                     "freq": t["freq"],

@@ -554,6 +554,10 @@ const PAYLOAD = __PAYLOAD__;
 
   const LAYERS = SESSION.layers || [];
   const PINK = SESSION.pink || [];
+  function noiseLabel(p) {
+    if (p.color === "spectrum") return "spectral noise";
+    return p.color === "brown" ? "brown noise" : "pink noise";
+  }
 
   const groupNames = [];
   LAYERS.forEach(function (l) {
@@ -573,6 +577,11 @@ const PAYLOAD = __PAYLOAD__;
     return 0.45 + ((clamped + 20) / 20) * 0.5;
   }
   function beatLabel(layer) {
+    const c = layer.carriers_start;
+    if (c && (!c.left.length || !c.right.length)) {
+      const ear = c.left.length ? "left" : "right";
+      return c[ear].length === 1 ? c[ear][0].toFixed(1) + " Hz " + ear : ear + " only";
+    }
     return layer.beat_start === layer.beat_end
       ? layer.beat_start.toFixed(1) + " Hz"
       : layer.beat_start.toFixed(1) + " → " + layer.beat_end.toFixed(1) + " Hz";
@@ -610,7 +619,7 @@ const PAYLOAD = __PAYLOAD__;
         timelineCtx.lineTo(plot.x + plot.w, y);
         timelineCtx.stroke();
       }
-      const name = i < groupNames.length ? groupNames[i] : "pink";
+      const name = i < groupNames.length ? groupNames[i] : "bed";
       timelineCtx.fillStyle = i < groupNames.length ? groupColor(name) : PINK_BED;
       timelineCtx.fillRect(px(8), y + laneH / 2 - px(5), px(10), px(10));
       timelineCtx.fillStyle = INK;
@@ -662,7 +671,7 @@ const PAYLOAD = __PAYLOAD__;
         groupNames.length,
         PINK_BED,
         0.4,
-        "pink noise",
+        noiseLabel(p),
         p.level_db.toFixed(0) + " dB"
       );
     });
@@ -911,7 +920,7 @@ const PAYLOAD = __PAYLOAD__;
         formatClock(l.start_s) + " – " + formatClock(l.end_s));
     } else if (hit.pink) {
       showTip(e.clientX, e.clientY,
-        "<b>pink noise</b> &middot; " + hit.pink.level_db.toFixed(0) + " dB<br>" +
+        "<b>" + noiseLabel(hit.pink) + "</b> &middot; " + hit.pink.level_db.toFixed(0) + " dB<br>" +
         formatClock(hit.pink.start_s) + " – " + formatClock(hit.pink.end_s));
     } else {
       showTip(e.clientX, e.clientY, formatClock(hit.t));

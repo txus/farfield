@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import yaml
@@ -25,6 +26,7 @@ from farfield.session import (
     parse_duration,
 )
 from farfield.timeline import Timeline, resolve
+from farfield.tonal_swells import validate_swell_level
 
 TIER_HEADINGS = {
     "measured-tape": "measured from the original tapes",
@@ -93,7 +95,8 @@ def _glide_text(value: float | Glide) -> str:
 
 def _pair_description(pair, high_ear: str) -> str:
     if pair.kind == "mono":
-        return f"mono {pair.mono:.1f} Hz"
+        route = "" if pair.ear == "both" else f" ({pair.ear} only)"
+        return f"mono {pair.mono:.1f} Hz{route}"
     if pair.kind == "explicit":
         beat = abs(pair.left - pair.right)
         return f"L {pair.left:.1f} / R {pair.right:.1f} (beat {beat:.1f} Hz)"
@@ -187,7 +190,13 @@ def describe_lines(session: Session, timeline: Timeline) -> list[str]:
     for bed in timeline.pink_layers:
         start = format_duration(bed.start_sample / rate)
         end = format_duration((bed.start_sample + bed.n_samples) / rate)
-        if bed.spec.shape is not None:
+        if bed.spec.spectrum is not None:
+            spectrum = bed.spec.spectrum
+            detail = f"FFT, {len(spectrum.density_db)} density points"
+            if spectrum.motion:
+                detail += f", band motion repeats every {spectrum.period_s:g} s"
+            detail += f", correlation {spectrum.correlation:g} from {spectrum.correlation_above_hz:g} Hz"
+        elif bed.spec.shape is not None:
             # A shaped bed has no single slope; resolved_slope() would report
             # the unused colour default, which reads as a flat lie.
             detail = (
@@ -227,6 +236,15 @@ def describe_lines(session: Session, timeline: Timeline) -> list[str]:
         lines.append(
             f"  {start:>8} - {end:<8} {'texture':<10} "
             f"{detail:<20} {spec.level_db:+6.1f} dB"
+        )
+    for layer in timeline.swell_layers:
+        start = format_duration(layer.start_sample / rate)
+        end = format_duration((layer.start_sample + layer.n_samples) / rate)
+        spec = layer.spec
+        status = "on" if spec.enabled else "off"
+        lines.append(
+            f"  {start:>8} - {end:<8} tonal swells {status}, {len(spec.events)} events"
+            f" / {spec.period_s:g} s, {spec.level_db:+.1f} dB"
         )
     if session.notes:
         lines.extend(["", *(f"  {line}" for line in session.notes.splitlines())])
@@ -273,7 +291,48 @@ def _build_parser() -> argparse.ArgumentParser:
         help="fade-in/out seconds on the embedded audio (default 8, 0 disables)",
     )
 
+    for command in (render, describe, plot):
+        command.add_argument(
+            "--swells", action=argparse.BooleanOptionalAction, default=None,
+            help="enable or mute configured tonal swells (default: use preset)",
+        )
+        command.add_argument(
+            "--swells-db", type=float,
+            help="set tonal swell gain in dB before normalization (also enables the layer)",
+        )
+        command.add_argument(
+            "--bed-trim-db", type=float,
+            help="adjust noise bed gain in dB relative to the preset (e.g. -6)",
+        )
+
     return parser
+
+
+def _mix_overrides(session: Session, args: argparse.Namespace) -> Session:
+    """Apply audition controls to the loaded session, leaving its YAML unchanged."""
+    change_swells = args.swells is not None or args.swells_db is not None
+    trim = args.bed_trim_db
+    if not change_swells and trim is None:
+        return session
+    if args.swells is False and args.swells_db is not None:
+        raise ValueError("--no-swells conflicts with --swells-db")
+    if change_swells and not any(s.tonal_swells for s in session.segments):
+        raise ValueError("session has no tonal swells to adjust")
+    if trim is not None:
+        if not -120 <= trim <= 24:
+            raise ValueError("--bed-trim-db must be in [-120, 24]")
+        if not any(s.pink for s in session.segments):
+            raise ValueError("session has no noise bed to adjust")
+    segments = []
+    for segment in session.segments:
+        bed, swells = segment.pink, segment.tonal_swells
+        if change_swells and swells is not None:
+            level = swells.level_db if args.swells_db is None else validate_swell_level(args.swells_db)
+            swells = replace(swells, enabled=args.swells is not False, level_db=level)
+        if trim is not None and bed is not None:
+            bed = replace(bed, level_db=bed.level_db + trim)
+        segments.append(replace(segment, pink=bed, tonal_swells=swells))
+    return replace(session, segments=tuple(segments))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -295,7 +354,7 @@ def main(argv: list[str] | None = None) -> int:
         path = Path(args.source)
         if not path.is_file():
             raise FileNotFoundError(f"no such session file: {path}")
-        session = load_session(path, total_duration_s=total)
+        session = _mix_overrides(load_session(path, total_duration_s=total), args)
 
         if total is not None:
             actual = resolve(session).total_samples / session.sample_rate

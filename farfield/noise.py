@@ -11,6 +11,8 @@ from __future__ import annotations
 import numpy as np
 from scipy.signal import butter, lfilter, sosfilt
 
+from farfield.spectral_noise import render_spectrum
+
 LFSR_PERIOD = 65535
 """Period of a maximal-length 16-bit shift register, per US5356368A."""
 
@@ -352,9 +354,11 @@ def render_bed(
       - .interaural_delay_us: fixed L/R lead in microseconds, positive =
         left leads ('static' only)
 
-    Returns an RMS-normalized bed (per-channel power average = a full-scale sine's RMS),
-    so level_db is a power ratio against the tonal reference.
+    Tabulated spectra encode absolute power density before the final mix
+    gain. The legacy color paths normalize to a full-scale sine's RMS.
     """
+    if getattr(spec, "spectrum", None) is not None:
+        return render_spectrum(n_samples, sample_rate, spec.spectrum, rng)
     if spec.algorithm == "lfsr" and spec.color != "pink":
         raise ValueError(
             "lfsr algorithm only supports pink noise; non-pink color with lfsr is not supported"

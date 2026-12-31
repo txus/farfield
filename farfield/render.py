@@ -24,6 +24,7 @@ from farfield.noise import render_bed, render_texture
 from farfield.oscillators import TWO_PI, gate_envelope, phase_track
 from farfield.session import Glide, SamSpec, Session, TremoloSplit
 from farfield.timeline import Layer, PinkLayer, TextureLayer, Timeline, resolve
+from farfield.tonal_swells import render_tonal_swells
 from farfield.voices import expand_voices, fundamental_voices
 
 
@@ -447,6 +448,10 @@ def _render_pink_layer(
     envelope = fade_window(
         layer.n_samples, layer.fade_in_samples, layer.fade_out_samples
     )
+    if layer.spec.spectrum is not None:
+        # Avoid two additional full-length stereo arrays on long holds.
+        stereo *= db_to_gain(layer.spec.level_db) * envelope[:, None]
+        return stereo
     return stereo * db_to_gain(layer.spec.level_db) * envelope[:, None]
 
 
@@ -482,24 +487,23 @@ def validate_timeline(timeline: Timeline) -> None:
         for voice in expand_voices(layer.group):
             deviation = (layer.group.fm.deviation_hz
                          if layer.group.fm is not None else 0.0)
+            if not all(math.isfinite(v) for v in (voice.freq_start, voice.freq_end, deviation)):
+                raise ValueError("carrier frequencies and FM deviation must be finite")
             highest = max(voice.freq_start, voice.freq_end) + deviation
             lowest = min(voice.freq_start, voice.freq_end) - deviation
             if highest > CARRIER_CEILING_HZ:
-                if voice.ear != "both":
-                    # The fusion ceiling applies to *differences between
-                    # ear-specific tones*, not to the spectral fundamental
-                    # or harmonics of one shared monaural oscillator.
+                # A single mono component, including one routed to just
+                # one ear, is not a binaural pair. Keep the pair limit.
+                pairs = layer.group.pairs_spec
+                if pairs is None or pairs[voice.key[0]].kind != "mono":
                     raise ValueError(
                         f"highest carrier {highest:.1f} Hz exceeds the binaural "
                         f"fusion ceiling of {CARRIER_CEILING_HZ:.0f} Hz"
                     )
-                if highest >= min(timeline.sample_rate / 2.0, 20000.0):
-                    # A high mono component is valid only when it can be
-                    # rendered below Nyquist and the 20 kHz audio limit.
-                    raise ValueError(
-                        f"shared mono carrier {highest:.1f} Hz reaches the "
-                        "Nyquist or 20 kHz output limit"
-                    )
+            if highest >= min(timeline.sample_rate / 2.0, 20000.0):
+                raise ValueError(
+                    f"carrier {highest:.1f} Hz reaches the Nyquist or 20 kHz output limit"
+                )
             if lowest < 0.0:
                 raise ValueError(
                     f"negative frequency {lowest:.1f} Hz is not renderable"
@@ -530,6 +534,20 @@ def render_timeline(
         block = _render_pink_layer(pink, timeline.sample_rate, seed + index)
         start = pink.start_sample
         out[start : start + pink.n_samples] += block
+        del block
+    for index, layer in enumerate(timeline.swell_layers):
+        if not layer.spec.enabled:
+            continue
+        # A separate random stream keeps the noise identical when the
+        # musical layer is switched off or its gain is changed.
+        block = render_tonal_swells(
+            layer.spec, layer.n_samples, timeline.sample_rate, seed=seed + 2000 + index
+        )
+        block *= fade_window(
+            layer.n_samples, layer.fade_in_samples, layer.fade_out_samples
+        )[:, None]
+        out[layer.start_sample : layer.start_sample + layer.n_samples] += block
+        del block
     for index, texture in enumerate(timeline.texture_layers):
         block = _render_texture_layer(
             texture, timeline.sample_rate, seed + 1000 + index
@@ -709,6 +727,14 @@ def sidecar(session: Session, timeline: Timeline) -> dict:
         # Mode-specific stereo parameters are only meaningful (and only set)
         # for the mode that uses them, so they appear only when in use rather
         # than as a row of nulls on every bed.
+        if p.spec.spectrum is not None:
+            entry["spectrum"] = {
+                "density_db": [list(row) for row in p.spec.spectrum.density_db],
+                "period_s": p.spec.spectrum.period_s,
+                "motion": [list(row) for row in p.spec.spectrum.motion],
+                "correlation": p.spec.spectrum.correlation,
+                "correlation_above_hz": p.spec.spectrum.correlation_above_hz,
+            }
         if p.spec.lfo_period_s is not None:
             entry["lfo_period_s"] = p.spec.lfo_period_s
         if p.spec.stereo_depth_db is not None:
@@ -748,6 +774,16 @@ def sidecar(session: Session, timeline: Timeline) -> dict:
         "layers": layers,
         "pink": pink,
         "texture": texture,
+        **({"tonal_swells": [
+            {
+                "start_s": layer.start_sample / rate,
+                "duration_s": layer.n_samples / rate,
+                "enabled": layer.spec.enabled,
+                "level_db": layer.spec.level_db,
+                "period_s": layer.spec.period_s,
+                "events": len(layer.spec.events),
+            } for layer in timeline.swell_layers
+        ]} if timeline.swell_layers else {}),
     }
 
 
