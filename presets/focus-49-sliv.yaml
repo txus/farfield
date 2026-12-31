@@ -1,0 +1,36 @@
+name: focus-49-sliv
+title: "Focus 49 — SLIV Intro (unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Based on Mik's Focus Level Signal Index,
+  edition 3, SI49, S247–S249, 20:00–34:00. Farfield has not re-measured
+  the recording. The two low tones pass in both ears in all 42 windows
+  at 18 dB prominence. Both are shared, so the 49 Hz tone has zero
+  interaural difference. It sits about 14.8 dB below the 18.433 Hz line
+  by median peak level, much lower in relative terms than in SLI.
+
+  The intermittent 154.1 Hz line passes in only 21 windows at 18 dB
+  and is omitted. The 3480.5/3431.5 Hz ear-dominant lines from two
+  snapshots, high-band changes and transitions are also omitted. This
+  hold emphasizes the two tones over an estimated pink background.
+  Both channels are identical. The dominant tone may be inaudible.
+  Do not raise the volume to compensate.
+sample_rate: 48000
+default_total: "10:00"
+output: {peak_dbfs: -3.0}
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: shared-low
+        level_db: 0.0
+        pairs: [{mono: 18.433}]
+      - name: shared-49
+        level_db: -14.8
+        pairs: [{mono: 49.0}]
+    bed:
+      level_db: -12.0
+      color: pink
+      stereo: {mode: static, interaural_delay_us: 0}
+emerge: false

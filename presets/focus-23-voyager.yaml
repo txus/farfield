@@ -1,0 +1,39 @@
+name: focus-23-voyager
+title: "Focus 23 — Voyager, Wave VII (unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Based on Mik's Focus Level Signal Index,
+  edition 3, GW23 (S147–S155), 20:00–31:00. Farfield has not re-measured
+  the recording. This is a steady hold without approach or return.
+
+  The five reversed pairs coincide in all 33 windows at 12 dB.
+  The unequal flanks near 1600 Hz are separate shared tones. Weaker
+  opposite-order components and the slower 35 s change are omitted.
+
+  Frequencies use median passing 80 s fits. Pair levels average the
+  two channels' median 20 s peaks in dB relative to the low pair.
+  Both ears use equal gains. Shared tones assume matching phase.
+  The 9.87 s band movement is extended across the bed.
+  Noise color, depth and gain are estimates.
+sample_rate: 48000
+default_total: "10:00"
+output: {peak_dbfs: -3.0}
+defaults: {harmonics: [1.0]}
+segments:
+  - duration: hold
+    groups:
+      - {name: voyager_low, level_db: 0.00, pairs: [{left: 49.1800, right: 48.8100}]}
+      - {name: reverse_100, level_db: -17.29, pairs: [{left: 100.7494, right: 99.2493}]}
+      - {name: reverse_200, level_db: -17.35, pairs: [{left: 201.9984, right: 197.9989}]}
+      - {name: reverse_259, level_db: -15.16, pairs: [{left: 260.9982, right: 256.9984}]}
+      - {name: reverse_300, level_db: -15.32, pairs: [{left: 301.9979, right: 297.9974}]}
+      - {name: reverse_400, level_db: -10.16, pairs: [{left: 403.7470, right: 396.2471}]}
+      - {name: low_flank_1600, level_db: -38.13, pairs: [{mono: 1583.9103}]}
+      - {name: layer_1600, level_db: -32.66, pairs: [{mono: 1599.9304}]}
+      - {name: high_flank_1600, level_db: -37.32, pairs: [{mono: 1615.6022}]}
+    bed:
+      level_db: 0.0
+      color: brown
+      slope_db_per_decade: -18.0
+      stereo: {mode: crossfade, lfo_period_s: 9.87, depth_db: 3.0}
+emerge: false
