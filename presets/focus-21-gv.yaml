@@ -1,0 +1,39 @@
+name: focus-21-gv
+title: "Focus 21 — GV Free Flow (unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Based on Mik's Focus Level Signal Index, edition 3,
+  GF21, S120–S122. Farfield has not re-measured the recording.
+  In Free Flow the lower four pairs are higher on the right, while the
+  upper three are higher on the left. The GV Intro has opposite ear order.
+
+  This steady hold uses the 20:00–22:00 short fits, with frequencies
+  rounded to 0.001 Hz and pair levels relative to the strongest mean
+  of left and right peak dBFS. Both ears get the same gain. Across
+  18:00–30:00 the upper pairs pass in 31–32 of 36 windows at 12 dB.
+  Sustaining them is an approximation. The weak pair near 100 Hz is omitted.
+
+  The fitted upper spectrum slope is extended over the bed. The 13.19 s
+  balance cycle is clearest around 840–918 Hz. Here it moves all the
+  noise, using the approximate 3–6 kHz level spread as a depth estimate.
+  The bed level is a mix choice. No introduction or return is included.
+sample_rate: 48000
+default_total: "10:00"
+output: {peak_dbfs: -3.0}
+defaults: {harmonics: [1.0]}
+segments:
+  - duration: hold
+    groups:
+      - {name: low50, level_db: -3.35, pairs: [{left: 49.283, right: 50.082}]}
+      - {name: lower200, level_db: 0.0, pairs: [{left: 198.093, right: 202.014}]}
+      - {name: lower252, level_db: -1.69, pairs: [{left: 250.008, right: 254.457}]}
+      - {name: lower300, level_db: -10.33, pairs: [{left: 297.811, right: 301.583}]}
+      - {name: upper600, level_db: -22.04, pairs: [{left: 607.883, right: 591.375}]}
+      - {name: upper791, level_db: -20.50, pairs: [{left: 799.682, right: 783.191}]}
+      - {name: upper998, level_db: -23.95, pairs: [{left: 1006.536, right: 989.743}]}
+    bed:
+      level_db: 1.0
+      color: brown
+      slope_db_per_decade: -26.0
+      stereo: {mode: crossfade, lfo_period_s: 13.19, depth_db: 6.03}
+emerge: false

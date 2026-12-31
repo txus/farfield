@@ -26,28 +26,21 @@ own custom meditation sessions and have fun with it.
   math and the detector that verifies it.
 - **Noise beds**: pink/brown noise with slow amplitude modulation
   ("surf"), stereo decorrelation, and band-limited moving textures.
-  Optional independent per-ear noise, band-specific signed sharing and
-  per-ear tone gain offsets express source-derived stereo structure.
 - **An analysis pipeline** (`farfield.analysis`): coherent FFTs, envelope
   demodulation, and mid/side complex projection that separates true phase
   modulation from amplitude panning. It measures carriers, beat rates,
   modulation depths and layer timelines from any stereo recording — it's
   how the measured presets were made, and how the test suite verifies
   every render against its numbers.
-- **21 bundled presets** (in [`presets/`](presets/)) in five provenance
+- **Bundled presets** (in [`presets/`](presets/)) in five provenance
   groups, strongest first:
   measured from the original tapes, measured from the MSS remasters, from
   the patents, best-effort reconstructions, and original designs. The
   measurement data behind the first two groups is published in
   [`docs/tape-analysis/`](docs/tape-analysis/). Best-effort presets are
-  community-contributed reconstructions not independently verified by Farfield;
-  their notes distinguish source measurements from synthesis assumptions.
-
-For Focus 18, start with [Heart Space](presets/focus-18-heart-space.yaml)
-for rotating tones or [HL Intro](presets/focus-18-hl-intro.yaml) for
-fixed-ear tones. Both render the interval when four pairs overlap.
-The [full-track checks](docs/tape-analysis/focus18-excerpt-analysis.md#full-track-checks)
-show when the pairs occur and where the synthesized backgrounds differ.
+  community-contributed guesses at a recording that farfield has not
+  verified with its own pipeline; their notes say what is claimed and
+  what was chosen by ear.
 
 The measured presets were reverse engineered by spectral analysis of
 personal copies of the classic gateway-era recordings and their modern
@@ -88,6 +81,49 @@ registry. Renders get an 8 s fade-in/out (`--fade 0` disables), `--seed`
 makes them reproducible, and `--json` writes a sidecar describing every
 layer.
 
+For a moving texture, set `shared_fraction` inside the segment's
+`texture` mapping to choose a left/right correlation before panning.
+The default `0` keeps the streams independent. At `1` they share the
+same noise and retain separate pan gains. For example, `shared_fraction: 0.46`
+mixes 0.46 times the left stream with √(1 − 0.46²) times the independent
+right stream. The final mix can have a different correlation. The JSON
+sidecar includes the setting when it is nonzero.
+
+## Adjustable Focus holds
+
+The edition-specific holds use Mik’s *Focus Level Signal Index* and
+the accompanying recording analyses. Each best-effort preset models a
+steady passage without guided entry or return. Check `default_total`
+in the YAML or change the length with `--duration`.
+
+```sh
+uv run farfield render presets/focus-25-voyager.yaml --duration 20:00 --json
+uv run farfield describe presets/focus-42-sliv.yaml
+```
+
+| Focus | Preset names | What differs |
+| --- | --- | --- |
+| 18 | `focus-18-heart-space`, `focus-18-hl-intro` | Rotating and fixed-ear holds. Compare the [four pairs](docs/tape-analysis/focus18-excerpt-analysis.md) and [background levels](docs/tape-analysis/focus18-band-audit.md). |
+| 21 | `focus-21-gaia`, `focus-21-gv`, `focus-21-x27` | Gaia exchanges tones between ears. GV and X27 use different upper pairs. |
+| 23 | `focus-23-voyager` | Five left-high pairs and a shared cluster near 1600 Hz. |
+| 25 | `focus-25-voyager` | Four upper pairs spaced about 3.966 Hz apart within each pair. |
+| 27 | `focus-27-voyager`, `focus-27-lifeline` | Different low pairs and different models of the flanks near 2397 Hz. |
+| 34/35 | `focus-34-35-sliiv` | One combined passage with a shared cluster near 2407 Hz. |
+| 42 | `focus-42-sliv` | A shared 42 Hz tone plus alternating ear assignments. |
+| 49 | `focus-49-sli`, `focus-49-sliv` | Shared 18.433 and 49 Hz tones at different relative levels. |
+
+The 34/35 and both 49 holds use identical channels. Keep playback at a
+comfortable level even if the lowest tones are inaudible. A shared tone
+has zero frequency difference between ears. Shared mono carriers must
+stay below both 20 kHz and half the sample rate. The 1500 Hz ceiling
+still applies to ear-specific carriers.
+
+Each YAML names its source entries and documents estimated mix settings
+and omissions. Tests check the generated signals against selected frequency
+landmarks. The recordings were unavailable for independent listening or
+full mix comparisons. The numbers identify passages in particular editions
+and make no prediction about a listener’s state.
+
 ## Roadmap
 
 - [x] **Layered sessions** — stacked carrier pairs, mono anchors,
@@ -106,7 +142,10 @@ layer.
   technique most requested in the wider community, including in Tom
   Campbell's freely published audio experiments
 - [ ] **Monaural beats** — both members summed pre-pan into both ears
-- [ ] **Carrier FM** — per-group LFO on carrier frequency
+- [x] **Carrier FM** — per-group sinusoidal LFO on carrier frequency.
+  For example, add `fm: {rate_hz: 40, deviation_hz: 10, phase_deg: 90}`
+  to a non-SAM group. Check the full excursion against the carrier limits.
+  The rendered JSON records the resolved rate, deviation and phase.
 - [ ] **Arbitrary SAM spatial paths** — any periodic azimuth trajectory
   θ(t) via ITD(θ) = (d/c)·sin θ
 - [ ] **Real-time streaming output** — render to an audio device instead

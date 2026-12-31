@@ -8,7 +8,7 @@ multiple groups per segment is what makes the patent protocols expressible.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -94,9 +94,25 @@ class Rotation:
 
 
 @dataclass(frozen=True)
+class CarrierFm:
+    """Sinusoidal frequency modulation shared by a tone group's voices.
+
+    Instantaneous carrier frequency = base + deviation_hz*sin(2*pi*rate_hz*t
+    + phase_deg). The modulation is periodic in absolute sample time, so
+    a stable session can cross DSP blocks without resetting modulation.
+    """
+    rate_hz: float
+    deviation_hz: float
+    phase_deg: float = 0.0
+
+
+@dataclass(frozen=True)
 class Placement:
     crossfeed_db: float
     crossfeed_phase_deg: float
+    # Source phase offset applied to the copy from high_ear. When omitted
+    # this stays the negative of the low-ear offset, as in the MSS presets.
+    high_ear_crossfeed_phase_deg: float | None = None
 
 
 @dataclass(frozen=True)
@@ -121,6 +137,7 @@ class TextureSpec:
     surf_rate_hz: float | None = None
     surf_depth: float = 0.0
     surf_phase_deg: float = 0.0
+    shared_fraction: float = 0.0  # opt-in texture L/R correlation; 0 retains MSS default
 
 
 SAM_CARRIER_CEILING_HZ = 700.0
@@ -212,6 +229,7 @@ class Group:
     gate: Gate | None = None
     rotation: Rotation | None = None
     placement: Placement | None = None
+    fm: CarrierFm | None = field(default=None, kw_only=True)
     sam: SamSpec | None = None
     ear_levels_db: tuple[float, float] = (0.0, 0.0)
 
@@ -439,9 +457,41 @@ def _parse_placement(raw: Any) -> Placement | None:
             "placement crossfeed_phase_deg must be in [-180, 180], "
             f"got {crossfeed_phase_deg}"
         )
+    high_phase = raw.get("high_ear_crossfeed_phase_deg")
+    if high_phase is not None:
+        high_phase = float(high_phase)
+        if not -180.0 <= high_phase <= 180.0:
+            raise ValueError(
+                "placement high_ear_crossfeed_phase_deg must be in [-180, 180], "
+                f"got {high_phase}"
+            )
     return Placement(
-        crossfeed_db=crossfeed_db, crossfeed_phase_deg=crossfeed_phase_deg
+        crossfeed_db=crossfeed_db, crossfeed_phase_deg=crossfeed_phase_deg,
+        high_ear_crossfeed_phase_deg=high_phase,
     )
+
+
+def _parse_carrier_fm(raw: Any) -> CarrierFm | None:
+    """Validate optional per-group carrier FM without changing old presets."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError("fm must be a mapping")
+    invalid = set(raw) - {"rate_hz", "deviation_hz", "phase_deg"}
+    if invalid:
+        raise ValueError(f"fm has unknown key(s): {sorted(invalid)}")
+    if "rate_hz" not in raw or "deviation_hz" not in raw:
+        raise ValueError("fm requires rate_hz and deviation_hz")
+    rate = float(raw["rate_hz"])
+    deviation = float(raw["deviation_hz"])
+    phase = float(raw.get("phase_deg", 0.0))
+    if not all(math.isfinite(x) for x in (rate, deviation, phase)):
+        raise ValueError("fm parameters must be finite")
+    if not 0.0 < rate <= 200.0:
+        raise ValueError("fm rate_hz must be in (0, 200]")
+    if not 0.0 < deviation <= 200.0:
+        raise ValueError("fm deviation_hz must be in (0, 200]")
+    return CarrierFm(rate_hz=rate, deviation_hz=deviation, phase_deg=phase)
 
 
 def _parse_rotation(raw: Any) -> Rotation | None:
@@ -636,6 +686,9 @@ def _parse_texture(raw: Any, has_bed: bool) -> TextureSpec | None:
     phase_deg = float(pan["phase_deg"])
     if not math.isfinite(phase_deg):
         raise ValueError(f"texture pan phase_deg must be finite, got {phase_deg}")
+    shared_fraction = float(raw.get("shared_fraction", 0.0))
+    if not math.isfinite(shared_fraction) or not 0.0 <= shared_fraction <= 1.0:
+        raise ValueError("texture shared_fraction must be finite and in [0, 1]")
     surf_rate_hz = None
     surf_depth = 0.0
     surf_phase_deg = 0.0
@@ -662,6 +715,7 @@ def _parse_texture(raw: Any, has_bed: bool) -> TextureSpec | None:
         pan_period_s=period_s,
         pan_ild_amplitude_db=ild_amplitude_db,
         pan_phase_deg=phase_deg,
+        shared_fraction=shared_fraction,
         surf_rate_hz=surf_rate_hz,
         surf_depth=surf_depth,
         surf_phase_deg=surf_phase_deg,
@@ -744,7 +798,7 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
         # carrier, whose two ears are the modulation itself, so every key
         # that describes a set of paired tones is meaningless here and is
         # rejected rather than silently ignored.
-        for key in ("beat", "pairs", "carrier_base", "harmonics", "high_ear"):
+        for key in ("beat", "pairs", "carrier_base", "harmonics", "high_ear", "fm"):
             if key in raw:
                 raise ValueError(
                     f"group {raw['name']!r} uses 'sam', so {key!r} does not "
@@ -783,6 +837,7 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
     tremolo = _parse_tremolo(raw.get("tremolo"))
     gate = _parse_gate(raw.get("gate"))
     rotation = _parse_rotation(raw.get("rotation"))
+    carrier_fm = _parse_carrier_fm(raw.get("fm"))
     placement_raw = raw.get("placement")
     if rotation is not None and placement_raw is not None:
         # No measurement models the combination, and the two compose
@@ -813,6 +868,7 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
         tremolo=tremolo,
         gate=gate,
         rotation=rotation,
+        fm=carrier_fm,
         placement=placement,
         ear_levels_db=ear_levels_db,
     )
@@ -1029,6 +1085,11 @@ def _parse_pink(raw: dict | None, is_alias: bool = False) -> PinkSpec | None:
                 comb_enabled = "comb_sweep_hz" in raw
 
             elif mode == "independent":
+                # The fixed-seed LFSR would produce the same stream twice.
+                if algorithm == "lfsr":
+                    raise ValueError(
+                        "lfsr cannot produce independent stereo streams. Use fft"
+                    )
                 # Frequency-local sharing is optional and never affects
                 # existing pan, crossfade, or static stereo presets.
                 invalid_keys = set(stereo_raw) - {
@@ -1044,9 +1105,11 @@ def _parse_pink(raw: dict | None, is_alias: bool = False) -> PinkSpec | None:
                 if not math.isfinite(interaural_level_db) or not -24.0 <= interaural_level_db <= 24.0:
                     raise ValueError("interaural_level_db must be finite and in [-24, 24]")
                 bands = []
-                for band in stereo_raw.get("correlated_bands", []):
+                for index, band in enumerate(stereo_raw.get("correlated_bands", [])):
                     if not isinstance(band, dict) or len(band.get("band_hz", ())) != 2:
                         raise ValueError("correlated_bands needs a two-value band_hz")
+                    if "shared_fraction" not in band:
+                        raise ValueError(f"correlated_bands[{index}] requires shared_fraction")
                     lo, hi = map(float, band["band_hz"])
                     fraction = float(band["shared_fraction"])
                     polarity = band.get("shared_polarity", 1)
