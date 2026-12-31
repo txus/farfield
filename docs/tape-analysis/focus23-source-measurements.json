@@ -14,10 +14,11 @@
       },
       "analysis": {
         "census_window_s": 60,
-        "candidate_search_hz": "nominal±0.10",
+        "candidate_search_hz": "nominal±0.12",
+        "candidate_search_provenance": "Reconstructed from the accompanying script. Original metadata said nominal±0.10, inconsistent with the fitted peaks. The original run was not repeated.",
         "frequency_fit": "quadratic interpolated Hann FFT peak and one complex projection",
         "spectral_power": "Welch PSD density integrated over linear frequency bins, not peak height",
-        "decimation": "polyphase anti-aliased /15 for full census and /35 for detailed candidates <=221Hz",
+        "decimation": "polyphase anti-aliased /15 for full census and /35 for detailed candidates",
         "last_partial_tail_s_unanalyzed": 27.31428571428569,
         "original_decoder": "FFmpeg 6.1.1 native-rate stereo pcm_f32le"
       },
@@ -6924,10 +6925,11 @@
       },
       "analysis": {
         "census_window_s": 60,
-        "candidate_search_hz": "nominal±0.10",
+        "candidate_search_hz": "nominal±0.12",
+        "candidate_search_provenance": "Reconstructed from the accompanying script. Original metadata said nominal±0.10, inconsistent with the fitted peaks. The original run was not repeated.",
         "frequency_fit": "quadratic interpolated Hann FFT peak and one complex projection",
         "spectral_power": "Welch PSD density integrated over linear frequency bins, not peak height",
-        "decimation": "polyphase anti-aliased /15 for full census and /35 for detailed candidates <=221Hz",
+        "decimation": "polyphase anti-aliased /15 for full census and /35 for detailed candidates",
         "last_partial_tail_s_unanalyzed": 28.17306122448963,
         "original_decoder": "FFmpeg 6.1.1 native-rate stereo pcm_f32le"
       },

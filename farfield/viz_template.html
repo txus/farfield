@@ -208,7 +208,7 @@
   <section class="card">
     <div class="card-head">
       <h2>Carrier levels</h2>
-      <span class="hint">Goertzel meters at the exact rendered frequencies</span>
+      <span class="hint" id="meter-hint">Hover for measurement window and levels</span>
       <div class="legend">
         <span class="key"><span class="swatch" style="background:var(--left)"></span>left</span>
         <span class="key"><span class="swatch" style="background:var(--right)"></span>right</span>
@@ -695,10 +695,16 @@ const PAYLOAD = __PAYLOAD__;
   const metersCtx = metersCanvas.getContext("2d");
   const tracks = { left: {}, right: {} };
   const freqSet = {};
+  const unresolved = new Set();
   (PAYLOAD.meters.carriers || []).forEach(function (m) {
     tracks[m.channel][m.freq] = b64ToBytes(m.track);
-    freqSet[m.freq] = true;
+    freqSet[m.freq] = m.window_s || PAYLOAD.meters.hop_s;
+    if (m.resolved === false) unresolved.add(m.freq);
   });
+  if (unresolved.size) {
+    document.getElementById("meter-hint").textContent =
+      "Dashes mark tones too close to measure separately in the available window.";
+  }
   const meterFreqs = Object.keys(freqSet).map(Number).sort(function (a, b) { return b - a; });
   const METER_ROW = 16;
   metersCanvas.style.height = (meterFreqs.length * METER_ROW + 30) + "px";
@@ -714,7 +720,7 @@ const PAYLOAD = __PAYLOAD__;
 
   function metersPlot() {
     return {
-      centerW: px(64),
+      centerW: px(88),
       x: px(8),
       y: px(6),
       w: metersCanvas.width - px(16),
@@ -751,7 +757,12 @@ const PAYLOAD = __PAYLOAD__;
 
       metersCtx.fillStyle = active ? INK : "rgba(139,146,158,0.4)";
       metersCtx.textAlign = "center";
-      metersCtx.fillText(freq.toFixed(0), centerX, y + rowH / 2 - px(1));
+      metersCtx.fillText(String(freq), centerX, y + rowH / 2 - px(1));
+      if (unresolved.has(freq)) {
+        metersCtx.fillText("—", centerX - plot.centerW / 2 - halfW / 2, y + rowH / 2);
+        metersCtx.fillText("—", centerX + plot.centerW / 2 + halfW / 2, y + rowH / 2);
+        return;
+      }
 
       const barH = Math.max(px(4), rowH * 0.52);
       const yBar = y + (rowH - barH) / 2;
@@ -926,10 +937,12 @@ const PAYLOAD = __PAYLOAD__;
   metersCanvas.addEventListener("mousemove", function (e) {
     const hit = metersHit(e.offsetX, e.offsetY);
     if (!hit) { hideTip(); return; }
-    showTip(e.clientX, e.clientY,
-      "<b>" + hit.freq.toFixed(0) + " Hz</b><br>" +
+    const levels = unresolved.has(hit.freq) ? "Unresolved" :
       "left " + (hit.left * 100).toFixed(0) + "% &middot; right " +
-      (hit.right * 100).toFixed(0) + "%");
+      (hit.right * 100).toFixed(0) + "%";
+    showTip(e.clientX, e.clientY,
+      "<b>" + hit.freq + " Hz</b><br>" + levels + "<br>" +
+      freqSet[hit.freq].toFixed(3) + " s measurement window");
   });
   metersCanvas.addEventListener("mouseleave", hideTip);
 

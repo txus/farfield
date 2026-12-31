@@ -22,7 +22,7 @@ from farfield.session import (
 )
 from farfield.noise import render_bed, render_texture
 from farfield.oscillators import TWO_PI, gate_envelope, phase_track
-from farfield.session import Glide, SamSpec, Session, TremoloSplit
+from farfield.session import Gate, Glide, Group, SamSpec, Session, Tremolo, TremoloSplit
 from farfield.timeline import Layer, PinkLayer, TextureLayer, Timeline, resolve
 from farfield.voices import expand_voices, fundamental_voices
 
@@ -121,9 +121,10 @@ def sam_modulator(phase: np.ndarray, spec: SamSpec) -> np.ndarray:
         if theta <= 1e-12:
             return np.sin(phase)
         return np.sin(theta * np.sin(phase)) / math.sin(theta)
-    # discontinuous: jump cuts between `steps` fixed positions per cycle.
-    step = 2.0 * np.pi / spec.steps
-    return np.sin(np.floor(phase / step) * step)
+    # Assign exact boundaries to the new step even when wrapping the
+    # incoming phase has put a tie a few floating-point ulps below it.
+    step = TWO_PI / spec.steps
+    return np.sin(np.floor(np.round(phase / step, decimals=9)) * step)
 
 
 RENDER_BLOCK_SECONDS = 60.0
@@ -204,10 +205,10 @@ def _render_layer(
     """Render one tonal layer into ``out`` (the full mix buffer), blocked.
 
     Phase continuity across block edges is the load-bearing property: every
-    oscillator (voice tones, tremolo LFOs, the gate's cycle counter, SAM's
-    carrier and modulator) is an accumulator whose block starts at the
+    variable-rate oscillator (voice tones, tremolo LFOs, the gate's
+    cycle counter) is an accumulator whose block starts at the
     wrapped phase the previous block ended on, and every other per-sample
-    quantity (frequency ramps, fade windows, the rotation LFO) is a pure
+    quantity (frequency ramps, fade windows, rotation and SAM) is a pure
     function of the absolute sample index — so sample k has the same value
     whether it falls mid-block or first-of-block, and no state is ever
     re-initialized at a boundary. Wrapping mod 2*pi at block edges is safe
@@ -231,6 +232,16 @@ def _render_layer(
     # the layer handoffs to publish once the whole layer has rendered.
     running: dict = {}
     handoffs: dict = {}
+
+    def _sam_phase(key, frequency, indices):
+        # SAM rates are constant within a layer. Compute phase directly
+        # from layer-relative sample indices and a single incoming phase.
+        # Accumulation per block can shift a held step by a whole sample.
+        initial = phases.get(key, 0.0)
+        if key not in handoffs:
+            cycles = (frequency * h % sample_rate) / sample_rate
+            handoffs[key] = (initial + TWO_PI * cycles) % TWO_PI
+        return initial + (TWO_PI / sample_rate) * (indices * frequency % sample_rate)
 
     def _phase_block(key, freq, blen, b0):
         """One oscillator's phase track for this block, state carried."""
@@ -295,11 +306,12 @@ def _render_layer(
             # A SAM group emits no Voices and takes no rotation or
             # placement (rejected at parse time), so it bypasses the voice
             # loop; tremolo and the crossfade envelope below still apply.
-            carrier_phase = _phase_block(
-                (group.name, "sam", "carrier"), sam.carrier_hz, blen, b0
+            indices = np.arange(b0, b1, dtype=np.float64)
+            carrier_phase = _sam_phase(
+                (group.name, "sam", "carrier"), sam.carrier_hz, indices
             )
-            modulator_phase = _phase_block(
-                (group.name, "sam", "modulator"), sam.rate_hz, blen, b0
+            modulator_phase = _sam_phase(
+                (group.name, "sam", "modulator"), sam.rate_hz, indices
             )
             deviation = sam.depth_rad * sam_modulator(modulator_phase, sam)
             buf[:, 0] = np.sin(
@@ -461,13 +473,33 @@ def _render_texture_layer(
     return stereo * db_to_gain(layer.spec.level_db) * envelope[:, None]
 
 
-def validate_timeline(timeline: Timeline) -> None:
-    """Fail fast: check every layer's voices before synthesising.
+def _am_margin(group: Group) -> float:
+    """Upper sideband from tremolo and the first harmonic of any gate."""
+    def fastest(mod: Tremolo | Gate | None) -> float:
+        if mod is None or mod.depth == 0:
+            return 0.0
+        rate = mod.rate_hz
+        return max(rate.start, rate.end) if isinstance(rate, Glide) else rate
 
-    A voice that breaks the fusion ceiling or dips negative anywhere in the
-    session should be reported before minutes of audio are generated, and
-    `describe` can pre-flight a config with it.
-    """
+    tremolo = group.tremolo
+    if isinstance(tremolo, TremoloSplit):
+        rate = max(fastest(tremolo.left), fastest(tremolo.right))
+    else:
+        rate = fastest(tremolo)
+    return rate + fastest(group.gate)
+
+
+def validate_timeline(timeline: Timeline) -> None:
+    """Preflight signal bandwidth before allocating a full-length mix."""
+    nyquist = timeline.sample_rate / 2
+    if not math.isfinite(nyquist) or nyquist <= 0:
+        raise ValueError("sample_rate must be positive and finite")
+    for layer in timeline.texture_layers:
+        if layer.spec.band_hz[1] >= nyquist:
+            raise ValueError(f"texture band_hz must stay below Nyquist ({nyquist:g} Hz)")
+    for layer in timeline.pink_layers:
+        if layer.spec.shape and layer.spec.shape.peak_hz >= nyquist:
+            raise ValueError(f"bed peak_hz must stay below Nyquist ({nyquist:g} Hz)")
     for layer in timeline.layers:
         sam = layer.group.sam
         if sam is not None and sam.carrier_hz > SAM_CARRIER_CEILING_HZ:
@@ -479,27 +511,30 @@ def validate_timeline(timeline: Timeline) -> None:
                 f"{SAM_CARRIER_CEILING_HZ:.0f} Hz interaural-phase "
                 "localisation ceiling"
             )
+        margin = _am_margin(layer.group)
+        if sam is not None and sam.carrier_hz + sam.rate_hz + margin >= nyquist:
+            raise ValueError("SAM carrier and first sideband must stay below Nyquist")
+        fm = layer.group.fm
+        deviation = fm.deviation_hz if fm else 0.0
+        # Carson's rule estimates the occupied FM half-bandwidth as
+        # deviation + rate. This guard does not remove every higher sideband.
+        if fm:
+            margin += fm.rate_hz
         for voice in expand_voices(layer.group):
-            deviation = (layer.group.fm.deviation_hz
-                         if layer.group.fm is not None else 0.0)
+            if not (math.isfinite(voice.freq_start) and math.isfinite(voice.freq_end)):
+                raise ValueError("carrier frequency must be finite")
             highest = max(voice.freq_start, voice.freq_end) + deviation
             lowest = min(voice.freq_start, voice.freq_end) - deviation
-            if highest > CARRIER_CEILING_HZ:
-                if voice.ear != "both":
-                    # The fusion ceiling applies to *differences between
-                    # ear-specific tones*, not to the spectral fundamental
-                    # or harmonics of one shared monaural oscillator.
-                    raise ValueError(
-                        f"highest carrier {highest:.1f} Hz exceeds the binaural "
-                        f"fusion ceiling of {CARRIER_CEILING_HZ:.0f} Hz"
-                    )
-                if highest >= min(timeline.sample_rate / 2.0, 20000.0):
-                    # A high mono component is valid only when it can be
-                    # rendered below Nyquist and the 20 kHz audio limit.
-                    raise ValueError(
-                        f"shared mono carrier {highest:.1f} Hz reaches the "
-                        "Nyquist or 20 kHz output limit"
-                    )
+            if voice.ear != "both" and highest > CARRIER_CEILING_HZ:
+                raise ValueError(
+                    f"highest carrier {highest:.1f} Hz exceeds the binaural "
+                    f"fusion ceiling of {CARRIER_CEILING_HZ:.0f} Hz"
+                )
+            if highest + margin >= min(nyquist, 20000.0):
+                raise ValueError(
+                    f"carrier and modulation band reach {highest + margin:g} Hz, "
+                    "at or above the Nyquist or 20 kHz output limit"
+                )
             if lowest < 0.0:
                 raise ValueError(
                     f"negative frequency {lowest:.1f} Hz is not renderable"
@@ -540,7 +575,11 @@ def render_timeline(
 
 
 def normalize(audio: np.ndarray, peak_dbfs: float) -> np.ndarray:
+    if not math.isfinite(peak_dbfs) or peak_dbfs > 0:
+        raise ValueError("peak_dbfs must be finite and at most 0 dBFS")
     peak = float(np.max(np.abs(audio)))
+    if not math.isfinite(peak):
+        raise ValueError("cannot normalize nonfinite audio")
     if peak == 0.0:
         return audio
     return audio * (db_to_gain(peak_dbfs) / peak)
@@ -572,6 +611,11 @@ def render_session(session: Session, seed: int = 0) -> np.ndarray:
 
 
 def write_wav(path: Path, audio: np.ndarray, sample_rate: int) -> None:
+    # Check before opening the destination. Avoid a full-size temporary
+    # array for long sessions. Allow rounding error at exactly 0 dBFS.
+    limit = 1.0 + 1e-12
+    if not (np.min(audio) >= -limit and np.max(audio) <= limit):
+        raise ValueError("WAV samples must be finite and within [-1, 1]")
     sf.write(str(path), audio, sample_rate, subtype="PCM_24")
 
 
