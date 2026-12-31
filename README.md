@@ -81,6 +81,14 @@ registry. Renders get an 8 s fade-in/out (`--fade 0` disables), `--seed`
 makes them reproducible, and `--json` writes a sidecar describing every
 layer.
 
+For a moving texture, set `shared_fraction` inside the segment's
+`texture` mapping to choose a left/right correlation before panning.
+The default `0` keeps the streams independent. At `1` they share the
+same noise and retain separate pan gains. For example, `shared_fraction: 0.46`
+mixes 0.46 times the left stream with √(1 − 0.46²) times the independent
+right stream. The final mix can have a different correlation. The JSON
+sidecar includes the setting when it is nonzero.
+
 ## Roadmap
 
 - [x] **Layered sessions** — stacked carrier pairs, mono anchors,
