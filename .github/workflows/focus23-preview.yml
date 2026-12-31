@@ -6,6 +6,8 @@ on:
       - 'presets/focus-23-ll-*.yaml'
       - 'farfield/**'
       - 'scripts/render_focus23_examples.sh'
+      - 'scripts/supplement_focus23_preview.py'
+      - 'scripts/audition_focus23_right.py'
       - '.github/workflows/focus23-preview.yml'
 
 permissions:
@@ -27,8 +29,19 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - name: Focused load and rendering checks
         run: uv run python -m pytest -q tests/test_focus23_profiles.py tests/test_focus23_supplement.py
-      - name: Install FFmpeg for optional 320 kbps MP3 copies
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Locate FFmpeg for 320 kbps MP3 copies
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then
+            # The previous job spent its entire time budget refreshing apt.
+            binary=$(uv run --no-project --with imageio-ffmpeg==0.6.0 python -c \
+              'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
+            test -x "$binary"
+            mkdir -p "$RUNNER_TEMP/audio-tools"
+            ln -s "$binary" "$RUNNER_TEMP/audio-tools/ffmpeg"
+            echo "$RUNNER_TEMP/audio-tools" >> "$GITHUB_PATH"
+          fi
       - name: Produce original procedural previews (no source audio)
         shell: bash
         run: |

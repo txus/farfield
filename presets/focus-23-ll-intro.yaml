@@ -32,7 +32,7 @@ notes: |
   carrier with flanking peaks 16 Hz away. The optional LL Intro trials in
   scripts/supplement_focus23_preview.py test them separately. The Wave VII
   Voyager recording has a different tuning. See the edition comparison at
-  https://github.com/txus/farfield/pull/14.
+  docs/tape-analysis/focus23-editions.md.
 
   Background color and the 110 Hz spectral peak are best-effort. The
   -35 dB/decade high-side slope came from an independent prototype.

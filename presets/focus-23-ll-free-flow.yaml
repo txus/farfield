@@ -28,7 +28,7 @@ notes: |
 
   This two-group baseline omits the upper lines. The right tone near
   506 Hz passed only 3/42 checks from 20:00 to 34:00. Keep LL Intro and
-  Wave VII Voyager tuning separate. See the comparison in https://github.com/txus/farfield/pull/14.
+  Wave VII Voyager tuning separate. See docs/tape-analysis/focus23-editions.md.
 
   Spectral shape, fixed ear offsets and overall level are best-effort.
   The -38 dB/decade high-side slope came from an independent prototype.

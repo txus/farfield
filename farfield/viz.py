@@ -81,15 +81,28 @@ def build_payload(
     rate = timeline.sample_rate
     fmin, fmax = carrier_span(timeline)
 
+    # decimate_to rounds to an integer factor. Keep the usual 3 kHz
+    # analysis when the carriers fit, otherwise leave a 20% margin below
+    # the new Nyquist frequency for the decimator's transition band.
+    carriers = carrier_frequencies(timeline)
+    target_rate = ANALYSIS_RATE
+    factor = max(1, round(rate / target_rate))
+    if carriers and fmax > rate / (2 * factor):
+        factor = max(1, int(rate / (2.5 * fmax)))
+        target_rate = rate // factor
+
+    # Preserve low-frequency detail on mixed presets, with a cap on the
+    # size of the bitmap that the browser must decode for each channel.
+    nfft = ANALYSIS_NFFT * min(4, max(1, round(target_rate / ANALYSIS_RATE)))
     channels = []
     for column in (0, 1):
         decimated, analysis_rate = decimate_to(
-            audio[:, column], rate, ANALYSIS_RATE
+            audio[:, column], rate, target_rate
         )
-        usable = max(1, len(decimated) - ANALYSIS_NFFT)
+        usable = max(1, len(decimated) - nfft)
         hop = max(1, int(np.ceil(usable / MAX_FRAMES)))
         freqs, mags = spectrogram(
-            decimated, analysis_rate, ANALYSIS_NFFT, hop, fmin, fmax
+            decimated, analysis_rate, nfft, hop, fmin, fmax
         )
         channels.append((freqs, mags, hop / analysis_rate))
 
@@ -100,7 +113,7 @@ def build_payload(
     meter_block = max(1, int(rate * METER_HOP_S))
     meter_ceiling = 1e-12
     tracks = []
-    for freq in carrier_frequencies(timeline):
+    for freq in carriers:
         for column, name in ((0, "left"), (1, "right")):
             track = goertzel_track(
                 audio[:, column], rate, freq, meter_block, meter_block
@@ -116,7 +129,7 @@ def build_payload(
             "n_bins": int(len(left_freqs)),
             "n_frames": int(left_mags.shape[0]),
             "hop_s": float(hop_s),
-            "window_s": ANALYSIS_NFFT / ANALYSIS_RATE,
+            "window_s": nfft / analysis_rate,
             "left": _encode(_to_bytes(left_mags, ceiling)),
             "right": _encode(_to_bytes(right_mags, ceiling)),
         },

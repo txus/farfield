@@ -1,7 +1,7 @@
 import pytest
 
 from farfield.cli import list_lines
-from tests.support import PRESET_DIR, load_preset, preset_names
+from tests.support import BEST_EFFORT, PRESET_DIR, load_preset, preset_names
 from farfield.session import Glide
 from farfield.timeline import resolve
 
@@ -11,12 +11,6 @@ MEASURED_TAPE = ["focus-10", "focus-12", "focus-15", "focus-21"]
 # (tests/test_presets_mss.py holds their own shape assertions).
 MEASURED_MSS = ["focus-10-mss", "focus-12-mss", "focus-15-mss", "focus-21-mss"]
 PATENT = ["sleep-90", "wake", "sam-gamma"]
-# Community-contributed reconstructions that farfield has not re-measured
-# (tests/test_presets_best_effort.py holds their disclosure assertions).
-BEST_EFFORT = [
-    "focus-11-gamma-pink", "focus-11-gamma-theta-pink", "focus-11-older-flac",
-    "focus-23-ll-intro", "focus-23-ll-free-flow",
-]
 
 
 def test_all_expected_presets_exist():

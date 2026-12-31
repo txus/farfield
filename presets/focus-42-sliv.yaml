@@ -1,0 +1,57 @@
+name: focus-42-sliv
+title: "Focus 42 — SLIV Intro (unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Based on Mik's Focus Level Signal Index,
+  edition 3, SI42, S232–S237, 20:00–34:00. Farfield has not re-measured
+  the recording. This is the dedicated SLIV passage, separate from the
+  combined Gaia 42/49 exercise.
+
+  The dominant 42 Hz line is identical in both ears, with zero beat.
+  The first three pairs have signed right-minus-left gaps of +4, -4
+  and +4 Hz. Three much quieter pairs have -3 Hz gaps. At 396.25 and
+  403.75 Hz both tones occur in each ear. Gains approximate mean channel
+  peak differences from the 42 Hz line. Minor channel imbalance and
+  occasional dropouts are smoothed over the hold.
+
+  The 3066/3024 Hz ear-dominant lines seen in two snapshots and the
+  changing high-band polarity are omitted. Static pink noise is an
+  estimated background. No entry or return is modeled.
+sample_rate: 48000
+default_total: "10:00"
+output: {peak_dbfs: -3.0}
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: shared-42
+        level_db: 0.0
+        pairs: [{mono: 42.0}]
+      - name: alternating-four
+        # The renderer divides this gain by three, giving -25.34 dB per pair.
+        level_db: -15.8
+        pairs:
+          - {left: 200.0, right: 204.0}
+          - {left: 254.0, right: 250.0}
+          - {left: 300.0, right: 304.0}
+      - name: low-three
+        level_db: -47.5
+        pairs: [{left: 435.0, right: 432.0}]
+      - name: middle-three
+        level_db: -54.2
+        pairs: [{left: 867.0, right: 864.0}]
+      - name: high-three
+        level_db: -53.3
+        pairs: [{left: 1299.0, right: 1296.0}]
+      - name: shared-lower
+        level_db: -44.0
+        pairs: [{mono: 396.25}]
+      - name: shared-upper
+        level_db: -44.8
+        pairs: [{mono: 403.75}]
+    bed:
+      level_db: -24.0
+      color: pink
+      stereo: {mode: static, interaural_delay_us: 0}
+emerge: false
