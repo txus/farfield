@@ -5,11 +5,11 @@
 > trials for 501.925 L / 505.925 R and the flanks 16 Hz either side of
 > 1,599.775 Hz. The earlier results still apply to the original variants.
 
-**Review status:** Independent source-to-*native Farfield WAV* comparison. These numbers describe differences, not a validated reproduction or universal Focus 23 mechanism. No private source audio or PCM samples are included in the PR.
+This historical comparison uses the original two-group renders. Its results do not establish a universal Focus 23 mechanism. No private source audio or PCM samples are included in the PR.
 
 The listener reported that the first synthetic Focus 23 previews sounded close but lacked a background line. We compared two private LL source MP3s with actual 60-second WAVs rendered by the **Farfield repository's own code**, through GitHub Actions from this branch. The Focus 23 profile smoke tests passed (11/11). A packaging-only failure in the first preview workflow arose because `ffmpeg` was absent from the runner; installing FFmpeg fixed it. Native WAV/MP3 artifact creation then passed.
 
-## Carrier families absent from the candidate presets
+## Carrier families absent from the original presets
 
 A 120-second Hann spectrum measured in two separated, post-entry source windows exposes the following clusters. These are frequencies in the acoustic signal, not necessarily a list of independent designed oscillators:
 
@@ -37,7 +37,7 @@ The original 8–16 kHz energy stays essentially fixed across the deep body, wit
 
 ## Isolated, original-synthesis A/B tests
 
-The repository's read-only `scripts/supplement_focus23_preview.py` creates **original** short experiments from an existing, native Farfield output; it never reads an original source recording. It adds independently generated carriers from the measured families and optionally two statistically defined, freshly generated high-frequency background bands, one decorrelated and one shared. Fixed PRNG seed and full original script make the process reproducible.
+The historical supplement script renders the archived control without reading any source recording. It adds independently generated carriers from the measured families and optionally two statistically defined, freshly generated high-frequency background bands, one decorrelated and one shared. Fixed PRNG seed and full original script make the process reproducible.
 
 For the selected fit-window reference minutes, the combined tones+background prototype gave these post-matched **band powers**:
 
@@ -59,30 +59,32 @@ Farfield WAVs. No source phases or source samples entered the new audio.
 This refined shared-band model is a promising match for one measure of stereo
 covariance; 4–8 kHz correlations still differ (Intro source 0.046, experimental
 0.083; Free Flow source 0.049, experimental 0.099). These are **training
-windows**, not held-out proof of acoustic equivalence. Test a second interval
-without further fitting before promoting the model.
+windows**. The [independent filter check](focus23-independent-filter-crosscheck.md)
+tested a second interval.
 
-This is promising band-RMS agreement for the reference intervals, **not** proof that the upper signal is noise, that its phases or time behavior match the originals, or that the sound is subjectively identical. The unmodified 20–40 Hz output is still ~10–12 dB too strong; source/renders differ in other tonal and timing details. The **right-ear Free Flow upper carrier candidates are intermittent** and should not be promoted to persistent measured pairs without further work.
+This is promising band-RMS agreement for the reference intervals, **not** proof that the upper signal is noise, that its phases or time behavior match the originals, or that the sound is subjectively identical. The original 20–40 Hz output was ~10–12 dB too strong. The **right-ear Free Flow upper carrier candidates are intermittent** and should not be promoted to persistent measured pairs without further work.
 
-## How to reproduce against native Farfield WAVs
+## Reproduce the archived comparisons
 
-Run the repo's `scripts/render_focus23_examples.sh` to produce generated WAV files under `.farfield-work/focus23-preview/`, then:
+Run from the repository root. Each command renders its own 60-second
+[two-group control](../../scripts/fixtures/focus23) from `3a69b37` with
+seed 90210. The [current presets](focus23-testing-guide.md) already include
+upper tones. Applying the supplement to them would duplicate those layers.
 
-```bash
-python scripts/supplement_focus23_preview.py \
+```sh
+python -m scripts.supplement_focus23_preview \
   --profile intro --variant tones \
-  --input .farfield-work/focus23-preview/focus-23-ll-intro-60s.wav \
-  --output .farfield-work/focus23-preview/focus-23-ll-intro-tones.wav
+  --output .farfield-work/focus23-archive/intro-tones.wav
 
-python scripts/supplement_focus23_preview.py \
+python -m scripts.supplement_focus23_preview \
   --profile intro --variant all \
-  --input .farfield-work/focus23-preview/focus-23-ll-intro-60s.wav \
-  --output .farfield-work/focus23-preview/focus-23-ll-intro-all.wav
+  --output .farfield-work/focus23-archive/intro-all.wav
 
-python scripts/supplement_focus23_preview.py \
+python -m scripts.supplement_focus23_preview \
   --profile free-flow --variant all \
-  --input .farfield-work/focus23-preview/focus-23-ll-free-flow-60s.wav \
-  --output .farfield-work/focus23-preview/focus-23-ll-free-flow-all.wav
+  --output .farfield-work/focus23-archive/free-flow-all.wav
 ```
 
-Private originals are **not** prerequisites to run or listen to these generated A/B WAVs. Do not commit generated WAVs, source files, or private acoustic snippets. The final feature may require an opt-in multi-band, frequency-dependent covariance noise model in core Farfield; do **not** silently represent the postprocessor as native YAML support. This remains a Draft PR pending headphone audition, renderer integration, held-out source checks, and maintainer discussion.
+For the isolated Intro trials, replace `tones` with `tones-504` or
+`tones-sidebands` in both the variant and output name. No private recording
+is needed. Keep all audio local.

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from farfield.render import _edge_fade, db_to_gain, render_timeline, write_wav
-from farfield.session import load_session
+from farfield.session import PairSpec, load_session
 from farfield.timeline import resolve
 
 
@@ -15,17 +15,29 @@ def variants(session, seed=90210):
     timeline = resolve(session)
     target, = (layer for layer in timeline.layers
                if layer.group.name.startswith("persistent_199hz_left_"))
-    solo = replace(timeline, layers=(target,), pink_layers=(), texture_layers=())
+    # Use one synthetic right tone at the left member's unity gain. Never
+    # copy the noise or swells into the difference signal.
+    intro = session.name == "focus-23-ll-intro"
+    pair, = target.group.pairs_spec
+    probe = replace(
+        target.group,
+        pairs_spec=(PairSpec(kind="mono", mono=pair.right if intro else 200.7277, ear="right"),),
+        ear_levels_db=(0.0, 0.0),
+    )
+    solo = replace(timeline, layers=(replace(target, group=probe),),
+                   pink_layers=(), texture_layers=(), swell_layers=())
     right = render_timeline(solo, seed=seed)[:, 1].copy()
     mix = render_timeline(timeline, seed=seed)
     scale = db_to_gain(session.peak_dbfs) / np.max(np.abs(mix))
-    settings = {"baseline": 1.0, "right-muted": 0.0}
-    if session.name == "focus-23-ll-intro":
-        left_db, right_db = target.group.ear_levels_db
-        settings["right-minus3"] = db_to_gain(left_db - right_db - 3.0)
+    baseline = db_to_gain(target.group.ear_levels_db[1]) if intro else 0.0
+    settings = {"baseline": baseline}
+    if intro:
+        settings.update({"right-muted": 0.0, "right-minus24": db_to_gain(-24.0)})
+    else:
+        settings["right-minus18"] = db_to_gain(-18.0)
     for name, factor in settings.items():
         trial = mix.copy()
-        trial[:, 1] += (factor - 1.0) * right
+        trial[:, 1] += (factor - baseline) * right
         audio = _edge_fade(trial * scale, session.sample_rate, session.edge_fade_s)
         if not np.isfinite(audio).all() or np.max(np.abs(audio)) >= 1:
             raise ValueError(f"{name} exceeds the common output range")

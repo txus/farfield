@@ -1,0 +1,28 @@
+# Historical two-group control from meramsey/farfield@3a69b37.
+name: focus-23-ll-intro
+title: "Focus 23 — LL Intro core (best-effort, unverified)"
+fidelity: best-effort
+sample_rate: 44100
+default_total: "10:00"
+output:
+  peak_dbfs: -16.5
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: inherited_ground_0p75
+        level_db: 0.0
+        ear_levels_db: {left: 1.30, right: -1.30}
+        pairs: [{left: 49.7431, right: 50.4928}]
+      - name: persistent_199hz_left_with_weak_right_candidate
+        level_db: -23.5
+        ear_levels_db: {left: 12.0, right: -12.0}
+        pairs: [{left: 199.2222, right: 200.7220}]
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: 14.0
+      shape: {peak_hz: 110.0, rise_db_per_decade: 10.0, fall_db_per_decade: -35.0}
+      stereo: {mode: crossfade, lfo_period_s: 120.0, depth_db: 0.1}
+emerge: false

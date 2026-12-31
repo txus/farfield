@@ -7,7 +7,7 @@
 > from higher pairs with similar gaps. Its counts use a different window
 > length and threshold rule from this overlapping screen.
 
-**Status:** Source-derived temporal screening; the existing F23 YAML presets are **not yet independently source-to-render validated**. The narrator timestamps below were provided by the listener. They identify intended Focus 23 entry, not an independently measured EEG or cognitive state.
+This historical screen predates the [current presets](focus23-testing-guide.md). The narrator timestamps below were provided by the listener. They identify intended Focus 23 entry, not an independently measured EEG or cognitive state.
 
 ## Source identity and known entry points
 
@@ -44,7 +44,7 @@ A pair of closely spaced ~110 Hz lines, with possible ~220 Hz related products, 
 
 The 135 s offset is also the difference between the user-supplied narration times. This supports a **shared timed pattern**, but does **not** establish whether it is a binaural stimulus, a common musical cue, or another reused production layer. It does not justify making 110/220 Hz components continuous in a steady-state reconstruction.
 
-## Required profile corrections and gates
+## Recommendations from the original screen
 
 1. **Do not identify the 0.75 Hz pair as unique to F23**; distinguish it from inherited F21-style structure.
 2. **Do not call the 199.2/200.7 Hz pair stable in Free Flow**, where its right member is not detected in these announced-core windows. In Intro, right-side occupancy is limited and its interpretation remains conditional.

@@ -33,11 +33,11 @@ Original private MP3s were screened with **30-second Hann FFT windows every 15 s
 
 ## Consequences for Farfield
 
-1. The F23 core is not described fully by a 49.75/50.50 Hz low pair and a weak ~199.2/200.7 Hz candidate. The 600/755/900 Hz family is a robust additional source feature (with meaningful differences in Free Flow ear stability), and the actual current F23 YAMLs do not yet implement it natively.
+1. The [current presets](focus23-testing-guide.md) include the 600/755/900 Hz family. Intro uses all three pairs. Free Flow uses only their left members because the right lines vary.
 2. In the earlier F21-like stage, the same center grid can support ~16 Hz differences; in the later section it supports ~4 Hz in the cleanest LL Intro windows. That pattern is more diagnostic of stage change than any one beat value in isolation.
-3. High-band stereo noise and other production effects remain separate from the carrier-family change. The additional generated A/B postprocessor is an experiment, not a built-in Farfield YAML mode.
+3. High-band stereo noise and other production effects remain separate from the carrier-family change. The historical A/B postprocessor is only for the archived two-group controls.
 4. Maintain both narration entry markers and the frequency-based transition markers as **different kinds of evidence** for future reverse engineering.
 
 ### Source-safe provenance
 
-Original measured Focus 21 source profile: [`presets/focus-21.yaml`](https://github.com/txus/farfield/blob/main/presets/focus-21.yaml). F23 draft: [PR #4](https://github.com/txus/farfield/pull/4). The quantitative carrier timing check was produced from the user-supplied private F23 MP3s with 30 s native-rate Hann spectra and ±0.8 Hz peak searches. No original audio, quoted narration or decoded PCM is stored here.
+The original Focus 21 source profile is [`presets/focus-21.yaml`](https://github.com/txus/farfield/blob/main/presets/focus-21.yaml). See also [PR #4](https://github.com/txus/farfield/pull/4). The quantitative carrier timing check was produced from the user-supplied private F23 MP3s with 30 s native-rate Hann spectra and ±0.8 Hz peak searches. No original audio, quoted narration or decoded PCM is stored here.

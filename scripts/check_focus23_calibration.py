@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Measure linked shelf trials against private LL windows. Export synthetic previews only."""
+"""Reproduce historical shelf trials using the archived two-group LL controls."""
 
 import argparse
 import hashlib
-import io
 import json
 import sys
 from pathlib import Path
@@ -11,6 +10,12 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 from scipy.signal import butter, csd, sosfiltfilt, welch
+
+# Keep the archived controls local even when testing a different renderer checkout.
+if __package__:
+    from .supplement_focus23_preview import FITS, legacy_native, supplement
+else:
+    from supplement_focus23_preview import FITS, legacy_native, supplement
 
 SAMPLE_RATE = 44100
 SEED = 90210
@@ -89,22 +94,9 @@ def gains(fits):
     return correction("20-40"), correction("8000-16000")
 
 
-def synthesized(checkout, name):
-    """Recreate the 60 s generated preview, including the native 24-bit WAV step."""
-    from farfield.render import fade_edges, render_session
-    from farfield.session import load_session
-    from scripts.supplement_focus23_preview import FITS, supplement
-
-    preset = checkout / "presets" / f"focus-23-ll-{name}.yaml"
-    session = load_session(preset, total_duration_s=60)
-    if session.sample_rate != SAMPLE_RATE:
-        raise ValueError("Expected a 44.1 kHz Lifeline preset")
-    audio = fade_edges(render_session(session, seed=SEED), SAMPLE_RATE, 2)
-    with io.BytesIO() as wav:
-        sf.write(wav, audio, SAMPLE_RATE, format="WAV", subtype="PCM_24")
-        wav.seek(0)
-        native, _ = sf.read(wav)
-    return supplement(native, SAMPLE_RATE, FITS[name], "all", SEED)
+def synthesized(name):
+    """Recreate the historical supplemented mix without layering it on a live preset."""
+    return supplement(legacy_native(name, SEED), SAMPLE_RATE, FITS[name], "all", SEED)
 
 
 def write_preview(directory, name, variant, audio):
@@ -117,14 +109,14 @@ def write_preview(directory, name, variant, audio):
         sf.write(stream, audio, SAMPLE_RATE, format="WAV", subtype="PCM_24")
 
 
-def compare(paths, checkout, preview_dir):
+def compare(paths, preview_dir):
     rows, previews = {}, {}
     for name, source in paths.items():
         fit, _, expected = REFERENCES[name]
         with source.open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
                 raise ValueError(f"{name} source differs from the documented edition")
-        previews[name] = synthesized(checkout, name)
+        previews[name] = synthesized(name)
         rows[name] = {
             "fit": measurements(minute(source, fit)),
             "before": measurements(previews[name]),
@@ -150,18 +142,16 @@ def compare(paths, checkout, preview_dir):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preset-checkout", type=Path, required=True,
-                        help="Trusted checkout with the LL presets, renderer and supplement")
+                        help="Trusted Farfield renderer checkout for the archived controls")
     parser.add_argument("--preview-dir", type=Path, help="Write six generated 24-bit WAVs")
     for name in REFERENCES:
         parser.add_argument(f"--{name}", type=Path, required=True, metavar="SOURCE_MP3")
     args = parser.parse_args()
     checkout = args.preset_checkout.resolve()
-    for module in ("scripts/supplement_focus23_preview.py", "farfield/render.py"):
-        if not (checkout / module).is_file():
-            parser.error(f"Missing {module} in --preset-checkout")
+    if not (checkout / "farfield/render.py").is_file():
+        parser.error("Missing farfield/render.py in --preset-checkout")
     sys.path.insert(0, str(checkout))
-    report = compare({"intro": args.intro, "free-flow": args.free_flow},
-                     checkout, args.preview_dir)
+    report = compare({"intro": args.intro, "free-flow": args.free_flow}, args.preview_dir)
     print(json.dumps(report, indent=2, allow_nan=False))
 
 

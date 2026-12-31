@@ -2,9 +2,9 @@
 
 **Use a continuous right tone as a listening hypothesis for Intro only.**
 A narrow right-channel line recurs throughout the measured 14 minutes of
-Intro. Its strength and timing do not transfer to Free Flow. The 24 dB
-attenuation in Intro is a synthesis choice. The original short-window hit
-rate cannot tell us the duty cycle or the correct gain.
+Intro. Its strength and timing do not transfer to Free Flow. Intro now
+sets the 200.722 Hz right tone 3.5 dB below the 199.222 Hz left tone.
+The original short-window hit rate cannot establish the duty cycle or gain.
 
 ## Evidence from the same two recordings
 
@@ -49,8 +49,18 @@ and time range. It tests temporal stability within each file. A repeated
 loop, sideband or periodically masked source could also preserve phase.
 The evidence supports a sustained approximation in Intro without
 establishing the exact generator, envelope, relative gain or listener effect.
-For Free Flow, compare against a muted right member before accepting the
-current weak continuous hypothesis.
+Free Flow omits the right member by default.
+
+## Compare the right tone
+
+Run `uv run python -m scripts.audition_focus23_right` from the repository
+root. Compare files in `.farfield-work/focus23-right/` at fixed gain.
+
+- For Intro, compare `intro-baseline.wav` with `intro-right-muted.wav`
+  and `intro-right-minus24.wav` (the earlier 24 dB attenuation).
+- For Free Flow, compare `free-flow-baseline.wav` with
+  `free-flow-right-minus18.wav`, which adds a 200.7277 Hz right tone
+  18 dB below the left tone.
 
 ## Reproduction
 

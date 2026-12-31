@@ -104,7 +104,7 @@ uv run farfield describe presets/focus-42-sliv.yaml
 | Focus | Preset names | What differs |
 | --- | --- | --- |
 | 21 | `focus-21-gaia`, `focus-21-gv`, `focus-21-x27` | Gaia exchanges tones between ears. GV and X27 use different upper pairs. |
-| 23 | `focus-23-ll-intro`, `focus-23-ll-free-flow` | [Lifeline listening trials](docs/tape-analysis/focus23-testing-guide.md) isolate the weak right member near 200.72 Hz. |
+| 23 | `focus-23-ll-intro`, `focus-23-ll-free-flow` | [Lifeline holds](docs/tape-analysis/focus23-testing-guide.md) with distinct carriers, moving stereo noise and optional tonal swells. Use `--no-swells` for the steady layers alone. |
 | 23 | `focus-23-voyager` | Five left-high pairs and a shared cluster near 1600 Hz. |
 | 25 | `focus-25-voyager` | Four upper pairs spaced about 3.966 Hz apart within each pair. |
 | 27 | `focus-27-voyager`, `focus-27-lifeline` | Different low pairs and different models of the flanks near 2397 Hz. |

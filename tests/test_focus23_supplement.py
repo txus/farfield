@@ -82,3 +82,44 @@ def test_intro_sidebands_preserve_carrier_and_close_phase() -> None:
 def test_intro_experiments_are_excluded_from_free_flow(variant: str) -> None:
     with pytest.raises(ValueError, match="LL Intro"):
         supplement(np.zeros((44100, 2)), 44100, FITS["free-flow"], variant)
+
+
+@pytest.mark.parametrize("profile,offsets", [("intro", (12.0, -12.0)), ("free-flow", (9.0, -9.0))])
+def test_shelf_trial_uses_archived_two_group_control(monkeypatch, profile, offsets):
+    from farfield import render
+    from scripts.check_focus23_calibration import synthesized
+
+    def short_render(session, seed):
+        # Exercise the real YAML loader and 24-bit round trip without a minute of audio.
+        assert session.name == f"focus-23-ll-{profile}"
+        anchor, carrier = session.segments[0].groups
+        assert carrier.ear_levels_db == offsets
+        assert anchor.level_db == 0.0
+        assert seed == 90210
+        return np.zeros((44100, 2))
+
+    monkeypatch.setattr(render, "render_session", short_render)
+    expected = supplement(np.zeros((44100, 2)), 44100, FITS[profile], "all")
+    np.testing.assert_array_equal(synthesized(profile), expected)
+
+
+def test_cli_rejects_a_second_supplement(tmp_path, monkeypatch, capsys):
+    import sys
+    import soundfile as sf
+
+    from scripts import supplement_focus23_preview as trial
+
+    control = np.zeros((44100, 2))
+    monkeypatch.setattr(trial, "legacy_native", lambda profile, seed: control)
+    first = tmp_path / "first.wav"
+    second = tmp_path / "second.wav"
+    args = ["supplement", "--profile", "intro", "--variant", "tones"]
+    monkeypatch.setattr(sys, "argv", [*args, "--output", str(first)])
+    assert trial.main() == 0
+    assert sf.info(first).subtype == "PCM_24"
+    monkeypatch.setattr(sys, "argv", [*args, "--input", str(first), "--output", str(second)])
+    with pytest.raises(SystemExit) as error:
+        trial.main()
+    assert error.value.code == 2
+    assert "differs from the archived control" in capsys.readouterr().err
+    assert not second.exists()

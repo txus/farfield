@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Add independently synthesized candidate Focus 23 elements to a Farfield WAV.
+"""Repeat the historical Focus 23 trials on the archived two-group controls.
+
+Current Lifeline presets already include the upper layers. This CLI renders
+the older 60 s control first so it cannot double the new native components.
+An optional --input WAV must match that control exactly.
 
 This is a *research-only post-render comparator*, not a replacement for the
 Farfield renderer or a validated reproduction of the original recordings.
@@ -12,17 +16,19 @@ Never commit source recordings or private listening outputs to this project.
 Examples::
 
     python scripts/supplement_focus23_preview.py \
-        --profile intro --variant all --input native-intro.wav \
+        --profile intro --variant all \
         --output local-intro-experimental.wav
 
     python scripts/supplement_focus23_preview.py \
-        --profile free-flow --variant tones --input native-free-flow.wav \
+        --profile free-flow --variant tones \
         --output local-free-flow-tones.wav
 """
 
 from __future__ import annotations
 
 import argparse
+import io
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, get_args
@@ -251,6 +257,25 @@ def supplement(
     return output
 
 
+def legacy_native(profile: str, seed: int = DEFAULT_SEED) -> np.ndarray:
+    """Recreate the 3a69b37 baseline including the 24-bit WAV round trip."""
+    from farfield.render import fade_edges, render_session
+    from farfield.session import load_session
+
+    if profile not in FITS:
+        raise ValueError(f"Unknown Lifeline profile: {profile}")
+    preset = Path(__file__).resolve().parent / "fixtures" / "focus23" / f"{profile}.yaml"
+    session = load_session(preset, total_duration_s=60)
+    if session.sample_rate != SAMPLE_RATE:
+        raise ValueError("Expected a 44.1 kHz Lifeline preset")
+    audio = fade_edges(render_session(session, seed=seed), SAMPLE_RATE, 2)
+    with io.BytesIO() as wav:
+        sf.write(wav, audio, SAMPLE_RATE, format="WAV", subtype="PCM_24")
+        wav.seek(0)
+        native, _ = sf.read(wav)
+    return native
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", choices=sorted(FITS), required=True)
@@ -258,25 +283,27 @@ def main() -> int:
         "--variant", choices=get_args(AudioVariant), required=True,
         help="Compare tones-504 or tones-sidebands against tones for LL Intro only.",
     )
-    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--input", type=Path, help="Verify an existing historical control WAV")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     args = parser.parse_args()
     if args.variant in INTRO_ONLY and args.profile != "intro":
         parser.error(f"{args.variant} requires --profile intro")
-    if args.input.resolve() == args.output.resolve():
+    if args.input and args.input.resolve() == args.output.resolve():
         parser.error("input and output must differ: the native render is immutable")
-    input_audio, sample_rate = sf.read(
-        args.input, dtype="float64", always_2d=True
-    )
-    output_audio = supplement(
-        input_audio, sample_rate, FITS[args.profile], args.variant, args.seed
-    )
+    native = legacy_native(args.profile, args.seed)
+    if args.input:
+        audio, rate = sf.read(args.input, frames=len(native) + 1, always_2d=True)
+        if rate != SAMPLE_RATE or not np.array_equal(audio, native):
+            parser.error("--input differs from the archived control. Omit --input to render it.")
+    output_audio = supplement(native, SAMPLE_RATE, FITS[args.profile], args.variant, args.seed)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    sf.write(args.output, output_audio, sample_rate, subtype="PCM_24")
+    sf.write(args.output, output_audio, SAMPLE_RATE, subtype="PCM_24")
     print(f"wrote synthetic-only experimental preview: {args.output}")
     return 0
 
 
 if __name__ == "__main__":
+    if not __package__:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     raise SystemExit(main())

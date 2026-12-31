@@ -1,5 +1,5 @@
 name: focus-23-ll-free-flow
-title: "Focus 23 — LL Free Flow core (best-effort, unverified)"
+title: "Focus 23 — LL Free Flow (best-effort, unverified)"
 fidelity: best-effort
 notes: |
   BEST-EFFORT, UNVERIFIED. Proposed source-specific steady-state Focus 23
@@ -7,34 +7,17 @@ notes: |
   Source: LL-Free-Flow-F23.mp3 (44.1 kHz, stereo, 256 kbps MP3).
   SHA-256: 59a89fb198671789487f35ff2011d6b629e01731006303685db972512bf4ee78.
   Narration-confirmed Focus 23 entry at 16:40 (1000 decoded seconds).
-  The early 198/202 Hz pair fades. Left tones near 502, 598, 753 and
-  898 Hz persist. Their right partners are weaker and intermittent.
-
-  The 49.749 Hz LEFT ground anchor persists and resembles the known Focus 21
-  carrier family. Its 50.498 Hz RIGHT counterpart is weak/intermittent,
-  especially in held-out material; the profile deliberately attenuates it
-  rather than claiming a continuous well-balanced 0.75 Hz binaural pair.
-  The persistent approximately 199.246 Hz LEFT line is post-entry-associated,
-  whereas the approximately 200.7 Hz RIGHT line is NOT detected persistently
-  across the 71 overlapping core screening windows or in any of the seven
-  120 s checks from 20:00 to 34:00. A much weaker right
-  candidate is retained only as an explicitly uncertain acoustic arrangement;
-  this is not a demonstrated continuously active 1.5 Hz binaural pair.
-
-  Fitting window [1500,1620), held-out [1980,2100) decoded seconds.
-  The strong timed 110/220 Hz family is omitted from the steady hold because
-  it changes with the common program schedule and may be music/harmonics.
-  A narrow 120 Hz line may be recording-chain hum and is likewise omitted.
-
-  This two-group baseline omits the upper lines. The right tone near
-  506 Hz passed only 3/42 checks from 20:00 to 34:00. Keep LL Intro and
-  Wave VII Voyager tuning separate. See docs/tape-analysis/focus23-editions.md.
-
-  Spectral shape, fixed ear offsets and overall level are best-effort.
-  The -38 dB/decade high-side slope came from an independent prototype.
-  Native render checks found excess 20–40 Hz power and weak upper bands.
-  Source-to-render fidelity and listening remain unverified. The hold
-  omits narration, music, transitions, cues and the waking sequence.
+  The 49.749 and 199.2465 Hz left tones persist. A continuous right
+  component near 200.7 Hz failed all seven two-minute checks. Right members
+  near 50.5, 506, 602, 757 and 902 Hz were weak or variable. This arrangement
+  uses the left members alone as in the late listening passage. Do not
+  infer a persistent 1.5 Hz binaural pair from it.
+  A 16 Hz amplitude modulation models the flanks around 1.6 kHz.
+  The spectral bed uses separate left/right noise levels and band motion.
+  The optional musical swells approximate changing notes in the comparison
+  passage. Their role is unknown. The timed 110/220 Hz family is not a
+  permanent oscillator. Narrow 120 Hz and 15.7 kHz lines are omitted.
+  No narration, entry or return is synthesized. See focus23-testing-guide.md.
 sample_rate: 44100
 default_total: "10:00"
 output:
@@ -44,18 +27,247 @@ defaults:
 segments:
   - duration: hold
     groups:
-      - name: inherited_49hz_left_anchor_with_weak_right_candidate
-        level_db: 0.0
-        ear_levels_db: {left: 6.50, right: -6.50}
-        pairs: [{left: 49.7491, right: 50.4979}]
-      - name: persistent_199hz_left_with_uncertain_weak_right
-        level_db: -12.40
-        ear_levels_db: {left: 9.00, right: -9.00}
-        pairs: [{left: 199.2465, right: 200.7277}]
+      - name: inherited_49hz_left_anchor
+        level_db: -47
+        pairs: [{mono: 49.7491, ear: left}]
+      - name: persistent_199hz_left_only
+        level_db: -57
+        pairs: [{mono: 199.2465, ear: left}]
+      - name: left_398
+        level_db: -67
+        pairs: [{mono: 397.995, ear: left}]
+      - name: left_502
+        level_db: -66.4
+        pairs: [{mono: 501.992, ear: left}]
+      - name: left_598
+        level_db: -64.9
+        pairs: [{mono: 597.992, ear: left}]
+      - name: left_753
+        level_db: -63.6
+        pairs: [{mono: 752.987, ear: left}]
+      - name: left_898
+        level_db: -62.6
+        pairs: [{mono: 897.983, ear: left}]
+      - name: modulated_1600
+        # The tremolo's mean gain is 1/1.86. Compensate by +5.39 dB.
+        level_db: -58.91
+        pairs: [{mono: 1599.974, ear: left}]
+        tremolo: {rate_hz: 16.0, depth: 0.92473118}
     bed:
-      algorithm: fft
-      color: brown
-      level_db: 17.0
-      shape: {peak_hz: 110.0, rise_db_per_decade: 10.0, fall_db_per_decade: -38.0}
-      stereo: {mode: crossfade, lfo_period_s: 120.0, depth_db: 0.1}
+      level_db: 0
+      spectrum:
+        # Frequency in Hz and left/right power densities in dB/Hz.
+        density_db:
+          - [14, -95.7, -95.1]
+          - [21, -84.2, -82.0]
+          - [29, -75.5, -73.8]
+          - [40, -67.8, -66.3]
+          - [50, -61.8, -61.4]
+          - [59, -60.4, -58.6]
+          - [68, -58.6, -57.0]
+          - [80, -56.7, -55.6]
+          - [100, -57.2, -55.1]
+          - [120, -56.8, -55.5]
+          - [175, -58.6, -57.0]
+          - [220, -61.0, -59.4]
+          - [300, -65.5, -64.1]
+          - [400, -71.7, -70.6]
+          - [500, -78.3, -77.6]
+          - [543, -81.5, -80.4]
+          - [572, -81.5, -80.9]
+          - [591, -79.4, -80.1]
+          - [620, -89.5, -88.1]
+          - [640, -88.4, -87.1]
+          - [663, -80.6, -78.6]
+          - [688, -90.6, -90.2]
+          - [718, -90.9, -90.5]
+          - [744, -84.7, -84.5]
+          - [770, -89.9, -89.7]
+          - [820, -91.4, -91.2]
+          - [860, -91.8, -92.2]
+          - [885, -80.4, -83.0]
+          - [910, -90.3, -90.8]
+          - [950, -91.9, -92.5]
+          - [1000, -90.9, -91.4]
+          - [1170, -90.1, -90.5]
+          - [1380, -92.4, -92.5]
+          - [1700, -95.9, -96.4]
+          - [2000, -99.7, -99.6]
+          - [2450, -100.4, -101.4]
+          - [2890, -101.7, -102.3]
+          - [3100, -101.9, -102.5]
+          - [3300, -101.9, -102.6]
+          - [3800, -100.9, -101.7]
+          - [4420, -100.3, -101.3]
+          - [5000, -100.4, -101.6]
+          - [5600, -101.8, -103.1]
+          - [6200, -104.8, -105.9]
+          - [6700, -107.4, -108.4]
+          - [7200, -109.4, -110.4]
+          - [8200, -111.6, -112.2]
+          - [8800, -110.6, -110.4]
+          - [10300, -110.8, -111.5]
+          - [13100, -110.3, -111.3]
+          - [16100, -111.7, -112.3]
+          - [17500, -115.0, -115.3]
+        correlation_above_hz: 8000
+        correlation: 0.2
+        period_s: 120
+        # Low/high Hz, cycles per period, L/R sine amplitudes (dB), L/R phases (degrees).
+        motion:
+          - [260, 460, 12, 0.88, 0.77, 136, -129]
+          - [460, 960, 11, 0.61, 0.48, 166, 166]
+          - [460, 960, 12, 0.32, 0.84, -169, -103]
+          - [460, 960, 13, 0.29, 0.31, -2, 5]
+          - [460, 960, 14, 0.58, 0.21, 53, 119]
+          - [460, 960, 24, 0.21, 0.38, 71, 14]
+          - [460, 960, 25, 0.36, 0.26, 176, 148]
+          - [960, 2000, 11, 0.34, 0.53, 96, 151]
+          - [960, 2000, 12, 1.14, 0.64, -50, 26]
+          - [960, 2000, 13, 0.45, 0.45, 62, 83]
+          - [2000, 3000, 10, 0.44, 0.52, -1, -3]
+          - [2000, 3000, 11, 0.65, 0.58, 91, 95]
+          - [2000, 3000, 12, 0.79, 0.58, -42, -24]
+          - [2000, 3000, 13, 0.65, 0.7, 91, 90]
+          - [2000, 3000, 14, 0.59, 0.52, -6, -26]
+          - [2000, 3000, 24, 1.02, 1.56, -167, 26]
+          - [2000, 3000, 25, 0.73, 1.14, -105, 100]
+          - [2000, 3000, 26, 0.75, 0.55, -66, 24]
+          - [3000, 3600, 10, 0.35, 0.35, 89, -131]
+          - [3000, 3600, 11, 0.77, 0.81, 21, 135]
+          - [3000, 3600, 12, 4.92, 4.91, -44, 59]
+          - [3000, 3600, 13, 1.32, 1.14, 54, 152]
+          - [3000, 3600, 14, 0.56, 0.54, -17, 74]
+          - [3000, 3600, 23, 0.35, 0.26, 69, -83]
+          - [3000, 3600, 24, 1.19, 1.02, 11, -149]
+          - [3000, 3600, 25, 0.69, 0.73, 107, -45]
+          - [3600, 4000, 11, 0.32, 0.4, 46, 155]
+          - [3600, 4000, 12, 2.34, 2.33, -45, 60]
+          - [3600, 4000, 13, 0.71, 0.6, 66, 152]
+          - [3600, 4000, 14, 0.33, 0.23, -2, 79]
+          - [3600, 4000, 23, 0.45, 0.38, 86, -79]
+          - [3600, 4000, 24, 1.29, 1.22, 3, -152]
+          - [3600, 4000, 25, 0.81, 0.85, 105, -54]
+          - [3600, 4000, 36, 0.35, 0.3, 68, 17]
+          - [4000, 4600, 24, 1.01, 0.92, 2, -152]
+          - [4000, 4600, 25, 0.66, 0.65, 101, -61]
+          - [4600, 5200, 10, 0.23, 0.2, -66, 22]
+          - [4600, 5200, 11, 0.38, 0.35, -133, -48]
+          - [4600, 5200, 12, 1.98, 1.85, 135, -128]
+          - [4600, 5200, 13, 0.47, 0.52, -128, -15]
+          - [4600, 5200, 14, 0.2, 0.22, 154, -79]
+          - [4600, 5200, 23, 0.33, 0.27, 78, -75]
+          - [4600, 5200, 24, 0.87, 0.84, -7, -165]
+          - [4600, 5200, 25, 0.64, 0.65, 94, -61]
+          - [5200, 6000, 10, 0.4, 0.36, -61, 23]
+          - [5200, 6000, 11, 0.68, 0.66, -143, -53]
+          - [5200, 6000, 12, 3.85, 3.66, 135, -126]
+          - [5200, 6000, 13, 0.88, 0.86, -128, -19]
+          - [5200, 6000, 14, 0.37, 0.39, 145, -94]
+          - [5200, 6000, 24, 0.95, 0.85, -10, -168]
+          - [5200, 6000, 25, 0.67, 0.62, 89, -73]
+          - [6000, 7000, 10, 0.55, 0.46, -63, 26]
+          - [6000, 7000, 11, 0.9, 0.83, -146, -50]
+          - [6000, 7000, 12, 5.18, 4.82, 135, -125]
+          - [6000, 7000, 13, 1.22, 1.23, -127, -20]
+          - [6000, 7000, 14, 0.48, 0.5, 148, -95]
+          - [6000, 7000, 24, 0.58, 0.45, -12, -174]
+          - [7000, 7800, 11, 0.6, 0.56, -142, -54]
+          - [7000, 7800, 12, 3.31, 2.95, 138, -122]
+          - [7000, 7800, 13, 0.79, 0.68, -122, -15]
+          - [7000, 7800, 24, 1.0, 0.94, -175, 23]
+          - [7000, 7800, 25, 0.7, 0.7, -74, 132]
+          - [7800, 8800, 12, 0.58, 0.55, 148, -117]
+          - [7800, 8800, 24, 1.32, 1.16, -180, 23]
+          - [7800, 8800, 25, 0.96, 0.78, -81, 122]
+    tonal_swells:
+      enabled: true
+      level_db: 0
+      period_s: 60
+      # Window times in seconds: onset, full level, start of decay, silence.
+      # Peaks are left and right. A window extending past 60 s continues at 0 s.
+      events:
+        - window_s: [57, 63, 66, 69]
+          tones:
+            - {hz: 220.19, peaks_db: [-55.9, -44.8], right_phase_deg: -60}
+            - {hz: 221.12, peaks_db: [-51.4, -51.5], right_phase_deg: -146}
+            - {hz: 221.59, peaks_db: [-46.1, -50.3], right_phase_deg: -149}
+            - {hz: 996.25, peaks_db: [-65.6, -52.3], right_phase_deg: -51}
+        - window_s: [57.5, 67, 72, 79]
+          tones:
+            - {hz: 370.44, peaks_db: [-55.7, -53.1], right_phase_deg: -10}
+            - {hz: 374.27, peaks_db: [-57.2, -47.8], right_phase_deg: -97}
+            - {hz: 375.01, peaks_db: [-75.5, -50.9], right_phase_deg: 131}
+            - {hz: 367.3, peaks_db: [-62.5, -54.6], right_phase_deg: 86}
+            - {hz: 735.75, peaks_db: [-70.1, -65.3], right_phase_deg: 71}
+            - {hz: 737.8, peaks_db: [-72.4, -62.3], right_phase_deg: 49}
+        - window_s: [1, 3, 7, 13]
+          tones:
+            - {hz: 295.17, peaks_db: [-55.0, -60.8], right_phase_deg: 0}
+            - {hz: 1179.18, peaks_db: [-65.6, -59.4], right_phase_deg: 12}
+        - window_s: [5, 7, 8, 11]
+          tones:
+            - {hz: 245.84, peaks_db: [-59.4, -67.5], right_phase_deg: 31}
+            - {hz: 247.04, peaks_db: [-140.0, -43.3], right_phase_deg: 176}
+            - {hz: 248.47, peaks_db: [-140.0, -52.9], right_phase_deg: 153}
+            - {hz: 498.71, peaks_db: [-68.8, -66.7], right_phase_deg: 53}
+        - window_s: [6, 9, 15, 19]
+          tones:
+            - {hz: 332.34, peaks_db: [-57.5, -49.7], right_phase_deg: -169}
+            - {hz: 332.84, peaks_db: [-76.2, -54.6], right_phase_deg: -121}
+            - {hz: 495.4, peaks_db: [-73.1, -60.1], right_phase_deg: 59}
+        - window_s: [9.5, 12.5, 17, 20.5]
+          tones:
+            - {hz: 276.98, peaks_db: [-50.0, -46.3], right_phase_deg: 168}
+            - {hz: 277.55, peaks_db: [-46.4, -37.1], right_phase_deg: -113}
+            - {hz: 278.97, peaks_db: [-50.8, -45.9], right_phase_deg: -173}
+            - {hz: 557.1, peaks_db: [-70.2, -50.8], right_phase_deg: -13}
+            - {hz: 554.81, peaks_db: [-66.3, -60.8], right_phase_deg: -30}
+        - window_s: [16, 20, 25, 30]
+          tones:
+            - {hz: 294.05, peaks_db: [-60.7, -48.3], right_phase_deg: 53}
+            - {hz: 295.17, peaks_db: [-53.2, -50.3], right_phase_deg: 0}
+            - {hz: 295.56, peaks_db: [-54.3, -49.4], right_phase_deg: 61}
+            - {hz: 367.86, peaks_db: [-66.7, -60.3], right_phase_deg: 82}
+            - {hz: 437.03, peaks_db: [-50.1, -50.3], right_phase_deg: 108}
+            - {hz: 439.2, peaks_db: [-64.8, -49.4], right_phase_deg: -157}
+            - {hz: 439.64, peaks_db: [-55.4, -47.6], right_phase_deg: -155}
+            - {hz: 440.55, peaks_db: [-47.0, -51.4], right_phase_deg: -38}
+            - {hz: 443.28, peaks_db: [-48.9, -46.3], right_phase_deg: -7}
+        - window_s: [27, 31, 34, 41]
+          tones:
+            - {hz: 219.12, peaks_db: [-49.8, -66.8], right_phase_deg: -60}
+            - {hz: 221.12, peaks_db: [-51.0, -58.2], right_phase_deg: -146}
+            - {hz: 367.3, peaks_db: [-62.6, -57.5], right_phase_deg: 86}
+            - {hz: 370.44, peaks_db: [-50.4, -58.0], right_phase_deg: -10}
+            - {hz: 374.27, peaks_db: [-67.9, -49.8], right_phase_deg: -97}
+            - {hz: 375.01, peaks_db: [-81.7, -54.0], right_phase_deg: 131}
+        - window_s: [38, 42, 46, 50]
+          tones:
+            - {hz: 295.17, peaks_db: [-52.5, -56.8], right_phase_deg: 0}
+            - {hz: 221.12, peaks_db: [-53.8, -60.9], right_phase_deg: -146}
+            - {hz: 367.86, peaks_db: [-65.2, -63.5], right_phase_deg: 82}
+            - {hz: 735.75, peaks_db: [-74.6, -68.9], right_phase_deg: 71}
+        - window_s: [37, 40, 42, 45]
+          tones:
+            - {hz: 245.84, peaks_db: [-49.1, -52.9], right_phase_deg: 31}
+            - {hz: 494.74, peaks_db: [-56.9, -63.7], right_phase_deg: 14}
+            - {hz: 498.02, peaks_db: [-58.7, -87.5], right_phase_deg: 0}
+            - {hz: 498.71, peaks_db: [-58.1, -58.8], right_phase_deg: 53}
+        - window_s: [48, 52, 54, 58]
+          tones:
+            - {hz: 221.12, peaks_db: [-49.7, -80.9], right_phase_deg: -146}
+            - {hz: 494.74, peaks_db: [-61.2, -69.7], right_phase_deg: 14}
+            - {hz: 498.02, peaks_db: [-63.3, -140.0], right_phase_deg: 0}
+            - {hz: 498.71, peaks_db: [-61.2, -62.5], right_phase_deg: 53}
+        - window_s: [50, 58, 58.5, 61.5]
+          tones:
+            - {hz: 146.77, peaks_db: [-50.3, -52.7], right_phase_deg: 3}
+            - {hz: 147.6, peaks_db: [-45.8, -47.0], right_phase_deg: -2}
+            - {hz: 293.55, peaks_db: [-43.7, -43.9], right_phase_deg: -3}
+            - {hz: 295.17, peaks_db: [-44.1, -53.4], right_phase_deg: 0}
+            - {hz: 587.08, peaks_db: [-56.9, -57.9], right_phase_deg: -5}
+            - {hz: 590.29, peaks_db: [-64.7, -61.4], right_phase_deg: -5}
+            - {hz: 733.88, peaks_db: [-52.7, -55.2], right_phase_deg: -9}
+            - {hz: 880.64, peaks_db: [-57.7, -59.9], right_phase_deg: -11}
 emerge: false
