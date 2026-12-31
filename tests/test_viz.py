@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from farfield.render import render_session
 from farfield.session import load_session_dict
@@ -52,6 +53,33 @@ def test_spectrogram_band_covers_the_carriers():
     spec = payload["spectrogram"]
     assert spec["freq_min"] <= 200.0
     assert spec["freq_max"] >= 212.0
+
+
+@pytest.mark.parametrize("rate, high, mixed", [
+    (48000, 2349.31, False),
+    (44100, 2349.31, True),
+    (44100, 11983.335, False),
+])
+def test_spectrogram_includes_high_mono_carriers(rate, high, mixed):
+    pairs = [{"mono": high}]
+    if mixed:
+        pairs.append({"left": 200.0, "right": 204.0})
+    group = {"name": "A", "pairs": pairs, "harmonics": [1.0]}
+    session = load_session_dict({
+        **SHORT, "sample_rate": rate,
+        "segments": [{"duration": 1, "groups": [group]}],
+    })
+    payload = build_payload(session, resolve(session), render_session(session))
+    spec = payload["spectrogram"]
+    bins = np.linspace(spec["freq_min"], spec["freq_max"], spec["n_bins"])
+    assert bins[0] < high < bins[-1]
+    assert bins[1] - bins[0] == pytest.approx(1 / spec["window_s"])
+    for channel, low in (("left", 200.0), ("right", 204.0)):
+        raw = np.frombuffer(base64.b64decode(spec[channel]), dtype=np.uint8)
+        peaks = raw.reshape(spec["n_frames"], spec["n_bins"]).max(axis=0)
+        for carrier in ([low, high] if mixed else [high]):
+            assert bins[0] <= carrier <= bins[-1]
+            assert peaks[np.argmin(abs(bins - carrier))] > 220
 
 
 def test_spectrogram_frames_are_capped():
