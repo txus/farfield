@@ -257,6 +257,18 @@ def _build_parser() -> argparse.ArgumentParser:
     play.add_argument("--duration", help="size a hold, limit bed playback, or preview a fixed session")
     play.add_argument("--bed", action="store_true",
                       help="sustain one section until stopped, or for --duration")
+    feedback = play.add_mutually_exclusive_group()
+    feedback.add_argument("--feedback-demo", action="store_true",
+                          help="drive bed gain from synthetic EEG through libeeg")
+    feedback.add_argument("--muse", metavar="DEVICE",
+                          help="use a Muse S Athena Bluetooth identifier for experimental bed gain")
+    play.add_argument("--eeg-slot", type=int, default=0, choices=range(8),
+                      help="raw input slot for feedback (default 0)")
+    from farfield.eeg import FEATURES
+    play.add_argument("--eeg-feature", choices=FEATURES,
+                      help="gain input (default rms). Band power uses a personal baseline")
+    play.add_argument("--baseline-windows", type=int,
+                      help="clean one-second windows for baseline (bands default 4, rms 0)")
     play.add_argument("--seed", type=int, default=0)
     play.add_argument("--volume", type=float, default=0.2, help="linear gain from 0 to 1 (default 0.2)")
 
@@ -325,7 +337,9 @@ def main(argv: list[str] | None = None) -> int:
             from farfield.playback import play
 
             play(session, seed=args.seed, duration=total, volume=args.volume,
-                 bed=bed, segment=args.segment)
+                 bed=bed, segment=args.segment, muse=args.muse,
+                 feedback_demo=args.feedback_demo, eeg_slot=args.eeg_slot,
+                 eeg_feature=args.eeg_feature, baseline_windows=args.baseline_windows)
             return 0
 
         if total is not None:

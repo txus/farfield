@@ -15,6 +15,18 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.17.1
+      - uses: actions/checkout@v4
+        with:
+          repository: kybos-science/libeeg
+          ref: ba206ce8b7d2df4348d2f571398a8d003de2b5ca
+          persist-credentials: false
+          path: .zig-cache/libeeg
+      - name: Build optional EEG driver for replay tests
+        working-directory: .zig-cache/libeeg
+        run: |
+          test -f include/eeg_analysis.h
+          zig build -Dshared=true -Doptimize=ReleaseFast
+          echo "LIBEEG_LIBRARY=$PWD/zig-out/lib/libeeg.so" >> "$GITHUB_ENV"
       # Exercise the editable build from a clean checkout.
       - run: uv run python -c "from farfield import native; assert native.available()"
       # Serial on purpose: each acceptance test holds a full-session render

@@ -1,4 +1,5 @@
 const std = @import("std");
+const gain_control = @import("gain.zig");
 const tone = @import("tone.zig");
 const noise = @import("noise.zig");
 const alloc = std.heap.page_allocator;
@@ -12,6 +13,7 @@ const Stream = struct {
     bed: bool,
     stopping: bool = false,
     envelope: f64 = 0,
+    gain_control_state: gain_control.Scheduler = .{},
     tones: []tone.Tone,
     states: []noise.State,
 
@@ -46,6 +48,7 @@ const Stream = struct {
             for (self.tones) |*t| tone.mixBed(t, @floatFromInt(self.rate), self.cursor, output);
             for (self.states) |*s| s.mixBed(self.cursor, output);
             self.fadeBed(output);
+            self.gain_control_state.apply(self.cursor, output);
         } else {
             for (self.tones) |*t| tone.mix(t, @floatFromInt(self.rate), self.cursor, output);
             for (self.states) |*s| s.mix(self.cursor, output);
@@ -133,8 +136,18 @@ export fn ff_set_hold(s: *Stream, frames: u64) bool {
     return true;
 }
 
+export fn ff_schedule_gain(s: *Stream, frame: u64, target: f64, duration: u64) c_int {
+    if (!s.bed or s.stopping or (s.total != 0 and s.cursor == s.total)) return @backingInt(gain_control.Status.inactive);
+    return @backingInt(s.gain_control_state.schedule(s.cursor, s.total, frame, target, duration));
+}
+
+export fn ff_cancel_gain(s: *Stream) void {
+    if (s.bed) s.gain_control_state.cancel(s.cursor);
+}
+
 export fn ff_stop(s: *Stream) void {
     if (!s.bed or s.stopping) return;
+    ff_cancel_gain(s);
     s.stopping = true;
     const stop = s.cursor +| s.fadeFrames();
     if (s.total == 0 or s.total > stop) s.total = stop;
@@ -230,4 +243,56 @@ test "linked stereo peak, clamped clip edges, nonfinite rejection" {
     try std.testing.expectEqual(Frame{ 0, 0 }, buf[2]);
     buf[0][0] = std.math.nan(f64);
     try std.testing.expect(!ff_master(&buf, buf.len, 1, 0));
+}
+
+test "bed gain preserves sample positions across float32 slices, tiny reads and stop" {
+    const expect = std.testing.expectEqual;
+    var tones: [1]tone.Tone = @splat(std.mem.zeroes(tone.Tone));
+    // Exact, constant signal lets us observe only the gain and stop envelopes.
+    tones[0].phase = std.math.pi / 2.0;
+    tones[0].length = 1;
+    tones[0].left = 1;
+    tones[0].right = -0.5;
+    const initial = Stream{ .rate = 1000, .bed = true, .total = 0, .tones = &tones, .states = &.{}, .envelope = 1 };
+    var s = initial;
+    var untouched: [1030]Frame = undefined;
+    try expect(untouched.len, ff_read(&s, &untouched, untouched.len));
+    for (untouched) |pair| try expect(Frame{ 1, -0.5 }, pair);
+
+    s = initial;
+    try expect(0, ff_schedule_gain(&s, 510, 0, 8));
+    try expect(0, ff_schedule_gain(&s, 514, 1, 4));
+    var other = s;
+    var floats: [1030][2]f32 = undefined;
+    try expect(floats.len, ff_read_f32(&s, &floats, floats.len));
+    try expect([2]f32{ 0.75, -0.375 }, floats[512]);
+    try expect([2]f32{ 0.5, -0.25 }, floats[514]);
+    try expect([2]f32{ 1, -0.5 }, floats[518]);
+    for (floats) |pair| {
+        var one: [1]Frame = undefined;
+        try expect(1, ff_read(&other, &one, 1));
+        try expect(Frame{ pair[0], pair[1] }, one[0]);
+    }
+
+    s = initial;
+    try expect(0, ff_schedule_gain(&s, 0, 0, 8));
+    try expect(0, ff_schedule_gain(&s, 5, 1, 1));
+    try expect(4, ff_read(&s, &untouched, 4));
+    ff_stop(&s);
+    try expect(1, ff_schedule_gain(&s, 4, 1, 1));
+    var baseline = initial;
+    baseline.cursor = s.cursor;
+    ff_stop(&baseline);
+    var released: [30]Frame = undefined;
+    try expect(30, ff_read(&baseline, &released, 30));
+    try expect(30, ff_read(&s, &untouched, 30));
+    for (released, untouched[0..30]) |ref, actual| try expect(Frame{ ref[0] * 0.5, ref[1] * 0.5 }, actual);
+
+    s = initial;
+    s.bed = false;
+    try expect(1, ff_schedule_gain(&s, 0, 0, 1));
+}
+
+comptime {
+    _ = @import("strategy.zig");
 }
