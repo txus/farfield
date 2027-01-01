@@ -9,12 +9,20 @@ from .session import TextureSpec, validate_lfsr_bed
 from .timeline import Timeline
 
 
-def noises(timeline: Timeline) -> np.ndarray:
+def noises(timeline: Timeline) -> tuple[np.ndarray, bytes]:
     rows = []
+    bands = []
     for layer in (*timeline.pink_layers, *timeline.texture_layers):
         spec = layer.spec
         if not isinstance(spec, TextureSpec) and spec.spectrum is not None:
             continue
+        if not isinstance(spec, TextureSpec) and spec.stereo_mode == "independent":
+            if len(spec.correlated_bands) > 65536:
+                raise ValueError("Too many correlated noise bands")
+            for lo, hi, fraction, polarity in spec.correlated_bands:
+                if hi > timeline.sample_rate / 2:
+                    raise ValueError("correlated_bands must be below Nyquist")
+                bands.append((lo, hi, fraction * polarity))
         n = layer.n_samples
         a, b = min(n, layer.fade_in_samples), min(n, layer.fade_out_samples)
         if a + b > n:
@@ -26,7 +34,7 @@ def noises(timeline: Timeline) -> np.ndarray:
             spec.surf_rate_hz or 0, spec.surf_depth, radians(spec.surf_phase_deg),
             *_stereo(spec),
         ])
-    return np.asarray(rows, dtype=np.float64).reshape(-1, 24)
+    return np.asarray(rows, dtype=np.float64).reshape(-1, 24), np.asarray(bands, dtype="<f8").tobytes()
 
 
 def _source(spec):
@@ -44,7 +52,7 @@ def _source(spec):
         raise ValueError(f"Unknown noise algorithm {spec.algorithm!r}")
     shape = spec.shape
     return (
-        ("pan", "static", "crossfade").index(spec.stereo_mode),
+        4 if spec.stereo_mode == "independent" else ("pan", "static", "crossfade").index(spec.stereo_mode),
         spec.algorithm == "lfsr", spec.resolved_slope(),
         shape.peak_hz if shape else 0,
         shape.rise_db_per_decade if shape else 0,
@@ -54,6 +62,8 @@ def _source(spec):
 
 
 def _stereo(spec):
+    if not isinstance(spec, TextureSpec) and spec.stereo_mode == "independent":
+        return (1, spec.interaural_level_db, 0, 0, 0, len(spec.correlated_bands), 0)
     if isinstance(spec, TextureSpec):
         return (
             spec.pan_period_s, spec.pan_ild_amplitude_db, radians(spec.pan_phase_deg),

@@ -5,7 +5,8 @@ from pathlib import Path
 
 import numpy as np
 
-from farfield.render import _edge_fade, db_to_gain, render_timeline, write_wav
+from farfield.native import _library, _path
+from farfield.render import db_to_gain, render_timeline, write_wav
 from farfield.session import PairSpec, load_session
 from farfield.timeline import resolve
 
@@ -35,10 +36,17 @@ def variants(session, seed=90210):
         settings.update({"right-muted": 0.0, "right-minus24": db_to_gain(-24.0)})
     else:
         settings["right-minus18"] = db_to_gain(-18.0)
+    fade = max(0, round(session.sample_rate * session.edge_fade_s))
+    master = _library(_path()).ff_master
+    # Master only the difference at the same gain. Leave the other ear bit-identical.
+    delta = np.zeros_like(mix)
+    delta[:, 1] = right
+    if not master(mix.ctypes.data, len(mix), db_to_gain(session.peak_dbfs), fade):
+        raise ValueError("Invalid baseline")
+    if not master(delta.ctypes.data, len(delta), float(np.max(np.abs(right))) * scale, fade):
+        raise ValueError("Invalid right-ear probe")
     for name, factor in settings.items():
-        trial = mix.copy()
-        trial[:, 1] += (factor - baseline) * right
-        audio = _edge_fade(trial * scale, session.sample_rate, session.edge_fade_s)
+        audio = mix + (factor - baseline) * delta
         if not np.isfinite(audio).all() or np.max(np.abs(audio)) >= 1:
             raise ValueError(f"{name} exceeds the common output range")
         yield name, audio

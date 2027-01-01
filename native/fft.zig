@@ -28,4 +28,3 @@ pub fn phase(seed: *u64, roots: []const Pair) Pair {
     const p = roots[z & (roots.len - 1)];
     return if ((z & roots.len) != 0) -p else p;
 }
-

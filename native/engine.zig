@@ -1,6 +1,7 @@
 const std = @import("std");
 const gain_control = @import("gain.zig");
 const tone = @import("tone.zig");
+const tables = @import("tables.zig");
 const noise = @import("noise.zig");
 const alloc = std.heap.page_allocator;
 const Frame = [2]f64;
@@ -16,6 +17,7 @@ const Stream = struct {
     gain_control_state: gain_control.Scheduler = .{},
     tones: []tone.Tone,
     states: []noise.State,
+    extra: []tables.Layer = &.{},
 
     fn count(self: *const Stream, frames: usize) usize {
         const end = if (self.total == 0) std.math.maxInt(u64) else self.total;
@@ -47,11 +49,13 @@ const Stream = struct {
         if (self.bed) {
             for (self.tones) |*t| tone.mixBed(t, @floatFromInt(self.rate), self.cursor, output);
             for (self.states) |*s| s.mixBed(self.cursor, output);
+            for (self.extra) |*s| s.mix(self.cursor, output, true);
             self.fadeBed(output);
             self.gain_control_state.apply(self.cursor, output);
         } else {
             for (self.tones) |*t| tone.mix(t, @floatFromInt(self.rate), self.cursor, output);
             for (self.states) |*s| s.mix(self.cursor, output);
+            for (self.extra) |*s| s.mix(self.cursor, output, false);
         }
         self.cursor += output.len;
     }
@@ -66,6 +70,7 @@ fn take(comptime T: type, buf: *[]const u8) T {
 }
 
 fn records(comptime T: type, buf: *[]const u8, count: usize) ![]T {
+    if (count > buf.len / @sizeOf(T)) return error.Invalid;
     const result = try alloc.alloc(T, count);
     errdefer alloc.free(result);
     for (result) |*item| {
@@ -89,29 +94,55 @@ fn open(plan: []const u8, seed: u64, bed: bool) !*Stream {
     const total = take(u64, &buf);
     if (rate == 0 or rate > 384000 or total == 0 or total > 1 << 52 or nt > 65536 or nn > 128)
         return error.Invalid;
-    if (buf.len != nt * @sizeOf(tone.Tone) + nn * @sizeOf(noise.Noise)) return error.Invalid;
+    if (buf.len < nt * @sizeOf(tone.Tone) + nn * @sizeOf(noise.Noise)) return error.Invalid;
     const tones = try records(tone.Tone, &buf, nt);
     errdefer alloc.free(tones);
-    const beds = try records(noise.Noise, &buf, nn);
-    defer alloc.free(beds);
+    const all = try records(noise.Noise, &buf, nn);
+    defer alloc.free(all);
+    var standard: usize = 0;
+    while (standard < nn and all[standard].mode < tables.spectral) standard += 1;
+    const beds = all[0..standard];
+    for (all[standard..]) |n| if (!tables.valid(n, @floatFromInt(rate), total)) return error.Invalid;
     for (tones) |*t| if (!tone.valid(t, @floatFromInt(rate), total)) return error.Invalid;
-    for (beds) |*n| if (!noise.valid(n, @floatFromInt(rate), total)) return error.Invalid;
+    // Optional tails follow the fixed rows in layer order. Validate lengths
+    // and all frequency ranges before allocating any FFT state.
+    var offsets: [129]usize = undefined;
+    offsets[0] = 0;
+    for (beds, 0..) |*n, i| {
+        if (!noise.valid(n, @floatFromInt(rate), total)) return error.Invalid;
+        const count: usize = if (n.mode == noise.independent) @intFromFloat(n.hi) else 0;
+        offsets[i + 1] = offsets[i] + count;
+    }
+    const bands = try records(noise.Band, &buf, offsets[standard]);
+    defer alloc.free(bands);
+    for (0..standard) |i| {
+        if (!noise.validBands(bands[offsets[i]..offsets[i + 1]], @floatFromInt(rate))) return error.Invalid;
+    }
     if (bed) {
         if (nt == 0 and nn == 0) return error.Invalid;
         const length: f64 = @floatFromInt(total);
         for (tones) |t| if (t.start != 0 or t.length != length or t.attack != 0 or t.release != 0) return error.Invalid;
-        for (beds) |n| if (n.start != 0 or n.length != length or n.fade_in != 0 or n.fade_out != 0) return error.Invalid;
+        for (all) |n| if (n.start != 0 or n.length != length or n.fade_in != 0 or n.fade_out != 0) return error.Invalid;
     }
-    const states = try alloc.alloc(noise.State, nn);
+    const extra = try alloc.alloc(tables.Layer, nn - standard);
+    errdefer alloc.free(extra);
+    var built: usize = 0;
+    errdefer for (extra[0..built]) |*table| table.deinit();
+    for (extra, all[standard..], 0..) |*table, n, i| {
+        table.* = try tables.Layer.init(n, @floatFromInt(rate), seed +% standard +% i, &buf, records);
+        built += 1;
+    }
+    if (buf.len != 0) return error.Invalid;
+    const states = try alloc.alloc(noise.State, standard);
     errdefer alloc.free(states);
     var initialized: usize = 0;
     errdefer for (states[0..initialized]) |*state| state.deinit(alloc);
     for (states, beds, 0..) |*s, *n, i| {
-        s.* = try noise.State.init(alloc, n, @floatFromInt(rate), seed +% i);
+        s.* = try noise.State.initBands(alloc, n, @floatFromInt(rate), seed +% i, bands[offsets[i]..offsets[i + 1]]);
         initialized += 1;
     }
     const stream = try alloc.create(Stream);
-    stream.* = .{ .rate = rate, .total = if (bed) 0 else total, .bed = bed, .tones = tones, .states = states };
+    stream.* = .{ .rate = rate, .total = if (bed) 0 else total, .bed = bed, .tones = tones, .states = states, .extra = extra };
     return stream;
 }
 
@@ -157,6 +188,8 @@ export fn ff_close(handle: ?*Stream) void {
     const s = handle orelse return;
     for (s.states) |*state| state.deinit(alloc);
     alloc.free(s.states);
+    for (s.extra) |*table| table.deinit();
+    alloc.free(s.extra);
     alloc.free(s.tones);
     alloc.destroy(s);
 }
