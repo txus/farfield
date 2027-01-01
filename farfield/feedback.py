@@ -31,10 +31,11 @@ class Decision:
     last: Sample | None
 
 
-class Feedback:
-    """Map a scalar feature to attenuation on the bed's serialized synthesis worker."""
+class GainController:
+    """Apply local or externally measured features on the synthesis worker."""
 
-    def __init__(self, bed: BedStream, config=Config(), *, decoder=None):
+    def __init__(self, bed: BedStream, config: Config, *, on_decision=None):
+        self._on_decision = on_decision
         if config.feature not in FEATURES:
             raise ValueError("Unknown EEG feature")
         if not all(math.isfinite(x) and x > 0 for x in
@@ -42,25 +43,11 @@ class Feedback:
             raise ValueError("Invalid feedback timing or gain scale")
         if not 0 <= config.max_attenuation <= 1:
             raise ValueError("Invalid maximum attenuation")
-        self.decoder = Athena() if decoder is None else decoder
-        if config.feature != "rms" and (config.window < self.decoder.nominal_hz or config.baseline_windows < 2):
-            raise ValueError("Band feedback requires spectral windows and calibration")
         self.bed, self.config = bed, config
         self.ramp = max(1, round(config.ramp_seconds * bed.sample_rate))
-        self.analyzer = Analyzer(self.decoder, slot=config.slot, window=config.window,
-                                 baseline_windows=config.baseline_windows,
-                                 stale_ns=round(config.stale_seconds * 1e9))
         self.decisions = deque(maxlen=256)
-        self.latest = None
         self._id = self.window_count = 0
         self._target = 1.0
-
-    @property
-    def sample_count(self):
-        return self.analyzer.samples
-
-    def close(self):
-        self.analyzer.close()
 
     def _apply(self, gain, reason, features=None):
         frame = self.bed.position
@@ -72,6 +59,36 @@ class Feedback:
         self.decisions.append(Decision(self._id, frame, gain, reason,
                                        features.first if features else None,
                                        features.last if features else None))
+        if self._on_decision is not None:
+            self._on_decision(self.decisions[-1])
+
+    def neutral(self, reason):
+        self._apply(1.0, reason)
+
+    def apply_window(self, value, *, normalized, features=None):
+        scale = self.config.full_scale_z if normalized else self.config.full_scale_rms
+        self._apply(feature_gain(value, scale, self.config.max_attenuation), "window", features)
+
+
+class Feedback(GainController):
+    """Analyze local device notifications with libeeg."""
+
+    def __init__(self, bed: BedStream, config=Config(), *, decoder=None, on_decision=None):
+        super().__init__(bed, config, on_decision=on_decision)
+        self.latest = None
+        self.decoder = Athena() if decoder is None else decoder
+        if config.feature != "rms" and (config.window < self.decoder.nominal_hz or config.baseline_windows < 2):
+            raise ValueError("Band feedback requires spectral windows and calibration")
+        self.analyzer = Analyzer(self.decoder, slot=config.slot, window=config.window,
+                                 baseline_windows=config.baseline_windows,
+                                 stale_ns=round(config.stale_seconds * 1e9))
+
+    @property
+    def sample_count(self):
+        return self.analyzer.samples
+
+    def close(self):
+        self.analyzer.close()
 
     def reset(self, reason):
         self.analyzer.reset(recalibrate=True)
@@ -100,10 +117,9 @@ class Feedback:
                 if not f.deviation[index]:
                     self._apply(1.0, "constant baseline", f)
                     continue
-                value, scale = f.z[index], self.config.full_scale_z
-            else:
-                value, scale = f.values[index], self.config.full_scale_rms
-            self._apply(feature_gain(value, scale, self.config.max_attenuation), "window", f)
+            normalized = bool(self.config.baseline_windows)
+            self.apply_window(f.z[index] if normalized else f.values[index],
+                              normalized=normalized, features=f)
 
 
 def demo_packet(index, feature="rms"):

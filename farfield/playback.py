@@ -54,12 +54,14 @@ def _terminal_commands():
             yield line.decode(errors="replace")
 
 
-def _adjust(stream, command):
+def _adjust(stream, command, markers=None):
     command = command.strip().lower()
     if not command:
         return
     if command == "stop":
         stream.stop()
+        if markers is not None:
+            markers.emit("stop", frame=stream.position, reason="terminal")
         return
     try:
         seconds = None if command == "forever" else parse_duration(command)
@@ -69,6 +71,8 @@ def _adjust(stream, command):
     except ValueError as exc:
         print(f"Hold unchanged: {exc}", file=sys.stderr)
         return
+    if markers is not None:
+        markers.emit("hold", frame=stream.position, end_frame=stream.total_samples)
     remaining = "until stopped" if seconds is None else f"for another {seconds:g}s"
     print(f"Holding {remaining}.", flush=True)
 
@@ -103,7 +107,7 @@ def _blocks(stream, total, size, volume, *, bed=False):
         start += n
 
 
-def _output(sd, stream, total, volume, *, bed=False, feedback=None):
+def _output(sd, stream, total, volume, *, bed=False, feedback=None, markers=None):
     # About 200 ms of audio ahead. The PortAudio thread only consumes
     # ready blocks and never waits on synthesis, disk or a Python queue lock.
     size = max(2, round(stream.sample_rate * 0.05))
@@ -163,28 +167,39 @@ def _output(sd, stream, total, volume, *, bed=False, feedback=None):
                     if command:
                         if command.strip().lower() == "stop":
                             feedback = None
-                        _adjust(stream, command)
+                        _adjust(stream, command, markers)
                     fill()
                 time.sleep(0.01)
         except KeyboardInterrupt:
             stopping = True
+            if markers is not None:
+                markers.emit("stop", frame=stream.position, reason="interrupt")
             while device.active:
                 time.sleep(0.01)
     if not finished:
         raise RuntimeError("Audio device stopped unexpectedly")
+    if markers is not None:
+        markers.emit("playback_end", frame=stream.position, underruns=underruns)
     if underruns:
         print(f"Playback reported {underruns} underruns", file=sys.stderr)
 
 
 def play(session: Session, *, seed=0, duration=None, volume=0.2, bed=False, segment=None,
-         muse=None, feedback_demo=False, eeg_slot=0, eeg_feature=None, baseline_windows=None):
+         muse=None, feedback_demo=False, eeg_slot=None, eeg_feature=None, baseline_windows=None,
+         lsl=False, lsl_session=None, lsl_input=None):
     """Stream a session, preview or adjustable standalone bed through stereo output."""
-    if (muse is not None or feedback_demo) and not bed:
+    if lsl_session is not None and not lsl:
+        raise ValueError("--lsl-session requires --lsl")
+    inputs = sum((muse is not None, feedback_demo, lsl_input is not None))
+    if inputs and not bed:
         raise ValueError("Feedback requires --bed")
-    if muse is not None and (not muse.strip() or feedback_demo):
-        raise ValueError("Select exactly one Muse identifier or demo")
-    if (eeg_slot or eeg_feature or baseline_windows is not None) and not (muse or feedback_demo):
-        raise ValueError("EEG options require --muse or --feedback-demo")
+    if inputs > 1 or (muse is not None and not muse.strip()):
+        raise ValueError("Select exactly one Muse identifier, demo or LSL input")
+    if not inputs and (eeg_slot is not None or eeg_feature or baseline_windows is not None):
+        raise ValueError("EEG options require --muse, --feedback-demo or --lsl-input")
+    if lsl_input is not None and (eeg_slot is not None or baseline_windows is not None):
+        raise ValueError("Set the slot and calibration on the libeeg LSL publisher")
+    eeg_slot = eeg_slot or 0
     eeg_feature = eeg_feature or "rms"
     if baseline_windows is None:
         baseline_windows = 0 if eeg_feature == "rms" else 4
@@ -208,14 +223,35 @@ def play(session: Session, *, seed=0, duration=None, volume=0.2, bed=False, segm
         if total is not None and total <= 0:
             raise ValueError("Playback duration must be at least one frame")
         length = "until stopped" if total is None else f"for {total / stream.sample_rate:g}s"
-        mode = " bed" if bed else ""
-        print(f"Playing {session.name}{mode} at {stream.sample_rate} Hz "
+        suffix = " bed" if bed else ""
+        print(f"Playing {session.name}{suffix} at {stream.sample_rate} Hz "
               f"{length}. Press Ctrl-C to stop.", flush=True)
+        markers = None
+        if lsl:
+            from .lsl import Markers
+
+            markers = stack.enter_context(Markers(lsl_session if lsl_session is not None else lsl_input))
+            print(f"LSL Kybos.Farfield session {markers.session}. Waiting up to 5s for a receiver.",
+                  flush=True)
+            if not markers.outlet.wait_for_consumers(5):
+                print("No LSL receiver yet. Earlier markers will be missed.", file=sys.stderr)
         control = None
-        if muse or feedback_demo:
+        mode = None
+        observer = markers.decision if markers else None
+        if lsl_input is not None:
+            from .lsl import FeatureInput
+
+            mode = "lsl"
+            control = stack.enter_context(
+                FeatureInput(stream, lsl_input, eeg_feature, on_decision=observer)
+            )
+            print(f"LSL {eeg_feature} feedback from {control.source_id}, slot {control.slot}, "
+                  f"synthetic={control.synthetic}.", flush=True)
+        elif muse or feedback_demo:
             from .feedback import Config, Feedback, Replay
-            feedback = Feedback(stream, Config(slot=eeg_slot, feature=eeg_feature,
-                                               baseline_windows=baseline_windows))
+            mode = "demo" if feedback_demo else "muse"
+            config = Config(slot=eeg_slot, feature=eeg_feature, baseline_windows=baseline_windows)
+            feedback = Feedback(stream, config, on_decision=observer)
             stack.callback(feedback.close)
             if feedback_demo:
                 control = Replay(feedback)
@@ -225,8 +261,15 @@ def play(session: Session, *, seed=0, duration=None, volume=0.2, bed=False, segm
             print(f"Experimental {eeg_feature} feedback on slot {eeg_slot} "
                   f"({feedback.analyzer.label}). Waiting for a clean window.", flush=True)
         try:
-            _output(sd, stream, total, volume, bed=bed, feedback=control)
-            if control is not None:
+            if markers is not None:
+                markers.emit("playback_start", frame=stream.position, sample_rate=stream.sample_rate,
+                             bed=bed, segment=segment, end_frame=total, seed=seed, volume=volume,
+                             feedback=mode, input_session=lsl_input,
+                             feature=eeg_feature if control else None)
+            _output(sd, stream, total, volume, bed=bed, feedback=control, markers=markers)
+            if lsl_input is not None:
+                print(f"Feedback accepted {control.feedback.window_count} LSL windows.", flush=True)
+            elif control is not None:
                 print(f"Feedback processed {feedback.sample_count} EEG frames "
                       f"and {feedback.window_count} complete windows.", flush=True)
         except sd.PortAudioError as exc:

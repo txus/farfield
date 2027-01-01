@@ -80,6 +80,14 @@ uv run farfield compile presets/focus-10.yaml -o focus-10.ffpl
 See the [native guide](docs/native.md) for the Python API, cross-compilation
 and [benchmarks](docs/engine-benchmarks.md).
 
+## Lab Streaming Layer
+
+Use `--lsl` with `farfield play` to stream optional playback and feedback
+markers to LabRecorder alongside other lab streams. With `--bed`, use
+`--lsl-input SESSION` to follow an existing libeeg publisher without
+opening a second headset connection. See the [LSL setup
+and timing guide](docs/lsl.md) for recording and event fields.
+
 ## Experimental EEG neurofeedback
 
 A live sound bed can respond to one EEG measurement at a time. For

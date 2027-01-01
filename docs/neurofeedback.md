@@ -23,7 +23,7 @@ The default slot is zero. Labels come from the driver profile and need confirmat
 
 ## Responsibility of each library
 
-- **libeeg** owns packet continuity, input quality, RMS, integrated band powers and personal normalization. Its [feature interface](https://github.com/kybos-science/libeeg/blob/ba206ce8b7d2df4348d2f571398a8d003de2b5ca/include/eeg_analysis.h) returns clean windows or quality events. It reports a separate rolling summary over up to eight consecutive clean windows. The session reference freezes after calibration. It is cleared on a new acquisition epoch or incompatible slot layout and never written to disk.
+- **libeeg** owns packet continuity, input quality, RMS, integrated band powers and personal normalization. Its [feature interface](https://github.com/kybos-science/libeeg/blob/40ace28d27d1f792f56d6edab103bd933e4dc3e8/include/eeg_analysis.h) returns clean windows or quality events. It reports a separate rolling summary over up to eight consecutive clean windows. The session reference freezes after calibration. It is cleared on a new acquisition epoch or incompatible slot layout and never written to disk.
 - **Farfield** chooses the feature and decides how to respond. [Feedback](../farfield/feedback.py) calls the [native gain policy](../native/strategy.zig) and schedules a 150 ms stereo ramp. A quality failure, stale input, disconnect or unusable baseline restores unity. The policy leaves frequency, phase and the noise generator untouched.
 - **The desktop host** queues up to 64 notifications. The synthesis worker feeds whole messages through [the binding](../farfield/eeg.py) and calls the timeout check even during silence. The device callback only consumes buffered stereo audio. The controller retains the last 256 decisions with gain, reason, target frame and sample references in memory.
 
@@ -35,7 +35,7 @@ The native analyzer checks clipping, abrupt steps, flat or excessive variation, 
 
 ## Verification
 
-With the environment variable above, run `uv run pytest -q`, `zig build test` and `uv run python -m scripts.benchmark_feedback`. The latter times synthetic input through decoding, feature extraction, policy and 50 ms audio blocks, excluding the radio and audio device. CI uses [libeeg ba206ce](https://github.com/kybos-science/libeeg/commit/ba206ce8b7d2df4348d2f571398a8d003de2b5ca). Use that exact revision for a reproducible local build.
+With the environment variable above, run `uv run pytest -q`, `zig build test` and `uv run python -m scripts.benchmark_feedback`. The latter times synthetic input through decoding, feature extraction, policy and 50 ms audio blocks, excluding the radio and audio device. CI uses [libeeg 40ace28](https://github.com/kybos-science/libeeg/commit/40ace28d27d1f792f56d6edab103bd933e4dc3e8). Use that exact revision for a reproducible local build.
 
 ## Remaining requirements for a mobile host
 
@@ -57,7 +57,7 @@ There are two distinct guarantees. We can retain every delivered sample or repor
 | Farfield Zig engine | Consume scheduled parameter ramps on the stream clock | BLE, EEG units and models |
 | Audio host | Serialize controls with generation, buffer output, record consumed frames, route and presentation estimates | Allocation, locking or BLE work in the audio callback |
 
-Use the [libeeg C interface](https://github.com/kybos-science/libeeg/blob/ba206ce8b7d2df4348d2f571398a8d003de2b5ca/include/eeg_analysis.h) from Swift and Python. Keep protocol code in libeeg. Python is useful for comparisons and recorded replay. An installed iOS app should only need the native libraries and compiled FFBD data. Preserve existing FFPL and FFBD v1 playback when no control events are supplied.
+Use the [libeeg C interface](https://github.com/kybos-science/libeeg/blob/40ace28d27d1f792f56d6edab103bd933e4dc3e8/include/eeg_analysis.h) from Swift and Python. Keep protocol code in libeeg. Python is useful for comparisons and recorded replay. An installed iOS app should only need the native libraries and compiled FFBD data. Preserve existing FFPL and FFBD v1 playback when no control events are supplied.
 
 ## Transport and evidence
 
