@@ -19,6 +19,9 @@ PRESET_DIR = Path(__file__).resolve().parent.parent / "presets"
 BEST_EFFORT = [
     "focus-11-gamma-pink",
     "focus-11-gamma-theta-pink",
+    "focus-11-original-human-plus",
+    "focus-11-synccreation-1-0",
+    "focus-11-synccreation-2-0",
     "focus-11-older-flac",
     "focus-21-gaia",
     "focus-21-gv",

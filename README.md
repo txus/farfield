@@ -32,7 +32,7 @@ file you can edit and measure with the same tools we used to build it.
   modulation depths and layer timelines from any stereo recording — it's
   how the measured presets were made, and how the test suite verifies
   every render against its numbers.
-- **30 bundled presets** (in [`presets/`](presets/)) in five provenance
+- **Bundled presets** (in [`presets/`](presets/)) in five provenance
   groups, strongest first:
   measured from the original tapes, measured from the MSS remasters, from
   the patents, best-effort reconstructions, and original designs. The
@@ -196,6 +196,17 @@ and omissions. Tests check the generated signals against selected frequency
 landmarks. The recordings were unavailable for independent listening or
 full mix comparisons. The numbers identify passages in particular editions
 and make no prediction about a listener’s state.
+
+## Focus 11 editions
+
+Three four-minute best-effort holds supplement the earlier examples.
+[Original Human Plus](docs/tape-analysis/focus11-original-human-plus.md)
+uses three ear-specific pairs and a moving background. Compare
+[SyncCreation 1.0](presets/focus-11-synccreation-1-0.yaml) with
+[SyncCreation 2.0](presets/focus-11-synccreation-2-0.yaml) for two
+different sets of shared pitches. Only the 2.0 hold includes three
+groups with 40 Hz flanks. The [edition comparison](docs/tape-analysis/focus11-synccreation.md)
+explains the evidence and the limits of the models.
 
 ## Roadmap
 
