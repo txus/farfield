@@ -1,17 +1,17 @@
 # 🌌 farfield
 
-[![tests](https://github.com/txus/farfield/actions/workflows/test.yml/badge.svg)](https://github.com/txus/farfield/actions/workflows/test.yml)
+[![tests](https://github.com/kybos-science/farfield/actions/workflows/test.yml/badge.svg)](https://github.com/kybos-science/farfield/actions/workflows/test.yml)
 
-Mind awake, body asleep — binaural-beat synthesis and analysis engine.
+Mind awake, body asleep.
 
-An open-source engine for the territory Robert Monroe mapped — from his
-expired patents and our own spectral analysis of the classic gateway-era
-programs.
+Farfield is an open-source engine for binaural beats. Play a session in
+real time, render it to an audio file or analyze its spectrum. You can
+also try [experimental EEG neurofeedback](#experimental-eeg-neurofeedback)
+with a simulated signal or a Muse S Athena headset.
 
-Farfield renders layered binaural-beat sessions from plain YAML
-descriptions, and ships the measurement pipeline its presets were built
-with. It exists for personal experimentation and research: render your
-own custom meditation sessions and have fun with it.
+The presets draw on Robert Monroe’s expired patents and our spectral
+analysis of classic Gateway-era recordings. Each session is a plain YAML
+file you can edit and measure with the same tools we used to build it.
 
 ## What it does
 
@@ -80,12 +80,20 @@ uv run farfield compile presets/focus-10.yaml -o focus-10.ffpl
 See the [native guide](docs/native.md) for the Python API, cross-compilation
 and [benchmarks](docs/engine-benchmarks.md).
 
-## Experimental feedback
+## Experimental EEG neurofeedback
 
-A standalone bed can follow synthetic input or a Muse S Athena through
-[libeeg](https://github.com/kybos-science/libeeg) driver ABI 2 and analysis API 1. See the
-[setup and signal path](docs/neurofeedback.md) for a replay and live example.
-Ordinary playback and rendering do not use libeeg.
+A live sound bed can respond to one EEG measurement at a time. For
+example, choose alpha power and Farfield will gently lower the volume in
+both ears as it rises above your baseline. The pitches and beat frequency
+stay the same. If the signal drops out or fails quality checks, the
+volume returns to its original level.
+
+Try the [simulated demo or live setup](docs/neurofeedback.md) with
+[libeeg](https://github.com/kybos-science/libeeg) (driver ABI 2, analysis
+API 1). Live input uses a Muse S Athena. Neither mode records EEG.
+A change in alpha power alone cannot tell you whether you have reached a
+particular mental state. Ordinary playback and rendering work without
+libeeg.
 
 ## Usage
 
