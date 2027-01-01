@@ -14,6 +14,8 @@ def noises(timeline: Timeline) -> tuple[np.ndarray, bytes]:
     bands = []
     for layer in (*timeline.pink_layers, *timeline.texture_layers):
         spec = layer.spec
+        if not isinstance(spec, TextureSpec) and spec.spectrum is not None:
+            continue
         if not isinstance(spec, TextureSpec) and spec.stereo_mode == "independent":
             if len(spec.correlated_bands) > 65536:
                 raise ValueError("Too many correlated noise bands")

@@ -151,6 +151,25 @@ high Hz, signed correlation). Bands must be sorted and disjoint. Earlier
 plans have no extra records and keep the same layout. Older hosts must update
 their native library before playing plans that use independent stereo.
 
+The compiler puts table-driven noise rows after all ordinary beds. Each
+table follows the independent band payload in the same order as its row.
+Modes 5 and 6 use the pan period slot for the repeating cycle in seconds.
+
+- Mode 5 uses the low and high cutoff slots for the density and motion row
+  counts. Each density row contains Hz and two power densities in dB/Hz.
+  Each motion row contains low and high Hz, cycles per period, two depths
+  in dB and two phases in degrees. The pan amplitude slot gives the frequency
+  above which the signed correlation in the shared slot applies. A streaming
+  FFT interpolates the density curve and overlaps adjacent frames by 50%.
+- Mode 6 stores the number of tonal components in the high cutoff slot.
+  Each component supplies four envelope boundaries in seconds, frequency
+  in Hz, two linear peak gains and a right-ear phase offset in radians.
+  Envelopes that wrap across a cycle keep their phase across that boundary.
+
+Both modes support finite FFPL sections and sustained FFBD playback.
+They require a host built with [table support](../native/tables.zig). Keep
+playback gain conservative since a live stream has no offline peak pass.
+
 Field order follows [Tone](../native/tone.zig) and [Noise](../native/noise.zig).
 The limit is 65,536 oscillators, 128 noise layers and 384 kHz. The host supplies
 the seed and playback gain. FFBD v1 uses the same layout with magic `FFBD`.

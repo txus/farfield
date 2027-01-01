@@ -89,7 +89,7 @@ def expand_voices(group: Group) -> tuple[Voice, ...]:
                                     pair.right * h.index, pair.right * h.index,
                                     amplitude))
             else:  # mono
-                voices.append(Voice((i, h.index, "both"), "both",
+                voices.append(Voice((i, h.index, pair.ear), pair.ear,
                                     pair.mono * h.index, pair.mono * h.index,
                                     amplitude))
     return tuple(voices)

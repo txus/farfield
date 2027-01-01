@@ -19,6 +19,7 @@ from farfield.session import (
     TextureSpec,
     _overlap_samples,
 )
+from farfield.tonal_swells import TonalSwells
 from farfield.voices import expand_voices
 
 __all__ = [
@@ -26,6 +27,7 @@ __all__ = [
     "Layer",
     "PinkLayer",
     "TextureLayer",
+    "SwellLayer",
     "Timeline",
     "resolve",
 ]
@@ -108,12 +110,22 @@ class TextureLayer:
 
 
 @dataclass(frozen=True)
+class SwellLayer:
+    spec: TonalSwells
+    start_sample: int
+    n_samples: int
+    fade_in_samples: int
+    fade_out_samples: int
+
+
+@dataclass(frozen=True)
 class Timeline:
     sample_rate: int
     total_samples: int
     layers: tuple[Layer, ...]
     pink_layers: tuple[PinkLayer, ...]
     texture_layers: tuple[TextureLayer, ...] = ()
+    swell_layers: tuple[SwellLayer, ...] = ()
 
 
 def _seam_drift_cycles(
@@ -278,6 +290,7 @@ def resolve(session: Session) -> Timeline:
     layers: list[Layer] = []
     pink_layers: list[PinkLayer] = []
     texture_layers: list[TextureLayer] = []
+    swell_layers: list[SwellLayer] = []
     for i, segment in enumerate(segments):
         fade_in = overlaps[i - 1] if i > 0 else 0
         fade_out = overlaps[i] if i < len(overlaps) else 0
@@ -306,6 +319,10 @@ def resolve(session: Session) -> Timeline:
                     fade_out_samples=fade_out,
                 )
             )
+        if segment.tonal_swells is not None:
+            swell_layers.append(SwellLayer(
+                segment.tonal_swells, starts[i], lengths[i], fade_in, fade_out
+            ))
         if segment.texture is not None:
             texture_layers.append(
                 TextureLayer(
@@ -327,4 +344,5 @@ def resolve(session: Session) -> Timeline:
         layers=tuple(layers),
         pink_layers=tuple(pink_layers),
         texture_layers=tuple(texture_layers),
+        swell_layers=tuple(swell_layers),
     )

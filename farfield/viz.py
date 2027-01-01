@@ -113,7 +113,7 @@ def build_payload(
         # Reuse the filtered signal for the longer meter windows. Place
         # the nearest other carrier at the first null of the projection.
         # Keep the display cadence independent of the measurement duration.
-        meter_hop = max(1, round(analysis_rate * METER_HOP_S))
+        meter_hop = max(1, min(len(decimated), round(analysis_rate * METER_HOP_S)))
         limit = min(len(decimated), round(analysis_rate * MAX_METER_WINDOW_S))
         for i, freq in enumerate(carriers):
             required = round(analysis_rate / min(gaps[i], gaps[i + 1]))

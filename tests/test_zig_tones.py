@@ -32,7 +32,7 @@ def test_every_preset_tonal_layer(name):
         for layer in timeline.layers
     )
     _compare(replace(timeline, layers=layers, total_samples=2000 * len(starts) + 1000,
-                     pink_layers=(), texture_layers=()))
+                     pink_layers=(), texture_layers=(), swell_layers=()))
 
 
 def test_modulated_voices_continue_across_overlap():

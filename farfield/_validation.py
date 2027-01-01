@@ -65,7 +65,9 @@ def validate_timeline(timeline: Timeline) -> None:
                 raise ValueError("carrier frequency must be finite")
             highest = max(voice.freq_start, voice.freq_end) + deviation
             lowest = min(voice.freq_start, voice.freq_end) - deviation
-            if voice.ear != "both" and highest > CARRIER_CEILING_HZ:
+            pairs = layer.group.pairs_spec
+            mono = pairs is not None and pairs[voice.key[0]].kind == "mono"
+            if not mono and voice.ear != "both" and highest > CARRIER_CEILING_HZ:
                 raise ValueError(
                     f"highest carrier {highest:.1f} Hz exceeds the binaural "
                     f"fusion ceiling of {CARRIER_CEILING_HZ:.0f} Hz"

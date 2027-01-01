@@ -1,0 +1,28 @@
+# Historical two-group control from meramsey/farfield@3a69b37.
+name: focus-23-ll-free-flow
+title: "Focus 23 — LL Free Flow core (best-effort, unverified)"
+fidelity: best-effort
+sample_rate: 44100
+default_total: "10:00"
+output:
+  peak_dbfs: -19.5
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: inherited_49hz_left_anchor_with_weak_right_candidate
+        level_db: 0.0
+        ear_levels_db: {left: 6.50, right: -6.50}
+        pairs: [{left: 49.7491, right: 50.4979}]
+      - name: persistent_199hz_left_with_uncertain_weak_right
+        level_db: -12.40
+        ear_levels_db: {left: 9.00, right: -9.00}
+        pairs: [{left: 199.2465, right: 200.7277}]
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: 17.0
+      shape: {peak_hz: 110.0, rise_db_per_decade: 10.0, fall_db_per_decade: -38.0}
+      stereo: {mode: crossfade, lfo_period_s: 120.0, depth_db: 0.1}
+emerge: false

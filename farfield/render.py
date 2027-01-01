@@ -168,6 +168,14 @@ def sidecar(session: Session, timeline: Timeline) -> dict:
         # Mode-specific stereo parameters are only meaningful (and only set)
         # for the mode that uses them, so they appear only when in use rather
         # than as a row of nulls on every bed.
+        if p.spec.spectrum is not None:
+            entry["spectrum"] = {
+                "density_db": [list(row) for row in p.spec.spectrum.density_db],
+                "period_s": p.spec.spectrum.period_s,
+                "motion": [list(row) for row in p.spec.spectrum.motion],
+                "correlation": p.spec.spectrum.correlation,
+                "correlation_above_hz": p.spec.spectrum.correlation_above_hz,
+            }
         if p.spec.lfo_period_s is not None:
             entry["lfo_period_s"] = p.spec.lfo_period_s
         if p.spec.stereo_depth_db is not None:
@@ -218,6 +226,16 @@ def sidecar(session: Session, timeline: Timeline) -> dict:
         "layers": layers,
         "pink": pink,
         "texture": texture,
+        **({"tonal_swells": [
+            {
+                "start_s": layer.start_sample / rate,
+                "duration_s": layer.n_samples / rate,
+                "enabled": layer.spec.enabled,
+                "level_db": layer.spec.level_db,
+                "period_s": layer.spec.period_s,
+                "events": len(layer.spec.events),
+            } for layer in timeline.swell_layers
+        ]} if timeline.swell_layers else {}),
     }
 
 

@@ -8,12 +8,14 @@ multiple groups per segment is what makes the patent protocols expressible.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
 import yaml
 
+from farfield.spectral_noise import Spectrum, parse_spectrum
+from farfield.tonal_swells import TonalSwells, parse_tonal_swells
 from farfield.waveshape import DEFAULT_HARMONICS
 
 FIDELITY_TIERS = frozenset(
@@ -54,6 +56,7 @@ class PairSpec:
     left: float | None = None
     right: float | None = None
     mono: float | None = None
+    ear: str = "both"  # a mono component can be routed to just one ear
 
 
 @dataclass(frozen=True)
@@ -275,9 +278,12 @@ class PinkSpec:
     comb_enabled: bool = True
     interaural_level_db: float | None = None
     correlated_bands: tuple[tuple[float, float, float, int], ...] = ()
+    spectrum: Spectrum | None = None
 
-    def resolved_slope(self) -> float:
-        """Return the effective slope: override if set, else color default."""
+    def resolved_slope(self) -> float | None:
+        """A tabulated spectrum has no single slope."""
+        if self.spectrum is not None:
+            return None
         if self.slope_db_per_decade is not None:
             return self.slope_db_per_decade
         return {"pink": -10.0, "brown": -20.0}[self.color]
@@ -290,6 +296,7 @@ class Segment:
     groups: tuple[Group, ...]
     pink: PinkSpec | None
     texture: TextureSpec | None = None
+    tonal_swells: TonalSwells | None = None
 
 
 @dataclass(frozen=True)
@@ -765,6 +772,8 @@ def _parse_pair(raw: dict) -> PairSpec:
     has_center = "center" in raw
     has_explicit = "left" in raw or "right" in raw
     has_mono = "mono" in raw
+    if "ear" in raw and not has_mono:
+        raise ValueError("ear applies only to mono components")
     if sum([has_center, has_explicit, has_mono]) != 1:
         raise ValueError(
             "a pair must use exactly one form: {center, beat}, "
@@ -786,7 +795,10 @@ def _parse_pair(raw: dict) -> PairSpec:
                         right=float(raw["right"]))
     if "beat" in raw:
         raise ValueError("a mono pair has no beat")
-    return PairSpec(kind="mono", mono=float(raw["mono"]))
+    ear = raw.get("ear", "both")
+    if ear not in ("left", "right", "both"):
+        raise ValueError("mono ear must be left, right or both")
+    return PairSpec(kind="mono", mono=float(raw["mono"]), ear=ear)
 
 
 def _parse_high_ear(raw: dict, defaults: dict) -> str:
@@ -903,6 +915,8 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
         if not raw_pairs:
             raise ValueError(f"group {raw['name']!r} has an empty pairs list")
         pairs_spec = tuple(_parse_pair(p) for p in raw_pairs)
+        if rotation is not None and any(p.ear != "both" for p in pairs_spec):
+            raise ValueError("a fixed-ear mono tone cannot use rotation")
         if placement is not None and any(p.kind == "mono" for p in pairs_spec):
             raise ValueError(
                 f"group {raw['name']!r} cannot use placement crossfeed on a "
@@ -946,9 +960,28 @@ def validate_lfsr_bed(spec: PinkSpec) -> None:
         raise ValueError("lfsr does not support shape or slope_db_per_decade. Use fft")
 
 
-def _parse_pink(raw: dict | None, is_alias: bool = False) -> PinkSpec | None:
+def _parse_pink(
+    raw: dict | None, is_alias: bool = False, *, sample_rate: int = DEFAULT_SAMPLE_RATE
+) -> PinkSpec | None:
     if raw is None:
         return None
+
+    if "spectrum" in raw:
+        # A per-ear power table already specifies the spectrum and spatial
+        # treatment. Applying a legacy color, comb or pan would alter both.
+        if is_alias or set(raw) - {"spectrum", "level_db"}:
+            raise ValueError("bed.spectrum accepts only level_db alongside it")
+        spectrum = parse_spectrum(raw["spectrum"], sample_rate)
+        if spectrum is None:
+            raise ValueError("bed.spectrum needs a power density table")
+        level = raw.get("level_db", 0.0)
+        if type(level) not in (int, float) or not -120 <= level <= 24:
+            raise ValueError("spectral bed level_db must be in [-120, 24]")
+        return PinkSpec(
+            level_db=float(level), spectrum=spectrum, color="spectrum",
+            algorithm="fft", stereo_mode="bands", comb_enabled=False,
+            comb_sweep_hz=0.0, pan_rate_hz=0.0,
+        )
 
     # The pink: alias path rejects the new keys
     if is_alias:
@@ -1259,13 +1292,7 @@ def _size_hold_segments(
     round_up = set(sorted(free)[:extra])
     sized = list(segments)
     for i in hold_indices:
-        sized[i] = Segment(
-            duration_s=(share + (i in round_up)) / sample_rate,
-            overlap_s=segments[i].overlap_s,
-            groups=segments[i].groups,
-            pink=segments[i].pink,
-            texture=segments[i].texture,
-        )
+        sized[i] = replace(segments[i], duration_s=(share + (i in round_up)) / sample_rate)
     return tuple(sized)
 
 
@@ -1283,6 +1310,10 @@ def load_session_dict(
     if not raw_segments:
         raise ValueError("a session needs at least one segment")
 
+    rate = _finite(data.get("sample_rate", DEFAULT_SAMPLE_RATE), "sample_rate")
+    if rate <= 0 or not rate.is_integer():
+        raise ValueError("sample_rate must be a positive integer")
+    sample_rate = int(rate)
     defaults = data.get("defaults") or {}
     segments: list[Segment] = []
     for raw in raw_segments:
@@ -1304,7 +1335,7 @@ def load_session_dict(
 
         pink_spec = None
         if has_bed:
-            pink_spec = _parse_pink(raw.get("bed"), is_alias=False)
+            pink_spec = _parse_pink(raw.get("bed"), sample_rate=sample_rate)
         elif has_pink:
             pink_spec = _parse_pink(raw.get("pink"), is_alias=True)
 
@@ -1317,6 +1348,10 @@ def load_session_dict(
                 groups=tuple(_parse_group(g, defaults) for g in raw_groups),
                 pink=pink_spec,
                 texture=texture_spec,
+                tonal_swells=(
+                    parse_tonal_swells(raw["tonal_swells"], sample_rate)
+                    if "tonal_swells" in raw else None
+                ),
             )
         )
 
@@ -1351,10 +1386,6 @@ def load_session_dict(
             f"output.edge_fade_s must be in [0.0, 5.0], got {edge_fade_s}"
         )
 
-    rate = _finite(data.get("sample_rate", DEFAULT_SAMPLE_RATE), "sample_rate")
-    if rate <= 0 or not rate.is_integer():
-        raise ValueError("sample_rate must be a positive integer")
-    sample_rate = int(rate)
     peak_dbfs = _finite(output.get("peak_dbfs", DEFAULT_PEAK_DBFS), "output.peak_dbfs")
     if peak_dbfs > 0:
         raise ValueError("output.peak_dbfs cannot exceed 0 dBFS")

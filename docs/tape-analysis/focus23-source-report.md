@@ -11,13 +11,12 @@
 > and [`focus23-narration-aligned-evidence.json`](focus23-narration-aligned-evidence.json)
 > takes these as provenance anchors. Earlier ~4 Hz theta pairs disappear
 > from the sampled deep core; the ~199.2 Hz LEFT line persists but its
-> proposed ~200.7 Hz RIGHT partner is **not a stable binocular/binaural pair**,
-> particularly in Free Flow. The ~0.75 Hz ground pair is already present
+> proposed ~200.7 Hz RIGHT partner was inconsistent in short windows.
+> The [longer check](focus23-right-carrier.md) supports it in Intro only. The ~0.75 Hz ground pair is already present
 > in Farfield Focus 21 and cannot be called a unique Focus 23 discovery.
 > The recurring 110/220 Hz structure is time-dependent and could be common
 > music or modulation rather than a set of independently intended oscillators.
-> Existing 10-minute YAMLs remain **provisional listening arrangements**;
-> their unchanged synthesis parameters are **not confirmed** as source-faithful.
+> This screen predates the [current presets](focus23-testing-guide.md).
 
 
 **Status:** source-backed tonal and stereo measurements, **best-effort** candidate synthesis. **No claim of source-to-Farfield-render fidelity, exact production method, physiological state, or upstream approval.**
@@ -43,7 +42,7 @@ The full per-window numerical results, source hashes, fit conventions, and frequ
 
 Both recordings begin with prominent 49.75/50.5, 99.25/100.75 and approximately 198/202, 248/252, 298/302 Hz carrier families in early sections. Their levels change markedly after roughly the first 10–15 minutes. These opening elements overlap the carrier families of existing Focus 21-era arrangements, but **no narration-backed independent Focus boundary** was established by this analysis, and the signal alone cannot determine what subjective Focus state a listener has reached.
 
-In the later, source-specific intervals, the 4 Hz upper pairs weaken, while a low ~0.75 Hz pair or left-dominant anchor, an additional ~1.5 Hz pair candidate, and interleaved 110/220 Hz tones become more important. The last family changes strongly between fitting and comparison windows; it might contain musical content, so a stationary synthesis of those tones is explicitly an **arrangement**.
+In the later, source-specific intervals, the early 4 Hz pairs weaken, while a low ~0.75 Hz pair or left-dominant anchor, an additional ~1.5 Hz pair candidate, and interleaved 110/220 Hz tones become more important. The last family changes strongly between fitting and comparison windows. It may contain music, so treating it as stationary is an **arrangement**.
 
 ## Intro candidate — 22:00–24:00
 
@@ -61,7 +60,7 @@ Fit: `[1320,1440)` seconds. Comparison: `[1800,1920)` seconds.
 
 The 0.75 Hz low-pair and 1.5 Hz higher-pair assignments persist into the comparison interval, although selected lines drift and one right-ear line weakens. The 109.8/110.6 family is substantially weaker in the comparison interval: interpreting it as a permanent defining Focus 23 component would overstate the recording.
 
-The mixed-band source power for 20–80 Hz is approximately −39.3/−38.1 dBFS² (L/R); 1–4 kHz is −54.0/−53.5 dBFS². The stereo continuum has very low median magnitude-squared coherence in the main bands (approximately 0.004–0.04). The candidate preset approximates this with two independent shaped noise streams and a negligible artificial pan depth. Its exact spectral knee and normalized playback level are **not** established by these source-only measurements.
+The mixed-band source power for 20–80 Hz is approximately −39.3/−38.1 dBFS² (L/R). The 1–4 kHz value is −54.0/−53.5 dBFS². The stereo continuum has very low median magnitude-squared coherence in the main bands (approximately 0.004–0.04). The original candidate approximated this with two independent shaped noise streams and a negligible artificial pan depth. Its exact spectral knee and normalized playback level are **not** established by these source-only measurements.
 
 ## Free Flow candidate — 25:00–27:00
 
@@ -76,7 +75,7 @@ Fit: `[1500,1620)` seconds. Comparison: `[1980,2100)` seconds.
 | 110 Hz candidates | 109.8886 / 110.5839 Hz | −60.3 / −58.0 dBFS | −59.4 / −71.8 dBFS | Ear balance changes across time |
 | 220 Hz candidates | 219.7023 / 221.0635 Hz | −61.3 / −55.8 dBFS | −73.9 / −63.4 dBFS | Variable; potential music/harmonics |
 
-Do **not** infer a stable 0.75 Hz binaural pair in Free Flow with the same confidence as the Intro source: the low right member is weak and not persistent in the held-out interval. A source-window arrangement includes the weak right line with its measured attenuation for listening comparison, not as an established invariant.
+Evidence for a stable 0.75 Hz pair is weaker in Free Flow than in Intro. The low right member fades in the comparison interval. The original arrangement included that weak right line. The current Free Flow preset uses only the left anchor.
 
 The mixed-band source power in 20–80 Hz is approximately −43.0/−42.3 dBFS²; in 1–4 kHz it is −58.3/−59.1 dBFS² (L/R). Broad stereo coherence remains low. Both proposed bed and tone amplitudes are initial estimates, not a verified original mastering reconstruction.
 
@@ -86,10 +85,9 @@ The mixed-band source power in 20–80 Hz is approximately −43.0/−42.3 dBFS�
 2. Audible program music/narration can contribute the 110/220 Hz family. No original production stem was recovered, and source-level coherence/tonal harmonicity alone cannot identify a unique generator.
 3. No source evidence currently verifies SAM, 40 Hz gamma layering, or a universal Focus 23 carrier formula. This is a limitation of the analysis, not a finding that these mechanisms are absent everywhere.
 4. Tone phases, small frequency drift, noise envelopes, and actual transitions are not fully modeled in the 10-minute steady holds.
-5. The presets use an **opt-in** per-ear gain field to preserve the large measured ear-level differences. This code overlaps the per-ear control proposed in the separate Draft Focus 18 PR; reconcile before upstream merging to avoid duplicate implementation.
-6. No current source-versus-actual-Farfield-render comparison has been completed. The proposed shaped noise bed, texture-free synthesis, and output peak are **provisional**. Render/load smoke checks are included for execution on GitHub Actions and the user's own checkout.
+5. The initial synthesis used per-ear gains to approximate the measured level differences. The [subsequent render comparison](focus23-independent-filter-crosscheck.md) identified residual errors in the archived two-group holds.
 
-## How to validate after loading the draft branch
+## Compare the current presets with a private source
 
 ```sh
 # Produce private example WAVs (none should be committed to this repository).

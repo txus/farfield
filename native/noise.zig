@@ -2,6 +2,7 @@
 //! with a power-complementary sine window. The caller's block size never
 //! affects the FFT clock, random stream, filter state or modulation.
 const std = @import("std");
+const transform = @import("fft.zig");
 const Allocator = std.mem.Allocator;
 const pi: f64 = std.math.pi;
 const tau = 2 * pi;
@@ -131,22 +132,8 @@ const Spectrum = struct {
     seed: u64,
     mixes: []BandMix,
 
-    // Radix-2 unscaled inverse, with input written in bit-reversed order.
     fn inverse(self: *Spectrum) void {
-        var half: usize = 1;
-        while (half < size) : (half *= 2) {
-            var base: usize = 0;
-            while (base < size) : (base += 2 * half) {
-                for (0..half) |k| {
-                    const a = self.bins[base + k];
-                    const b = self.bins[base + k + half];
-                    const root = self.roots[k * (hop / half)];
-                    const c: Pair = .{ b[0] * root[0] - b[1] * root[1], b[1] * root[0] + b[0] * root[1] };
-                    self.bins[base + k] = a + c;
-                    self.bins[base + k + half] = a - c;
-                }
-            }
-        }
+        transform.inverse(&self.bins, &self.roots);
     }
 
     fn prepare(self: *Spectrum, n: Noise, rate: f64, seed: u64) !void {
@@ -175,15 +162,8 @@ const Spectrum = struct {
         self.inverse();
     }
 
-    // SplitMix64 drives a uniform lookup on both halves of the unit circle.
     fn phase(self: *Spectrum) Pair {
-        self.seed +%= 0x9e3779b97f4a7c15;
-        var z = self.seed;
-        z = (z ^ (z >> 30)) *% 0xbf58476d1ce4e5b9;
-        z = (z ^ (z >> 27)) *% 0x94d049bb133111eb;
-        z ^= z >> 31;
-        const p = self.roots[z & (hop - 1)];
-        return if ((z & hop) != 0) -p else p;
+        return transform.phase(&self.seed, &self.roots);
     }
 
     fn generate(self: *Spectrum, stereo: bool) void {

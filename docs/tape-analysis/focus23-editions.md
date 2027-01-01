@@ -4,9 +4,9 @@
 
 **25 December 2026.** Confidence is high that these patterns occur in the
 named recordings. Confidence is low that any one of them identifies Focus 23
-across releases. The two Lifeline holds remain best-effort lower-layer
-baselines. The optional listening experiments synthesize additional tones
-from measurements. No source audio or phases are included.
+across releases. The listening experiments below used the original two-group
+holds. See the [listening guide](focus23-testing-guide.md) for the
+current best-effort presets. No source audio is included.
 
 ## Lifeline
 
@@ -30,9 +30,9 @@ counts at 12 dB and 18 dB above the local background, respectively.
 | 897.95 / 901.95 | 42 / 41 | 26 / 23 |
 
 - The possible 200.72 Hz partner fails this short-window paired test in
-  both files. Longer integration sometimes resolves a weak right line in
-  Intro. The earlier 45-second overlapping screen used different criteria.
-  Both YAMLs retain deliberately attenuated hypotheses.
+  both files. The [120-second check](focus23-right-carrier.md) resolves
+  the right line in 7/7 Intro windows and 0/7 Free Flow windows.
+  Only Intro retains that right tone by default.
 - In Intro, three 120-second Hann checks starting at 22:00, 26:00 and
   30:00 locate **501.925 L / 505.925 R**. An 80-second Blackman–Harris
   check at 24:00 confirms both. This pair fails every early window in both
@@ -56,7 +56,7 @@ a coordinated group but leaves the production mechanism unresolved. The
 flanks have unequal levels. At 22:00–24:00 the lower and upper levels were
 about 6.4 and 9.1 dB below the carrier, respectively.
 
-The [isolated trials](https://github.com/txus/farfield/pull/4)
+The [archived trials](focus23-missing-layers-followup.md#reproduce-the-archived-comparisons)
 preserve the earlier `tones` control. One adds only the 501.925 / 505.925 Hz
 pair, using median 20-second peak levels of −64.15 / −65.12 dBFS as
 listening targets. Bin alignment limits absolute level accuracy. The other
@@ -122,7 +122,7 @@ In 20:00–34:00, the Lifeline Free Flow and Intro sources each show a roughly 1
 
 Voyager, 20:00–31:00, has a 9.87 s change (held-out r = 0.857). Similar motion in Voyager 25 weakens its value as a level identifier. Changes in shared loudness around 35 s do not establish a second rotating group. During the 39:40–41:00 return, 434 of 474 tone-frame tests favor the indexed ear, 40 are inconclusive and none qualify in reverse.
 
-Confidence is high for recurring band movement in all three primary passages. This is distinct from which ear contains a particular pitch. Keep the tone tests and the changing background as separate listening checks. The current steady renders have no new motion guarantee.
+Confidence is high for recurring band movement in all three primary passages. This is distinct from which ear contains a particular pitch. Keep the tone tests and the changing background as separate listening checks. The current presets approximate the movement with periodic changes in band levels.
 
 For the background check, sum power per ear in 40 eighth-octave bands from 500 Hz to 16 kHz, using 0.5 s Hann frames every 0.25 s. Fit a period and six harmonics to the first half of the left-minus-right dB series. Test the prediction against the second half without changing phase. Lag r instead compares the observed pattern with its delayed self. Upper-band lag checks use 2,828–8,000 Hz. Both are centered correlations within a recording.
 

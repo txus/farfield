@@ -1,10 +1,10 @@
 # Lifeline Focus 23 · linked shelf trial
 
-**Audition the bass correction first.** In both recordings, the same bass shelf brought the 20–40 Hz error within 1.20 dB on each channel under two analysis methods. The upper trim improved one measure and worsened the other. A narrow spectral line near 15.73 kHz explains much of that disagreement. The presets remain unchanged. No listening verdict is implied.
+**Historical trial.** These results apply to the archived two-group controls, which predate the [current presets](focus23-testing-guide.md). In both recordings, the same bass shelf brought the 20–40 Hz error within 1.20 dB on each channel under two analysis methods. The upper trim improved one measure and worsened the other. A narrow spectral line near 15.73 kHz explains much of that disagreement.
 
 ## Held-out comparison
 
-Each cell gives **left / right error in dB**, calculated as synthetic level minus reference level. Positive values mean the synthesized signal has more energy in that band. The baseline is the existing generated “all” supplement over the native hold. The trial applies both linked shelves to that same mix.
+Each cell gives **left / right error in dB**, calculated as synthetic level minus reference level. Positive values mean the synthesized signal has more energy in that band. The baseline is the archived hold with the `all` supplement. The trial applies both linked shelves to that same mix.
 
 | Program | Band (Hz) | Butterworth before | Butterworth trial | Welch before | Welch trial |
 |---|---|---:|---:|---:|---:|
@@ -30,11 +30,11 @@ An **exploratory** 15,720–15,750 Hz exclusion, chosen after inspecting the spe
 - Fit on Intro 22:00–23:00 and Free Flow 25:00–26:00. Evaluate on Intro 30:00–31:00 and Free Flow 33:00–34:00. Each measurement uses the central 56 seconds. The minutes do not overlap, but each pair comes from the same recording.
 - Average the fitting errors over both ears and programs using the [third-order zero-phase Butterworth check](focus23-independent-filter-crosscheck.md). Round the inverse correction to 0.5 dB. The resulting linked FFT gain is −12.5 dB through 40 Hz, unity from 48 Hz to 8 kHz, then −1.5 dB above 9 kHz, with raised-cosine transitions in dB. Both ears receive the same curve. No output renormalization.
 - Cross-check with a 4 s Hann Welch estimate, 50% overlap, summing bins from the lower edge up to but excluding the upper edge. Use integrated real cross-power divided by the geometric mean of channel power for correlation. The [numerical results](focus23-calibration-trial.json) include absolute L/R dBFS and correlation, in that order.
-- Run from the research checkout. Point `--preset-checkout` at a trusted [preset checkout](https://github.com/meramsey/farfield/tree/41a06448f328d86d9da4c78ad7053a023b73a8a3). The script verifies both source hashes, renders the 60 s holds with seed 90210, a 2 s fade and a 24-bit native WAV step, then runs the existing supplement. The recorded run used Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0 and libsndfile 1.2.2.
+- Run from the repository root. The original [preset revision](https://github.com/meramsey/farfield/tree/41a06448f328d86d9da4c78ad7053a023b73a8a3) is retained for comparison. The script verifies both source hashes, renders the [archived controls](../../scripts/fixtures/focus23) from `3a69b37` for 60 s with seed 90210, a 2 s fade and a 24-bit native WAV step, then runs the historical supplement. The recorded run used Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0 and libsndfile 1.2.2.
 
 ```sh
-python scripts/check_focus23_calibration.py \
-  --preset-checkout "$PRESET_CHECKOUT" \
+uv run python scripts/check_focus23_calibration.py \
+  --preset-checkout . \
   --intro "$PRIVATE_F23/LL-Intro-F23.mp3" \
   --free-flow "$PRIVATE_F23/LL-Free-Flow-F23.mp3" \
   --preview-dir "$PRIVATE_F23/linked-trial" > trial.json

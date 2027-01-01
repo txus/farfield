@@ -5,7 +5,7 @@
 > residual band errors. The [edition comparison](focus23-editions.md)
 > separates the additional LL Intro trials from that earlier work.
 
-**Research status:** Source-measured post-entry carrier families, provisional source-specific Farfield profiles. **Fidelity:** `best-effort`, unverified. Both original audio recordings and all listening exports are PRIVATE and **not included** in this repository.
+This historical comparison used a two-group prototype. Later listening and swell design reused the comparison passages, so these windows cannot independently validate the [current presets](focus23-testing-guide.md). Both original audio recordings and all listening exports are PRIVATE and **not included** in this repository.
 
 ## Confirmed intended-level entry
 
@@ -20,7 +20,7 @@ The user-supplied timestamps are narration provenance; they are not measurements
 
 The ≈49.75/50.50 Hz 0.75 Hz pair is present in Farfield's earlier **measured Focus 21 tape** profile. It persists in LL Intro and intermittently in LL Free Flow after the confirmed F23 entry, so it is modeled as **inherited acoustic material**, not a uniquely F23-specific discovery.
 
-The persistent ~199.2 Hz LEFT tone appears in the later source section of both recordings. Its putative ~200.7 Hz RIGHT partner is not established as continuous: only 13/62 overlapping core windows detect the right candidate in Intro and none of the 71 in Free Flow (the overlaps make these counts correlated). Consequently, the updated configurations model the right component **very weakly and conditionally**, not as an established balanced binaural pair. They do not assert a verified continuous 1.5 Hz Focus 23 beat.
+The persistent ~199.2 Hz LEFT tone appears in the later source section of both recordings. The ~200.7 Hz RIGHT candidate appeared in 13/62 overlapping Intro core windows and 0/71 in Free Flow. Overlapping counts are correlated. The prototype attenuated that component in both programs. The [longer check](focus23-right-carrier.md) supports retaining it in Intro only.
 
 The recurring approximately 110/220 Hz families arrive and fade on approximately aligned schedules across both recordings (time-shifted by 120–135 seconds, close to the 135-second difference in narration entries). Those peaks and other higher lines may be musical or modulation/harmonic byproducts; they are removed from the *stationary focus-core* arrangements rather than being made continuous oscillators. An approximately 120 Hz line is also omitted because hum/recording-chain origin remains plausible.
 
@@ -28,7 +28,7 @@ The recurring approximately 110/220 Hz families arrive and fade on approximately
 
 The earlier six-group configurations put timed 110/220 Hz material into a permanent hold and used a provisional noise-bed fall of −23.5 dB/decade. An independent source-window comparison found the render had around **8–18 dB too much high-band power in some bands**, even when linked RMS matched. They are retained as historical experiments, not the current recommended test settings.
 
-The updated profiles reduce to two groups per source: a source-specific inherited low pair/left anchor and a weaker post-entry ~199 Hz line with an uncertain right-ear counterpart. The shaped background is still provisional but has a more source-consistent high-side rolloff: **−35 dB/decade** for Intro and **−38 dB/decade** for Free Flow. Peak targets were also set more conservatively based on a separate, documented prototype normalization comparison.
+The two-group prototype combined a source-specific inherited low pair or left anchor with a weaker post-entry ~199 Hz line and an uncertain right-ear counterpart. Its background rolled off at **−35 dB/decade** for Intro and **−38 dB/decade** for Free Flow. Peak targets were also set more conservatively based on a separate, documented prototype normalization comparison.
 
 ## Explicitly independent preview measurement (not native Farfield output)
 
@@ -43,16 +43,16 @@ The table below was produced by `f23_independent_preview.py`, a separate mathema
 
 These comparisons support improved *broadband low/midband* similarity under the independent prototype, not an exact source match: 20–80 Hz retains excess power of roughly 1.5–3.7 dB and the high-frequency deficit is substantial, particularly above 8 kHz, where MP3 artifact/noise may contribute. The source also contains music/narration in non-isolated windows. Absolute level and stereo-ILD agreement require verification from a true Farfield render and user listening.
 
-## Limitations and remaining acceptance gate
+## Prototype limitations and original review criteria
 
 - The above windows were selected from the intended target section, not from source material before the narration confirmed F23 entry.
 - The unique Focus 23 production mechanism is **not conclusively identified**. Persistent changes can be described acoustically without claiming one beat frequency determines a Focus state.
 - The source contains continuously changing music/texture absent from these *steady hold* presets. No source copying, de-noising, or time-aligned full-waveform reconstruction was attempted.
 - The weak right-ear partner assignments remain optional synthesis approximations, not measured stable binaural pairs.
-- A Farfield-rendered 60-second source-versus-output report and independent listening are **required before changing the draft PR to Ready for review**. Retain full measurement JSON, static seed, code SHA, and prescribed output gain; evaluate rather than conceal remaining discrepancies.
+- The original review called for a 60-second source comparison and independent listening. Retain the measurement JSON, seed, code revision and output gain when repeating the comparison.
 - The private source and listening files are never committed. The public contribution contains only numerical measurements, procedural YAML, independent code, and reproducibility instructions.
 
-## Test commands (run from the eventual Focus 23 PR checkout)
+## Test the current presets
 
 ```sh
 python -m pytest -q tests/test_focus23_profiles.py tests/test_presets_best_effort.py tests/test_presets_library.py
@@ -65,4 +65,4 @@ python scripts/compare_f23_render.py \
   --output .farfield-work/focus23-preview/intro-comparison.json
 ```
 
-Do not imply that compiling the scripts or passing synthetic tests is an independent source-to-render verification. Keep PR in Draft.
+These commands evaluate the current presets. The prototype numbers above are historical.

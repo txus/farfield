@@ -6,7 +6,7 @@
 > tones-plus-background experiment. The [later LL Intro trials](focus23-editions.md)
 > isolate two tonal changes. Neither changes the background bands tested here.
 
-**Status:** source-backed numerical recheck, not final source-to-render acceptance. Original MP3 files and decoded audio are not included.
+“Native” here refers to the archived two-group holds. The [current presets](focus23-testing-guide.md) use a different background. Original MP3 files and decoded audio are not included.
 
 ## Methodological independence
 
@@ -36,7 +36,7 @@ The earlier PR measurements used a different filter and window convention. Corre
 
 **Audit interpretation:** The 4–8 kHz A/B band-RMS matches sources within roughly 0.2 dB by this independent estimator. For 8–16 kHz, the A/B is about 1.1–1.6 dB louder than the source, and its Pearson L/R correlation is roughly +0.07 to +0.09 higher. The earlier ~0.01 correlation agreement was obtained under a different valid filter convention, so it must not be presented as a universally validated stereo match.
 
-**Remaining low-frequency issue:** 20–40 Hz native Farfield band RMS is still roughly 11–13 dB stronger than the original in the fitting windows, and the high-band postprocessor leaves that untouched.
+The archived holds exceeded the original 20–40 Hz band RMS by roughly 11–13 dB in the fitting windows. The high-band postprocessor left that unchanged.
 
 ## Tonal families and prior-Focus comparison
 
@@ -52,6 +52,6 @@ The earlier PR measurements used a different filter and window convention. Corre
 - Do not merge a claim that the Focus 23 background is spectrally and spatially calibrated until the band-RMS and stereo agreement survive multiple independent filters, separate held-out windows, and headphone listening.
 - Retain original source-to-render peak levels when possible; avoid hiding discrepancies by independently rescaling each ear or each frequency band.
 - Separate persistent tonal oscillator hypotheses, harmonic/AM/FM sidebands, possible music, MP3 joint-stereo artifacts, and recording-chain hum.
-- The added tones-and-background track remains **postprocessed native Farfield audio**, not a YAML-native supported tone/noise configuration.
+- The enhanced A/B track in these tables used postprocessing.
 
 Reference audio remains private. This document contains only numerical frequency and covariance measurements.
