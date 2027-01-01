@@ -7,13 +7,49 @@ const Stream = struct {
     rate: u32,
     total: u64,
     cursor: u64 = 0,
+    // total == 0 denotes an indefinite bed. All deadlines use the same
+    // generated-frame clock as ff_position, independent of host buffering.
+    bed: bool,
+    stopping: bool = false,
+    envelope: f64 = 0,
     tones: []tone.Tone,
     states: []noise.State,
 
+    fn count(self: *const Stream, frames: usize) usize {
+        const end = if (self.total == 0) std.math.maxInt(u64) else self.total;
+        return @intCast(@min(frames, end - self.cursor));
+    }
+
+    fn fadeFrames(self: *const Stream) u64 {
+        return @max(2, (@as(u64, self.rate) * 30 + 500) / 1000);
+    }
+
+    fn fadeBed(self: *Stream, output: []Frame) void {
+        const end = if (self.total == 0) std.math.maxInt(u64) else self.total;
+        const fade = @max(1, @min(self.fadeFrames(), end / 2));
+        const step = 1.0 / @as(f64, @floatFromInt(fade));
+        for (output, 0..) |*frame, i| {
+            const left = end - (self.cursor + i);
+            // Start any shortened release at the current envelope. Extending
+            // during release ramps smoothly back up without resetting DSP.
+            if (left <= fade) self.envelope -= self.envelope / @as(f64, @floatFromInt(left));
+            const gain = self.envelope * self.envelope * (3 - 2 * self.envelope);
+            frame[0] *= gain;
+            frame[1] *= gain;
+            if (left > fade) self.envelope = @min(1, self.envelope + step);
+        }
+    }
+
     fn fill(self: *Stream, output: []Frame) void {
         @memset(output, .{ 0, 0 });
-        for (self.tones) |*t| tone.mix(t, @floatFromInt(self.rate), self.cursor, output);
-        for (self.states) |*s| s.mix(self.cursor, output);
+        if (self.bed) {
+            for (self.tones) |*t| tone.mixBed(t, @floatFromInt(self.rate), self.cursor, output);
+            for (self.states) |*s| s.mixBed(self.cursor, output);
+            self.fadeBed(output);
+        } else {
+            for (self.tones) |*t| tone.mix(t, @floatFromInt(self.rate), self.cursor, output);
+            for (self.states) |*s| s.mix(self.cursor, output);
+        }
         self.cursor += output.len;
     }
 };
@@ -39,8 +75,8 @@ fn records(comptime T: type, buf: *[]const u8, count: usize) ![]T {
     return result;
 }
 
-fn open(plan: []const u8, seed: u64) !*Stream {
-    if (plan.len < 32 or !std.mem.eql(u8, plan[0..4], "FFPL")) return error.Invalid;
+fn open(plan: []const u8, seed: u64, bed: bool) !*Stream {
+    if (plan.len < 32 or !std.mem.eql(u8, plan[0..4], if (bed) "FFBD" else "FFPL")) return error.Invalid;
     var buf = plan[4..];
     if (take(u32, &buf) != ff_version()) return error.Invalid;
     const rate = take(u32, &buf);
@@ -57,6 +93,12 @@ fn open(plan: []const u8, seed: u64) !*Stream {
     defer alloc.free(beds);
     for (tones) |*t| if (!tone.valid(t, @floatFromInt(rate), total)) return error.Invalid;
     for (beds) |*n| if (!noise.valid(n, @floatFromInt(rate), total)) return error.Invalid;
+    if (bed) {
+        if (nt == 0 and nn == 0) return error.Invalid;
+        const length: f64 = @floatFromInt(total);
+        for (tones) |t| if (t.start != 0 or t.length != length or t.attack != 0 or t.release != 0) return error.Invalid;
+        for (beds) |n| if (n.start != 0 or n.length != length or n.fade_in != 0 or n.fade_out != 0) return error.Invalid;
+    }
     const states = try alloc.alloc(noise.State, nn);
     errdefer alloc.free(states);
     var initialized: usize = 0;
@@ -66,7 +108,7 @@ fn open(plan: []const u8, seed: u64) !*Stream {
         initialized += 1;
     }
     const stream = try alloc.create(Stream);
-    stream.* = .{ .rate = rate, .total = total, .tones = tones, .states = states };
+    stream.* = .{ .rate = rate, .total = if (bed) 0 else total, .bed = bed, .tones = tones, .states = states };
     return stream;
 }
 
@@ -76,7 +118,26 @@ export fn ff_version() u32 {
 
 export fn ff_open(data: ?[*]const u8, size: usize, seed: u64) ?*Stream {
     const bytes = data orelse return null;
-    return open(bytes[0..size], seed) catch null;
+    return open(bytes[0..size], seed, false) catch null;
+}
+
+export fn ff_open_bed(data: ?[*]const u8, size: usize, seed: u64) ?*Stream {
+    const bytes = data orelse return null;
+    return open(bytes[0..size], seed, true) catch null;
+}
+
+export fn ff_set_hold(s: *Stream, frames: u64) bool {
+    if (!s.bed or s.stopping or (s.total != 0 and s.cursor == s.total)) return false;
+    if (frames > std.math.maxInt(u64) - s.cursor) return false;
+    s.total = if (frames == 0) 0 else s.cursor + frames;
+    return true;
+}
+
+export fn ff_stop(s: *Stream) void {
+    if (!s.bed or s.stopping) return;
+    s.stopping = true;
+    const stop = s.cursor +| s.fadeFrames();
+    if (s.total == 0 or s.total > stop) s.total = stop;
 }
 
 export fn ff_close(handle: ?*Stream) void {
@@ -98,14 +159,14 @@ export fn ff_rate(s: *const Stream) u32 {
 }
 
 export fn ff_read(s: *Stream, output: [*]Frame, frames: usize) usize {
-    const n: usize = @intCast(@min(frames, s.total - s.cursor));
+    const n = s.count(frames);
     if (n != 0) s.fill(output[0..n]);
     @memset(output[n..frames], .{ 0, 0 });
     return n;
 }
 
 export fn ff_read_f32(s: *Stream, output: [*][2]f32, frames: usize) usize {
-    const n: usize = @intCast(@min(frames, s.total - s.cursor));
+    const n = s.count(frames);
     var scratch: [512]Frame = undefined;
     var i: usize = 0;
     while (i < n) {
@@ -123,7 +184,7 @@ export fn ff_read_f32(s: *Stream, output: [*][2]f32, frames: usize) usize {
 test "silent plan, bounded reads, zero fill and EOF" {
     const plan = "FFPL\x01\x00\x00\x00\x80\xbb\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00";
     try std.testing.expect(ff_open(plan, plan.len - 1, 0) == null);
-    const stream = try open(plan, 0);
+    const stream = try open(plan, 0, false);
     defer ff_close(stream);
     try std.testing.expectEqual(48000, ff_rate(stream));
     var frames: [4]Frame = undefined;

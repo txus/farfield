@@ -3,6 +3,7 @@ const std = @import("std");
 pub fn build(b: *std.Build) void {
     const module = b.createModule(.{
         .root_source_file = b.path("native/engine.zig"),
+        .pic = true, // Static hosts may link the engine into a PIE or shared library.
         .target = b.standardTargetOptions(.{}),
         .optimize = b.standardOptimizeOption(.{}),
     });

@@ -335,11 +335,24 @@ pub const State = struct {
         if (start >= end or start + out.len <= begin) return;
         const first: usize = @intCast(begin -| start);
         const last: usize = @intCast(@min(out.len, end - start));
-        for (out[first..last], first..) |*frame, i| {
-            const j = float((start + i) - begin);
+        self.mixSpan(start -| begin, out[first..last], false);
+    }
+
+    /// Keep the random source, FFT overlap, delays and modulation running
+    /// on the same clock through any number of hold extensions.
+    pub fn mixBed(self: *State, start: u64, out: [][2]f64) void {
+        self.mixSpan(start, out, true);
+    }
+
+    fn mixSpan(self: *State, local: u64, out: [][2]f64, comptime bed: bool) void {
+        const n = self.n;
+        for (out, 0..) |*frame, i| {
+            const j = float(local + i);
             var gain = self.level;
-            if (j < n.fade_in) gain *= @sin(pi / 2.0 * j / n.fade_in);
-            if (j >= n.length - n.fade_out) gain *= @sin(pi / 2.0 * (n.length - j) / n.fade_out);
+            if (!bed) {
+                if (j < n.fade_in) gain *= @sin(pi / 2.0 * j / n.fade_in);
+                if (j >= n.length - n.fade_out) gain *= @sin(pi / 2.0 * (n.length - j) / n.fade_out);
+            }
             const x = self.sample(j / self.rate);
             frame[0] += gain * x[0];
             frame[1] += gain * x[1];
@@ -361,4 +374,36 @@ test "bounded noise state allocation" {
     var out = std.mem.zeroes([128][2]f64);
     state.mix(0, &out);
     try std.testing.expect(out[0][0] != 0);
+}
+
+test "bed noise carries FFT overlap and delay through the glide boundary" {
+    const allocator = std.testing.allocator;
+    var n = std.mem.zeroes(Noise);
+    n.length = hop - 7;
+    n.slope = -10;
+    n.pan_period = 1;
+    n.pan_hz = 0.1;
+    n.gain = 1;
+    n.comb = 1;
+    n.comb_hz = 0.125;
+    var bed = try State.init(allocator, &n, 48000, 123);
+    defer bed.deinit(allocator);
+    var program = try State.init(allocator, &n, 48000, 123);
+    defer program.deinit(allocator);
+
+    const length = hop * 2 + 97;
+    const actual = try allocator.alloc([2]f64, length);
+    defer allocator.free(actual);
+    const expected = try allocator.alloc([2]f64, length);
+    defer allocator.free(expected);
+    @memset(actual, .{ 0, 0 });
+    @memset(expected, .{ 0, 0 });
+    // Preserve the same normalization while extending the finite layer.
+    program.n.length = length;
+    program.mix(0, expected);
+    bed.mixBed(0, actual[0 .. hop - 8]);
+    bed.mixBed(hop - 8, actual[hop - 8 .. hop + 9]);
+    bed.mixBed(hop + 9, actual[hop + 9 ..]);
+    try std.testing.expectEqualSlices([2]f64, expected, actual);
+    try std.testing.expect(actual[length - 1][0] != 0);
 }

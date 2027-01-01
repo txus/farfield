@@ -66,9 +66,56 @@ independent state. Close a handle after the last read.
 **Raw streams have no output ceiling.** Apply gain and peak control in the host
 before playback. Use a worker to fill a queue ahead of the device callback.
 The FFT has bursty compute costs. Hosts own resampling, interruptions, audible
-position and stop fades. Live editing, indefinite holds, seeking and device
-bindings are outside this first version. Choose the duration of a variable
-hold when compiling. Fixed schedules preserve their authored duration.
+position and any immediate fade of already queued samples. A program
+(`FFPL`) includes its full schedule and sizes variable holds at compilation.
+
+## Standalone beds and adjustable holds
+
+```sh
+uv run farfield play presets/focus-10.yaml --bed
+uv run farfield play presets/focus-10.yaml --bed --duration 10:00
+uv run farfield play presets/sleep-90.yaml --bed --segment 2
+uv run farfield compile presets/focus-10.yaml --bed -o focus-10.ffbd
+```
+
+A bed includes the selected section's voices, noise and texture. It starts
+with fresh oscillator phases, bypassing adjacent sections and the return.
+The 17 Quick Play choices use their designated sections. Other single-section
+presets work automatically. Specify a zero-based `--segment` for custom
+multi-section sessions, Sleep 90 or SAM Gamma. The compiler resolves the
+selection once. A single FFBD file supports every hold duration.
+
+In an interactive terminal type a new remaining duration in seconds or M:SS,
+`forever` or `stop`, then press Enter. An edit takes effect after already
+buffered audio. Ctrl-C fades the next audible block. Carrier, gate and
+tremolo glides reach their final rates after 20 minutes. Short timers leave
+their slopes intact. Longer holds continue from the same phase, with no
+restart of the modulation, noise generator or delay lines.
+
+```python
+with native.BedStream(session, duration=60, seed=42) as bed:
+    first = bed.read(4096)
+    bed.set_hold(None)   # keep playing indefinitely
+    second = bed.read(4096)
+    bed.set_hold(120)    # 120 seconds from the next generated frame
+    bed.stop()           # request a short release instead
+    tail = bed.read(4096)
+```
+
+For a native host, open trusted `FFBD` bytes with `ff_open_bed`. The bed
+starts indefinitely. Call `ff_set_hold(stream, frames)` to replace the
+remaining time. Zero clears the timer. `ff_frames` returns the absolute end
+frame or zero for indefinite playback (Python exposes `None`). The 30 ms
+attack and release shorten for brief beds. `ff_stop` requests a release at
+the next generated frame. Continue reading until EOF. Stopped or ended beds
+reject further changes. To restart, open a fresh handle.
+
+Send control requests to the same worker that calls `ff_read_f32`. Serialize
+requests between reads. Track the device playback clock separately from
+`ff_position` so UI or sensor events can be aligned with audible output.
+Only the timer and stop are mutable. The library does not change gain to
+match external player targets or implement live pitch changes, seeking or
+device integration.
 
 ## Native hosts
 
@@ -82,6 +129,7 @@ New presets using existing primitives require only a new plan.
 zig build -Dstatic=true -Doptimize=ReleaseFast
 cc -std=c11 -Inative tests/native_host.c zig-out/lib/libfarfield.a -lm -o .zig-cache/test-host
 .zig-cache/test-host < gaia.ffpl
+.zig-cache/test-host < focus-10.ffbd
 
 # Example cross-build, using a separate output directory
 zig build -Dstatic=true -Doptimize=ReleaseFast -Dtarget=aarch64-ios --prefix zig-out/ios
@@ -97,7 +145,10 @@ FFPL v1 uses a 32-byte little-endian header (`<4sIIIIIQ` in Python) with magic
 frame count. Tone records (41 doubles) precede noise records (24 doubles).
 Field order follows [Tone](../native/tone.zig) and [Noise](../native/noise.zig).
 The limit is 65,536 oscillators, 128 noise layers and 384 kHz. The host supplies
-the seed, gain and final fades separately. Plans contain no audio.
+the seed and playback gain. FFBD v1 uses the same layout with magic `FFBD`.
+Its frame count describes the glide span. Every layer starts at frame zero
+and covers that span without segment fades. The engine applies the live
+envelope to their combined output. Plans contain no audio.
 
 ## Parity
 

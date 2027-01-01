@@ -41,8 +41,10 @@ jobs:
           cd "$RUNNER_TEMP"
           host/bin/farfield render "$GITHUB_WORKSPACE/presets/focus-21-gaia.yaml" --duration 5 -o test.wav
           host/bin/farfield compile "$GITHUB_WORKSPACE/presets/focus-21-gaia.yaml" --duration 5 -o test.ffpl
+          host/bin/farfield compile "$GITHUB_WORKSPACE/presets/focus-10.yaml" --bed -o test.ffbd
       - name: Link and run a C host
         run: |
           zig build -Dstatic=true -Doptimize=ReleaseFast
           cc -std=c11 -Wall -Werror -Inative tests/native_host.c zig-out/lib/libfarfield.a -lm -o .zig-cache/test-host
           .zig-cache/test-host < "$RUNNER_TEMP/test.ffpl"
+          .zig-cache/test-host < "$RUNNER_TEMP/test.ffbd"

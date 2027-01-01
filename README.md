@@ -86,6 +86,8 @@ and [benchmarks](docs/engine-benchmarks.md).
 farfield list                          # list the presets in ./presets
 farfield list path/to/dir              # or in any directory
 farfield play presets/focus-10.yaml --duration 30  # listen to the first 30 seconds
+farfield play presets/focus-10.yaml --bed       # sustain the Focus 10 section
+farfield play presets/focus-10.yaml --bed --duration 5:00
 farfield render presets/focus-10.yaml  # render a session to WAV
 farfield describe presets/focus-10-mss.yaml   # print a session timeline
 farfield plot presets/focus-10-mss.yaml       # self-contained HTML visualizer
@@ -96,6 +98,14 @@ Press Ctrl-C to fade out and stop. Use `--volume` for linear gain (0 to 1,
 default 0.2) and `--seed` for reproducibility. For a fixed schedule,
 `--duration` limits playback to a preview. For adjustable sessions it sizes
 the hold as in `render`. Linux playback needs PortAudio (e.g. `libportaudio2`).
+
+**Bed playback** starts directly in the sustained section, skipping the
+introduction and return. With no timer it continues until stopped. During
+playback type a remaining duration like `2:30`, `forever` to remove the timer,
+or `stop` to fade out, then press Enter. Glides run once over 20 minutes
+and stay at their final rates. Changing the timer leaves the sound running.
+Use `--segment INDEX` with `--bed` to choose another section (counting from
+zero). Sleep 90 and SAM Gamma require an explicit section.
 
 The CLI takes plain paths — sessions are YAML files, and the bundled
 presets in [`presets/`](presets/) are ordinary examples of them, not a
