@@ -48,3 +48,43 @@ jobs:
           cc -std=c11 -Wall -Werror -Inative tests/native_host.c zig-out/lib/libfarfield.a -lm -o .zig-cache/test-host
           .zig-cache/test-host < "$RUNNER_TEMP/test.ffpl"
           .zig-cache/test-host < "$RUNNER_TEMP/test.ffbd"
+
+  cross:
+    name: cross (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - aarch64-ios
+          - aarch64-ios-simulator
+          - aarch64-macos
+          - aarch64-linux-android
+          - aarch64-linux
+          - x86_64-windows-gnu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: Cross-compile the static library and check the archive
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          zig build -Dtarget="$TARGET" -Dcpu=baseline -Dstatic=true -Doptimize=ReleaseFast
+          archive=zig-out/lib/libfarfield.a
+          if [[ "$TARGET" == *-windows-* ]]; then archive=zig-out/lib/farfield.lib; fi
+          test -s "$archive"
+          test -n "$(zig ar t "$archive")"
+          cmp native/farfield.h zig-out/include/farfield.h
+      - uses: actions/upload-artifact@v4
+        with:
+          name: farfield-${{ matrix.target }}
+          path: |
+            zig-out/lib/
+            zig-out/include/
+            LICENSE
+            NOTICE
+          if-no-files-found: error
+          retention-days: 7

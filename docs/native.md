@@ -168,3 +168,14 @@ envelope to their combined output. Plans contain no audio.
   Use streaming for memory independent of playback duration.
 
 See [benchmarks](engine-benchmarks.md) for workload definitions and measurements.
+
+## Cross-compilation in CI
+
+Each PR and push to main builds baseline CPU static archives on Linux for
+ARM64 iOS devices, ARM64 iOS Simulator, Apple Silicon macOS, ARM64 Android,
+ARM64 Linux and x86-64 Windows GNU. Download the corresponding
+`farfield-<target>` workflow artifact within seven days for the archive,
+C header and license files. Device and simulator archives are separate.
+These jobs check archive contents and the header. The Linux native job also
+links and runs a C host. Cross-build success alone does not test playback
+on a target device.
