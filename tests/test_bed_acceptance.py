@@ -413,13 +413,16 @@ def test_crossfade_bed_lfo_and_decorrelation(name, window, period_s, depth_db):
 
 
 def test_f10_bed_is_static_with_the_measured_lead():
-    audio = _render("focus-10")
-    seg = audio[600 * FS:660 * FS]
+    _check_f10_lead(_render("focus-10")[600 * FS:660 * FS])
+
+
+def _check_f10_lead(seg):
     # high-pass to the bed-dominated band to exclude carriers
-    from scipy.signal import butter, sosfilt
+    from scipy.signal import butter, correlate, sosfilt
     sos = butter(4, 1500, "hp", fs=FS, output="sos")
     l = sosfilt(sos, seg[:, 0]); r = sosfilt(sos, seg[:, 1])
-    xcorr = np.correlate(l[FS:FS * 30], r[FS:FS * 30], "full")
+    # Same full linear correlation, avoiding ~1.94 trillion direct products.
+    xcorr = correlate(l[FS:FS * 30], r[FS:FS * 30], mode="full", method="fft")
     lag = np.argmax(xcorr) - (len(l[FS:FS * 30]) - 1)
     # Spec asked +/-10 us; +/-25 because this cross-correlation resolves the
     # lag only to integer samples, and one sample at 48 kHz is 20.8 us.

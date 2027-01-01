@@ -1,6 +1,6 @@
 import numpy as np
 
-from farfield.oscillators import TWO_PI, frequency_ramp, render_tone
+from tests.reference.oscillators import TWO_PI, frequency_ramp, render_tone
 
 
 def test_constant_tone_peaks_at_its_frequency():

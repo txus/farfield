@@ -11,3 +11,7 @@ uv.lock
 *.wav
 *.flac
 *.mp3
+
+.zig-cache/
+zig-out/
+dist/

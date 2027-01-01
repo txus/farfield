@@ -51,7 +51,9 @@ presets are measured numbers, re-synthesized from scratch.
 
 ## Quick start
 
-Requires Python ≥ 3.11.
+Requires Python ≥ 3.11. Building from source also requires Zig 0.17.1
+on your PATH. Both uv and pip build the library during installation.
+Platform wheels include the compiled engine.
 
 ```sh
 git clone https://github.com/txus/farfield && cd farfield
@@ -65,15 +67,45 @@ pip install .        # with plain pip
 farfield render presets/focus-10.yaml
 ```
 
+## Synthesis engine
+
+Farfield uses Zig for both streaming and offline synthesis. Python loads
+YAML, resolves the timeline and compiles the plan. Native hosts can play
+that same plan without Python.
+
+```sh
+uv run farfield compile presets/focus-10.yaml -o focus-10.ffpl
+```
+
+See the [native guide](docs/native.md) for the Python API, cross-compilation
+and [benchmarks](docs/engine-benchmarks.md).
+
 ## Usage
 
 ```sh
 farfield list                          # list the presets in ./presets
 farfield list path/to/dir              # or in any directory
+farfield play presets/focus-10.yaml --duration 30  # listen to the first 30 seconds
+farfield play presets/focus-10.yaml --bed       # sustain the Focus 10 section
+farfield play presets/focus-10.yaml --bed --duration 5:00
 farfield render presets/focus-10.yaml  # render a session to WAV
 farfield describe presets/focus-10-mss.yaml   # print a session timeline
 farfield plot presets/focus-10-mss.yaml       # self-contained HTML visualizer
 ```
+
+`play` streams to the default stereo output. Start with low device volume.
+Press Ctrl-C to fade out and stop. Use `--volume` for linear gain (0 to 1,
+default 0.2) and `--seed` for reproducibility. For a fixed schedule,
+`--duration` limits playback to a preview. For adjustable sessions it sizes
+the hold as in `render`. Linux playback needs PortAudio (e.g. `libportaudio2`).
+
+**Bed playback** starts directly in the sustained section, skipping the
+introduction and return. With no timer it continues until stopped. During
+playback type a remaining duration like `2:30`, `forever` to remove the timer,
+or `stop` to fade out, then press Enter. Glides run once over 20 minutes
+and stay at their final rates. Changing the timer leaves the sound running.
+Use `--segment INDEX` with `--bed` to choose another section (counting from
+zero). Sleep 90 and SAM Gamma require an explicit section.
 
 The CLI takes plain paths — sessions are YAML files, and the bundled
 presets in [`presets/`](presets/) are ordinary examples of them, not a
@@ -166,8 +198,7 @@ and make no prediction about a listener’s state.
   The rendered JSON records the resolved rate, deviation and phase.
 - [ ] **Arbitrary SAM spatial paths** — any periodic azimuth trajectory
   θ(t) via ITD(θ) = (d/c)·sin θ
-- [ ] **Real-time streaming output** — render to an audio device instead
-  of a file
+- [x] **Real-time streaming output** with `farfield play`
 
 ## License
 

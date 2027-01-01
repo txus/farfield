@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy.signal import welch
 
-from farfield.noise import shaped_fft
+from tests.reference.noise import shaped_fft
 from farfield.render import render_session
 from farfield.session import BedShape, load_session_dict
 

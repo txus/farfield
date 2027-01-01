@@ -12,8 +12,79 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      # Exercise the editable build from a clean checkout.
+      - run: uv run python -c "from farfield import native; assert native.available()"
       # Serial on purpose: each acceptance test holds a full-session render
       # plus its analysis copies in flight (several GB); concurrent xdist
-      # workers OOM the 16 GB runner, which surfaces as 'The operation was
-      # canceled' with no test failure.
+      # workers OOM the 16 GB runner, which shows up as a canceled job.
       - run: uv run pytest -q
+
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - run: zig fmt --check build.zig native/*.zig
+      - run: zig build test
+      - name: Build from sdist and render outside the checkout
+        run: |
+          uv build
+          uv venv "$RUNNER_TEMP/host"
+          uv pip install --python "$RUNNER_TEMP/host/bin/python" dist/*.whl
+          cd "$RUNNER_TEMP"
+          host/bin/farfield render "$GITHUB_WORKSPACE/presets/focus-21-gaia.yaml" --duration 5 -o test.wav
+          host/bin/farfield compile "$GITHUB_WORKSPACE/presets/focus-21-gaia.yaml" --duration 5 -o test.ffpl
+          host/bin/farfield compile "$GITHUB_WORKSPACE/presets/focus-10.yaml" --bed -o test.ffbd
+      - name: Link and run a C host
+        run: |
+          zig build -Dstatic=true -Doptimize=ReleaseFast
+          cc -std=c11 -Wall -Werror -Inative tests/native_host.c zig-out/lib/libfarfield.a -lm -o .zig-cache/test-host
+          .zig-cache/test-host < "$RUNNER_TEMP/test.ffpl"
+          .zig-cache/test-host < "$RUNNER_TEMP/test.ffbd"
+
+  cross:
+    name: cross (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - aarch64-ios
+          - aarch64-ios-simulator
+          - aarch64-macos
+          - aarch64-linux-android
+          - aarch64-linux
+          - x86_64-windows-gnu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: Cross-compile the static library and check the archive
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          zig build -Dtarget="$TARGET" -Dcpu=baseline -Dstatic=true -Doptimize=ReleaseFast
+          archive=zig-out/lib/libfarfield.a
+          if [[ "$TARGET" == *-windows-* ]]; then archive=zig-out/lib/farfield.lib; fi
+          test -s "$archive"
+          test -n "$(zig ar t "$archive")"
+          cmp native/farfield.h zig-out/include/farfield.h
+      - uses: actions/upload-artifact@v4
+        with:
+          name: farfield-${{ matrix.target }}
+          path: |
+            zig-out/lib/
+            zig-out/include/
+            LICENSE
+            NOTICE
+          if-no-files-found: error
+          retention-days: 7

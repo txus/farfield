@@ -6,7 +6,6 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from farfield.noise import render_bed
 from farfield.render import (
     normalize, render_session, validate_timeline, write_wav,
 )
@@ -109,7 +108,7 @@ def test_lfsr_rejects_settings_that_require_fft(options):
     fft = _session(bed={**bed, **options, "algorithm": "fft"})
     spec = replace(fft.segments[0].pink, algorithm="lfsr")
     with pytest.raises(ValueError, match="lfsr"):
-        render_bed(4800, 48000, spec, np.random.default_rng(42))
+        render_session(replace(fft, segments=(replace(fft.segments[0], pink=spec),)), seed=42)
 
 
 def test_fixed_lfsr_stream_remains_available():

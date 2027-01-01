@@ -46,7 +46,7 @@ crossover where sqrt(2)*cos(pi*phi)^2 = 1, i.e. phi = 0.182 cycles
 better law even when imperfectly locked, so the bound is set with margin
 inside it: at phi = 0.15 cycles, linear's worst dip is
 20*log10(cos(0.15*pi)) ~= -1.0 dB, against the +2 to +3 dB over-sum
-equal-power produces on the same near-locked seam (see fade_window).
+equal-power produces on the same near-locked seam (see native/tone.zig).
 For CORRELATED copies both laws null completely at anti-phase (the
 sqrt(2)/1 factor scales a cos that reaches zero either way) and swell at
 in-phase (+3 dB equal-power, 0 dB linear); the familiar "-3 dB dip"

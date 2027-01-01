@@ -252,6 +252,24 @@ def _build_parser() -> argparse.ArgumentParser:
         help="fade-in/out seconds (default 8, 0 disables)",
     )
 
+    play = sub.add_parser("play", help="stream a session to the default stereo output")
+    play.add_argument("source", help="path to a session YAML")
+    play.add_argument("--duration", help="size a hold, limit bed playback, or preview a fixed session")
+    play.add_argument("--bed", action="store_true",
+                      help="sustain one section until stopped, or for --duration")
+    play.add_argument("--seed", type=int, default=0)
+    play.add_argument("--volume", type=float, default=0.2, help="linear gain from 0 to 1 (default 0.2)")
+
+    compile_cmd = sub.add_parser("compile", help="compile a session plan for a native host")
+    compile_cmd.add_argument("source", help="path to a session YAML")
+    compile_cmd.add_argument("-o", "--output", required=True)
+    compile_cmd.add_argument("--duration", default=None)
+    compile_cmd.add_argument("--bed", action="store_true",
+                             help="compile a reusable bed plan with runtime duration")
+    for command in (play, compile_cmd):
+        command.add_argument("--segment", type=int, metavar="INDEX",
+                              help="override the default --bed section (zero-based)")
+
     listing = sub.add_parser(
         "list", help="list the session YAMLs in a directory (default: ./presets)"
     )
@@ -295,7 +313,20 @@ def main(argv: list[str] | None = None) -> int:
         path = Path(args.source)
         if not path.is_file():
             raise FileNotFoundError(f"no such session file: {path}")
-        session = load_session(path, total_duration_s=total)
+        bed = getattr(args, "bed", False)
+        if getattr(args, "segment", None) is not None and not bed:
+            raise ValueError("--segment requires --bed")
+        if bed and args.command == "compile" and total is not None:
+            raise ValueError("Set --duration at playback time for a bed plan")
+        # Bed timers must never resize a program or compress its glides.
+        session = load_session(path) if bed else load_session(path, total_duration_s=total)
+
+        if args.command == "play":
+            from farfield.playback import play
+
+            play(session, seed=args.seed, duration=total, volume=args.volume,
+                 bed=bed, segment=args.segment)
+            return 0
 
         if total is not None:
             actual = resolve(session).total_samples / session.sample_rate
@@ -305,6 +336,17 @@ def main(argv: list[str] | None = None) -> int:
                     f"ignored (rendering {format_duration(actual)})",
                     file=sys.stderr,
                 )
+
+        if args.command == "compile":
+            from farfield.native import compile_bed, compile_plan
+
+            output = Path(args.output)
+            if output.resolve() == path.resolve():
+                raise ValueError("Choose an output path different from the source YAML")
+            plan = compile_bed(session, segment=args.segment) if bed else compile_plan(session)
+            output.write_bytes(plan)
+            print(f"wrote {output}")
+            return 0
 
         if args.command == "describe":
             timeline = resolve(session)
@@ -328,10 +370,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         write_wav(output, audio, session.sample_rate)
         if args.json:
-            output.with_suffix(".json").write_text(
-                json.dumps(sidecar(session, resolve(session)), indent=2)
-            )
-    except (FileNotFoundError, ValueError) as exc:
+            info = sidecar(session, resolve(session))
+            info["engine"] = "zig"
+            info["seed"] = args.seed
+            output.with_suffix(".json").write_text(json.dumps(info, indent=2))
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
 
