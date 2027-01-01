@@ -80,6 +80,13 @@ uv run farfield compile presets/focus-10.yaml -o focus-10.ffpl
 See the [native guide](docs/native.md) for the Python API, cross-compilation
 and [benchmarks](docs/engine-benchmarks.md).
 
+## Experimental feedback
+
+A standalone bed can follow synthetic input or a Muse S Athena through
+[libeeg](https://github.com/kybos-science/libeeg) driver ABI 2 and analysis API 1. See the
+[setup and signal path](docs/neurofeedback.md) for a replay and live example.
+Ordinary playback and rendering do not use libeeg.
+
 ## Usage
 
 ```sh

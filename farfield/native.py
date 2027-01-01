@@ -55,6 +55,9 @@ def _library(path: Path):
         ("ff_open", p, [ct.c_char_p, size, u64]),
         ("ff_open_bed", p, [ct.c_char_p, size, u64]),
         ("ff_set_hold", ct.c_bool, [p, u64]),
+        ("ff_schedule_gain", ct.c_int, [p, u64, ct.c_double, u64]),
+        ("ff_cancel_gain", None, [p]),
+        ("ff_feature_gain", ct.c_double, [ct.c_double, ct.c_double, ct.c_double]),
         ("ff_stop", None, [p]),
         ("ff_close", None, [p]),
         ("ff_rate", ct.c_uint32, [p]),
@@ -71,6 +74,11 @@ def _library(path: Path):
     if lib.ff_version() != _VERSION:
         raise RuntimeError("Farfield ABI mismatch. Rebuild the Zig library.")
     return lib
+
+
+def feature_gain(value: float, full_scale: float, max_attenuation: float) -> float:
+    """Map a scalar feature to a bounded stereo gain, with unity for invalid inputs."""
+    return _library(_path()).ff_feature_gain(value, full_scale, max_attenuation)
 
 
 def compile_plan(source: Session | Timeline) -> bytes:
@@ -211,6 +219,23 @@ class BedStream(_Reader):
         with self._lock:
             if not self._lib.ff_set_hold(self._handle(), frames):
                 raise ValueError("Bed is stopping, ended or the deadline exceeds the frame clock")
+
+    def schedule_gain(self, frame: int, gain: float, ramp_frames: int) -> None:
+        """Ramp both ears at an absolute synthesis frame. A gain of 1 is neutral."""
+        frame, ramp_frames = operator.index(frame), operator.index(ramp_frames)
+        if not (0 <= frame < 2**64 and 0 < ramp_frames < 2**64):
+            raise ValueError("Invalid gain frame or ramp length")
+        with self._lock:
+            status = self._lib.ff_schedule_gain(self._handle(), frame, gain, ramp_frames)
+        if status:
+            errors = {1: "inactive bed", 2: "past frame", 3: "invalid gain",
+                      4: "empty ramp", 5: "frame overflow", 6: "queue full", 7: "past hold"}
+            raise ValueError(f"Gain rejected ({errors.get(status, status)})")
+
+    def cancel_gain(self) -> None:
+        """Cancel pending ramps and hold the gain at the current synthesis frame."""
+        with self._lock:
+            self._lib.ff_cancel_gain(self._handle())
 
     def stop(self) -> None:
         """Schedule a 30 ms release. Continue reading until EOF."""

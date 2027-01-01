@@ -21,6 +21,23 @@ ff_stream *ff_open(const uint8_t *plan, size_t bytes, uint64_t seed);
    serialized worker as ff_read, never on a concurrent UI/audio thread. */
 ff_stream *ff_open_bed(const uint8_t *plan, size_t bytes, uint64_t seed);
 bool ff_set_hold(ff_stream *, uint64_t remaining_frames);
+/* Pure mapping for a host-selected feature in units of full_scale.
+   Returns 1 - max_attenuation * clamp(value / full_scale, 0, 1).
+   Nonfinite arguments, nonpositive scale or attenuation outside [0,1]
+   return unity. The host gates quality and schedules the ramp separately. */
+double ff_feature_gain(double value, double full_scale, double max_attenuation);
+/* Bed-only linked stereo attenuation. Use the same serialized worker as
+   ff_read. The existing multiplier applies at frame F and reaches target
+   at F + ramp_frames. A later command at the same F replaces the earlier
+   one. The queue holds 64 distinct pending frames in any submission order.
+   A bed can end before a ramp completes. Cancel and stop both discard all
+   pending commands and hold the interpolated gain at ff_position. */
+enum ff_gain_status {
+    FF_GAIN_OK = 0, FF_GAIN_INACTIVE, FF_GAIN_PAST, FF_GAIN_INVALID,
+    FF_GAIN_ZERO_LENGTH, FF_GAIN_OVERFLOW, FF_GAIN_FULL, FF_GAIN_AFTER_END
+};
+int ff_schedule_gain(ff_stream *, uint64_t frame, double target, uint64_t ramp_frames);
+void ff_cancel_gain(ff_stream *);
 void ff_stop(ff_stream *); /* bed only, no effect on a finite program */
 void ff_close(ff_stream *);
 uint32_t ff_rate(const ff_stream *);
