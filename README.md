@@ -178,16 +178,25 @@ uv run farfield describe presets/focus-42-sliv.yaml
 
 | Focus | Preset names | What differs |
 | --- | --- | --- |
+| 18 | `focus-18-heart-space`, `focus-18-hl-intro` | Rotating and fixed-ear holds. Compare the [four pairs](docs/tape-analysis/focus18-excerpt-analysis.md) and [background levels](docs/tape-analysis/focus18-band-audit.md). |
 | 21 | `focus-21-gaia`, `focus-21-gv`, `focus-21-x27` | Gaia exchanges tones between ears. GV and X27 use different upper pairs. |
 | 23 | `focus-23-ll-intro`, `focus-23-ll-free-flow` | [Lifeline holds](docs/tape-analysis/focus23-testing-guide.md) with distinct carriers, moving stereo noise and optional tonal swells. Use `--no-swells` for the steady layers alone. |
 | 23 | `focus-23-voyager` | Five left-high pairs and a shared cluster near 1600 Hz. |
+| 25 | `focus-25` | The LL/LLV model retains the shared 2015.8 Hz carrier and 36 Hz modulation. |
 | 25 | `focus-25-voyager` | Four upper pairs spaced about 3.966 Hz apart within each pair. |
+| 27 | `focus-27` | Gaia Step 7 uses four moving pairs and a shared upper tone near 2349.31 Hz. |
 | 27 | `focus-27-voyager`, `focus-27-lifeline` | Different low pairs and different models of the flanks near 2397 Hz. |
+| 34/35 | `focus-34-35` | Gaia Step 8 uses seven fitted pairs with stereo movement. |
 | 34/35 | `focus-34-35-sliiv` | One combined passage with a shared cluster near 2407 Hz. |
+| 34–45 | `focus-34-45` | X27 has shared upper harmonics and 42 Hz sidebands. |
+| 42 | `focus-42` | Gaia Step 9 is provisional pending the spoken 42/49 boundary. |
 | 42 | `focus-42-sliv` | A shared 42 Hz tone plus alternating ear assignments. |
+| 49 | `focus-49` | Gaia Step 10 resolves the low pair around 49 Hz. |
 | 49 | `focus-49-sli`, `focus-49-sliv` | Shared 18.433 and 49 Hz tones at different relative levels. |
 
-The 34/35 and both 49 holds use identical channels. Keep playback at a
+See the [cross-edition measurements](docs/tape-analysis/focus-evidence-summary.md)
+for the six LL, Gaia and X27 additions. The SLIIV 34/35 and SLI and SLIV
+49 holds use identical channels. Keep playback at a
 comfortable level even if the lowest tones are inaudible. A shared tone
 has zero frequency difference between ears. Shared mono carriers must
 stay below both 20 kHz and half the sample rate. The 1500 Hz ceiling
@@ -198,6 +207,17 @@ and omissions. Tests check the generated signals against selected frequency
 landmarks. The recordings were unavailable for independent listening or
 full mix comparisons. The numbers identify passages in particular editions
 and make no prediction about a listener’s state.
+
+## Focus 11 editions
+
+Three four-minute best-effort holds supplement the earlier examples.
+[Original Human Plus](docs/tape-analysis/focus11-original-human-plus.md)
+uses three ear-specific pairs and a moving background. Compare
+[SyncCreation 1.0](presets/focus-11-synccreation-1-0.yaml) with
+[SyncCreation 2.0](presets/focus-11-synccreation-2-0.yaml) for two
+different sets of shared pitches. Only the 2.0 hold includes three
+groups with 40 Hz flanks. The [edition comparison](docs/tape-analysis/focus11-synccreation.md)
+explains the evidence and the limits of the models.
 
 ## Roadmap
 

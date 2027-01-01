@@ -1,0 +1,490 @@
+{
+  "focus27": {
+    "source_filename": "Afterlife Landscape & Energetic Restoration Guided Meditation.flac",
+    "sample_rate_hz": 48000,
+    "fit_window_minutes": [
+      10,
+      12,
+      13,
+      14,
+      16,
+      17,
+      20,
+      21,
+      22,
+      23
+    ],
+    "relative_carriers": {
+      "theta_390": {
+        "median_amplitude": 0.00185851,
+        "amplitude_dbfs": -54.62,
+        "q10_dbfs": -55.08,
+        "q90_dbfs": -54.42,
+        "relative_to_strongest_db": 0.0
+      },
+      "theta_494": {
+        "median_amplitude": 0.00154805,
+        "amplitude_dbfs": -56.2,
+        "q10_dbfs": -56.39,
+        "q90_dbfs": -56.12,
+        "relative_to_strongest_db": -1.58
+      },
+      "theta_587": {
+        "median_amplitude": 0.00134696,
+        "amplitude_dbfs": -57.41,
+        "q10_dbfs": -57.59,
+        "q90_dbfs": -57.34,
+        "relative_to_strongest_db": -2.79
+      },
+      "theta_988_reversed": {
+        "median_amplitude": 0.0010772,
+        "amplitude_dbfs": -59.35,
+        "q10_dbfs": -59.51,
+        "q90_dbfs": -59.28,
+        "relative_to_strongest_db": -4.73
+      },
+      "high_2349": {
+        "median_amplitude": 0.00050813,
+        "amplitude_dbfs": -65.88,
+        "q10_dbfs": -66.12,
+        "q90_dbfs": -65.81,
+        "relative_to_strongest_db": -11.26
+      }
+    },
+    "rotation_texture_fits": {
+      "theta_390": {
+        "mean_db": -0.30114840489768185,
+        "amplitude_db": 14.04301648136875,
+        "phase_deg": 47.89007743940408,
+        "r2": 0.8782675161253483,
+        "n": 160
+      },
+      "theta_494": {
+        "mean_db": -0.40418970672610965,
+        "amplitude_db": 16.058506350338696,
+        "phase_deg": 2.529291109868385,
+        "r2": 0.9036647026243999,
+        "n": 160
+      },
+      "theta_587": {
+        "mean_db": -0.1363748952406856,
+        "amplitude_db": 16.756854740268608,
+        "phase_deg": -41.76655321488098,
+        "r2": 0.9068006021351073,
+        "n": 160
+      },
+      "theta_988_reversed": {
+        "mean_db": 0.0988006003416005,
+        "amplitude_db": 19.999337777234942,
+        "phase_deg": 92.80331154339102,
+        "r2": 0.9336576120959531,
+        "n": 160
+      },
+      "high_2349": {
+        "mean_db": 0.07189566687451858,
+        "amplitude_db": 11.114303270939951,
+        "phase_deg": 101.09541867934891,
+        "r2": 0.8852563329190577,
+        "n": 160
+      },
+      "high_band_texture": {
+        "mean_db": -0.1308973371633331,
+        "amplitude_db": 4.209135630388762,
+        "phase_deg": 161.3987470220288,
+        "r2": 0.8311046478435556,
+        "n": 160
+      }
+    },
+    "limitations": "Signal model candidate only; no source stem isolation or neural state attribution."
+  },
+  "focus34-35": {
+    "source_filename": "Interdimensional Home Guided Meditation.flac",
+    "sample_rate_hz": 48000,
+    "fit_window_minutes": [
+      10,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "relative_carriers": {
+      "ground_49": {
+        "median_amplitude": 0.01098101,
+        "amplitude_dbfs": -39.19,
+        "q10_dbfs": -39.62,
+        "q90_dbfs": -38.27,
+        "relative_to_strongest_db": 0.0
+      },
+      "theta_196": {
+        "median_amplitude": 0.00770096,
+        "amplitude_dbfs": -42.27,
+        "q10_dbfs": -42.49,
+        "q90_dbfs": -42.09,
+        "relative_to_strongest_db": -3.08
+      },
+      "theta_247": {
+        "median_amplitude": 0.00568088,
+        "amplitude_dbfs": -44.91,
+        "q10_dbfs": -45.09,
+        "q90_dbfs": -44.83,
+        "relative_to_strongest_db": -5.72
+      },
+      "theta_294": {
+        "median_amplitude": 0.00408727,
+        "amplitude_dbfs": -47.77,
+        "q10_dbfs": -47.85,
+        "q90_dbfs": -47.71,
+        "relative_to_strongest_db": -8.58
+      },
+      "beta_587": {
+        "median_amplitude": 0.00115453,
+        "amplitude_dbfs": -58.75,
+        "q10_dbfs": -58.89,
+        "q90_dbfs": -58.66,
+        "relative_to_strongest_db": -19.56
+      },
+      "beta_784": {
+        "median_amplitude": 0.00095807,
+        "amplitude_dbfs": -60.37,
+        "q10_dbfs": -60.46,
+        "q90_dbfs": -60.26,
+        "relative_to_strongest_db": -21.18
+      },
+      "beta_988": {
+        "median_amplitude": 0.00093567,
+        "amplitude_dbfs": -60.58,
+        "q10_dbfs": -60.65,
+        "q90_dbfs": -60.5,
+        "relative_to_strongest_db": -21.39
+      }
+    },
+    "rotation_texture_fits": {
+      "ground_49": {
+        "mean_db": 0.6566695785497567,
+        "amplitude_db": 0.15318974333803462,
+        "phase_deg": 172.0091310096435,
+        "r2": 0.012766398046080818,
+        "n": 160
+      },
+      "theta_196": {
+        "mean_db": 0.4474099175919939,
+        "amplitude_db": 17.372910225172394,
+        "phase_deg": 60.73396893459016,
+        "r2": 0.9510450398426009,
+        "n": 160
+      },
+      "theta_247": {
+        "mean_db": -0.21126445342230615,
+        "amplitude_db": 16.710230702302276,
+        "phase_deg": 14.300434618627055,
+        "r2": 0.950672180391675,
+        "n": 160
+      },
+      "theta_294": {
+        "mean_db": 0.1454808739484434,
+        "amplitude_db": 18.27017534900846,
+        "phase_deg": -30.03230336129504,
+        "r2": 0.937018959263327,
+        "n": 160
+      },
+      "beta_587": {
+        "mean_db": 0.21949086710262916,
+        "amplitude_db": 17.467898242254076,
+        "phase_deg": 36.04755873018791,
+        "r2": 0.9240713305266655,
+        "n": 160
+      },
+      "beta_784": {
+        "mean_db": -0.01522291481695678,
+        "amplitude_db": 19.561190375687715,
+        "phase_deg": -7.356351421399704,
+        "r2": 0.9435907437312115,
+        "n": 160
+      },
+      "beta_988": {
+        "mean_db": 0.10391500970940262,
+        "amplitude_db": 19.251523132613194,
+        "phase_deg": -51.95484281575701,
+        "r2": 0.9442602099632013,
+        "n": 160
+      },
+      "high_band_texture": {
+        "mean_db": -0.17928185834316535,
+        "amplitude_db": 4.5598629067789584,
+        "phase_deg": 119.1147491338854,
+        "r2": 0.9003390799542538,
+        "n": 160
+      }
+    },
+    "limitations": "Signal model candidate only; no source stem isolation or neural state attribution."
+  },
+  "focus42": {
+    "source_filename": "Multidimensional Expressions Guided Meditation.flac",
+    "sample_rate_hz": 48000,
+    "fit_window_minutes": [
+      10,
+      11,
+      13,
+      14,
+      17,
+      19,
+      20,
+      22
+    ],
+    "relative_carriers": {
+      "delta_98": {
+        "median_amplitude": 0.01188775,
+        "amplitude_dbfs": -38.5,
+        "q10_dbfs": -38.82,
+        "q90_dbfs": -38.21,
+        "relative_to_strongest_db": 0.0
+      },
+      "theta_196": {
+        "median_amplitude": 0.00810702,
+        "amplitude_dbfs": -41.82,
+        "q10_dbfs": -42.1,
+        "q90_dbfs": -41.65,
+        "relative_to_strongest_db": -3.32
+      },
+      "theta_247": {
+        "median_amplitude": 0.00578738,
+        "amplitude_dbfs": -44.75,
+        "q10_dbfs": -44.84,
+        "q90_dbfs": -44.46,
+        "relative_to_strongest_db": -6.25
+      },
+      "theta_294": {
+        "median_amplitude": 0.00416635,
+        "amplitude_dbfs": -47.6,
+        "q10_dbfs": -47.72,
+        "q90_dbfs": -47.48,
+        "relative_to_strongest_db": -9.1
+      },
+      "seven_494": {
+        "median_amplitude": 0.0015985,
+        "amplitude_dbfs": -55.93,
+        "q10_dbfs": -56.0,
+        "q90_dbfs": -55.8,
+        "relative_to_strongest_db": -17.43
+      },
+      "seven_587": {
+        "median_amplitude": 0.00123065,
+        "amplitude_dbfs": -58.2,
+        "q10_dbfs": -58.26,
+        "q90_dbfs": -58.09,
+        "relative_to_strongest_db": -19.7
+      },
+      "seven_784": {
+        "median_amplitude": 0.0009739,
+        "amplitude_dbfs": -60.23,
+        "q10_dbfs": -60.32,
+        "q90_dbfs": -60.15,
+        "relative_to_strongest_db": -21.73
+      }
+    },
+    "rotation_texture_fits": {
+      "delta_98": {
+        "mean_db": 3.7060332187187393,
+        "amplitude_db": 0.2821052843135586,
+        "phase_deg": -82.37120745500009,
+        "r2": 0.021634222104793155,
+        "n": 160
+      },
+      "theta_196": {
+        "mean_db": -0.1078811827988717,
+        "amplitude_db": 15.660944725248607,
+        "phase_deg": 66.24912281229612,
+        "r2": 0.9372978496313243,
+        "n": 160
+      },
+      "theta_247": {
+        "mean_db": -0.011424744202885735,
+        "amplitude_db": 15.217067677481701,
+        "phase_deg": 21.926765334613496,
+        "r2": 0.8997953521012808,
+        "n": 160
+      },
+      "theta_294": {
+        "mean_db": -0.365097764199823,
+        "amplitude_db": 15.842348762100741,
+        "phase_deg": -22.85070062011468,
+        "r2": 0.9010185397738152,
+        "n": 160
+      },
+      "seven_494": {
+        "mean_db": 0.21175354897212373,
+        "amplitude_db": 15.437744265195752,
+        "phase_deg": 45.67625448553338,
+        "r2": 0.8387723716614386,
+        "n": 160
+      },
+      "seven_587": {
+        "mean_db": -0.27862990856656983,
+        "amplitude_db": 15.595584881698269,
+        "phase_deg": 0.6099498765698487,
+        "r2": 0.8582656161591399,
+        "n": 160
+      },
+      "seven_784": {
+        "mean_db": -0.2334023469035554,
+        "amplitude_db": 16.658296851460317,
+        "phase_deg": -46.59594149302723,
+        "r2": 0.9006314644927648,
+        "n": 160
+      },
+      "high_band_texture": {
+        "mean_db": -0.17737818632649588,
+        "amplitude_db": 3.154303280591783,
+        "phase_deg": 145.67507046330306,
+        "r2": 0.6359711855220003,
+        "n": 160
+      }
+    },
+    "limitations": "Signal model candidate only; no source stem isolation or neural state attribution."
+  },
+  "focus49": {
+    "source_filename": "Return to Wholeness Guided Meditation.flac",
+    "sample_rate_hz": 48000,
+    "fit_window_minutes": [
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18,
+      19,
+      22
+    ],
+    "relative_carriers": {
+      "ground_49": {
+        "median_amplitude": 0.00874621,
+        "amplitude_dbfs": -41.16,
+        "q10_dbfs": -41.61,
+        "q90_dbfs": -40.96,
+        "relative_to_strongest_db": -2.49
+      },
+      "delta_98": {
+        "median_amplitude": 0.01165046,
+        "amplitude_dbfs": -38.67,
+        "q10_dbfs": -38.99,
+        "q90_dbfs": -38.25,
+        "relative_to_strongest_db": 0.0
+      },
+      "theta_196": {
+        "median_amplitude": 0.00804574,
+        "amplitude_dbfs": -41.89,
+        "q10_dbfs": -42.22,
+        "q90_dbfs": -41.68,
+        "relative_to_strongest_db": -3.22
+      },
+      "theta_247": {
+        "median_amplitude": 0.00580089,
+        "amplitude_dbfs": -44.73,
+        "q10_dbfs": -44.95,
+        "q90_dbfs": -44.49,
+        "relative_to_strongest_db": -6.06
+      },
+      "theta_294": {
+        "median_amplitude": 0.00421743,
+        "amplitude_dbfs": -47.5,
+        "q10_dbfs": -47.88,
+        "q90_dbfs": -47.35,
+        "relative_to_strongest_db": -8.83
+      },
+      "alpha_392": {
+        "median_amplitude": 0.00226989,
+        "amplitude_dbfs": -52.88,
+        "q10_dbfs": -53.56,
+        "q90_dbfs": -52.45,
+        "relative_to_strongest_db": -14.21
+      },
+      "alpha_494": {
+        "median_amplitude": 0.00163029,
+        "amplitude_dbfs": -55.75,
+        "q10_dbfs": -56.0,
+        "q90_dbfs": -54.81,
+        "relative_to_strongest_db": -17.08
+      },
+      "alpha_587": {
+        "median_amplitude": 0.00126196,
+        "amplitude_dbfs": -57.98,
+        "q10_dbfs": -58.19,
+        "q90_dbfs": -57.7,
+        "relative_to_strongest_db": -19.31
+      }
+    },
+    "rotation_texture_fits": {
+      "ground_49": {
+        "mean_db": -0.3391693124228523,
+        "amplitude_db": 0.4139262437039413,
+        "phase_deg": -153.17239855971647,
+        "r2": 0.007211163016765498,
+        "n": 160
+      },
+      "delta_98": {
+        "mean_db": 3.590410541257253,
+        "amplitude_db": 0.27987593107770825,
+        "phase_deg": -71.19048404998627,
+        "r2": 0.018990410005902847,
+        "n": 160
+      },
+      "theta_196": {
+        "mean_db": 0.10829171930580361,
+        "amplitude_db": 16.331681646175152,
+        "phase_deg": 70.8233635595389,
+        "r2": 0.9573051687003726,
+        "n": 160
+      },
+      "theta_247": {
+        "mean_db": 0.43750760628610386,
+        "amplitude_db": 14.157240562212964,
+        "phase_deg": 25.036063973142205,
+        "r2": 0.8528933060969581,
+        "n": 160
+      },
+      "theta_294": {
+        "mean_db": -0.4326677798295338,
+        "amplitude_db": 16.245335905009224,
+        "phase_deg": -20.104799078141788,
+        "r2": 0.9184979298709322,
+        "n": 160
+      },
+      "alpha_392": {
+        "mean_db": 0.5377883883035414,
+        "amplitude_db": 13.655936791119732,
+        "phase_deg": 47.0235744884689,
+        "r2": 0.8025161768952652,
+        "n": 160
+      },
+      "alpha_494": {
+        "mean_db": 0.22211802404325415,
+        "amplitude_db": 15.729800274471152,
+        "phase_deg": 2.601058992808085,
+        "r2": 0.8596119511515856,
+        "n": 160
+      },
+      "alpha_587": {
+        "mean_db": 0.11577103643020739,
+        "amplitude_db": 15.606799902297436,
+        "phase_deg": -42.91846379200252,
+        "r2": 0.8408538392278954,
+        "n": 160
+      },
+      "high_band_texture": {
+        "mean_db": -0.1420055147267703,
+        "amplitude_db": 3.5230149811311238,
+        "phase_deg": 161.07941819750533,
+        "r2": 0.6925040812761418,
+        "n": 160
+      }
+    },
+    "limitations": "Signal model candidate only; no source stem isolation or neural state attribution."
+  }
+}

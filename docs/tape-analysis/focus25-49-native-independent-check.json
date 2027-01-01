@@ -1,0 +1,1074 @@
+{
+  "status": "independent numerical cross-check; NOT validation of exact signal origin, stems, or perceptual equivalence",
+  "source_original_audio_included": false,
+  "signal_analysis_method": "Welch 16384-point 50% overlap Hann PSD/CSD, integrated per band, linked global RMS gain per comparison",
+  "limits": "Source MP3 contains narration/music; the F42 preview compresses three phases into 20s each; source and render windows do not share a phase origin and the cited post-entry times are acoustically inferred.",
+  "comparisons": [
+    {
+      "focus": "focus-25",
+      "source_file": "LL-Intro-F25.mp3",
+      "source_start_s": 1320,
+      "native_preview_start_s": 8,
+      "window_duration_s": 25,
+      "source_rms_dbfs": -29.6,
+      "native_rms_dbfs": -29.3,
+      "linked_comparison_gain_db": -0.3,
+      "bands": {
+        "20-80": {
+          "source_signed_correlation": 0.04,
+          "render_signed_correlation": -0.014,
+          "source_ild_db": -0.57,
+          "render_ild_db": -0.98,
+          "linked_gain_render_minus_source_bandpower_db": [
+            2.3,
+            2.7
+          ]
+        },
+        "80-200": {
+          "source_signed_correlation": 0.01,
+          "render_signed_correlation": -0.007,
+          "source_ild_db": -0.72,
+          "render_ild_db": -1.46,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -1.6,
+            -0.8
+          ]
+        },
+        "200-500": {
+          "source_signed_correlation": 0.061,
+          "render_signed_correlation": 0.007,
+          "source_ild_db": -0.48,
+          "render_ild_db": -1.6,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -1.0,
+            0.1
+          ]
+        },
+        "500-1000": {
+          "source_signed_correlation": 0.356,
+          "render_signed_correlation": 0.322,
+          "source_ild_db": 0.68,
+          "render_ild_db": -1.03,
+          "linked_gain_render_minus_source_bandpower_db": [
+            3.7,
+            5.4
+          ]
+        },
+        "1000-4000": {
+          "source_signed_correlation": 0.788,
+          "render_signed_correlation": 0.403,
+          "source_ild_db": 1.46,
+          "render_ild_db": -1.5,
+          "linked_gain_render_minus_source_bandpower_db": [
+            1.7,
+            4.6
+          ]
+        },
+        "4000-8000": {
+          "source_signed_correlation": 0.168,
+          "render_signed_correlation": 0.251,
+          "source_ild_db": 1.81,
+          "render_ild_db": -1.49,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -0.7,
+            2.6
+          ]
+        },
+        "8000-16000": {
+          "source_signed_correlation": 0.804,
+          "render_signed_correlation": 0.824,
+          "source_ild_db": -1.21,
+          "render_ild_db": -1.48,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -5.2,
+            -4.9
+          ]
+        }
+      }
+    },
+    {
+      "focus": "focus-25",
+      "source_file": "LLV-Free-Flow-F25.mp3",
+      "source_start_s": 1680,
+      "native_preview_start_s": 8,
+      "window_duration_s": 25,
+      "source_rms_dbfs": -31.4,
+      "native_rms_dbfs": -29.3,
+      "linked_comparison_gain_db": -2.1,
+      "bands": {
+        "20-80": {
+          "source_signed_correlation": -0.005,
+          "render_signed_correlation": -0.014,
+          "source_ild_db": -1.64,
+          "render_ild_db": -0.98,
+          "linked_gain_render_minus_source_bandpower_db": [
+            3.4,
+            2.7
+          ]
+        },
+        "80-200": {
+          "source_signed_correlation": -0.018,
+          "render_signed_correlation": -0.007,
+          "source_ild_db": -1.71,
+          "render_ild_db": -1.46,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -0.8,
+            -1.1
+          ]
+        },
+        "200-500": {
+          "source_signed_correlation": 0.079,
+          "render_signed_correlation": 0.007,
+          "source_ild_db": -1.23,
+          "render_ild_db": -1.6,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -0.7,
+            -0.3
+          ]
+        },
+        "500-1000": {
+          "source_signed_correlation": 0.636,
+          "render_signed_correlation": 0.322,
+          "source_ild_db": 0.47,
+          "render_ild_db": -1.03,
+          "linked_gain_render_minus_source_bandpower_db": [
+            0.5,
+            2.0
+          ]
+        },
+        "1000-4000": {
+          "source_signed_correlation": 0.674,
+          "render_signed_correlation": 0.403,
+          "source_ild_db": 2.08,
+          "render_ild_db": -1.5,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -4.0,
+            -0.5
+          ]
+        },
+        "4000-8000": {
+          "source_signed_correlation": 0.466,
+          "render_signed_correlation": 0.251,
+          "source_ild_db": 1.36,
+          "render_ild_db": -1.49,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -3.4,
+            -0.5
+          ]
+        },
+        "8000-16000": {
+          "source_signed_correlation": 0.849,
+          "render_signed_correlation": 0.824,
+          "source_ild_db": -1.97,
+          "render_ild_db": -1.48,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -7.5,
+            -8.0
+          ]
+        }
+      }
+    },
+    {
+      "focus": "focus-27",
+      "source_file": "SLI-Free-Flow-F27.mp3",
+      "source_start_s": 1500,
+      "native_preview_start_s": 8,
+      "window_duration_s": 25,
+      "source_rms_dbfs": -29.5,
+      "native_rms_dbfs": -30.0,
+      "linked_comparison_gain_db": 0.5,
+      "bands": {
+        "20-80": {
+          "source_signed_correlation": -0.004,
+          "render_signed_correlation": 0.025,
+          "source_ild_db": 1.46,
+          "render_ild_db": -0.05,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -2.3,
+            -0.8
+          ]
+        },
+        "80-200": {
+          "source_signed_correlation": 0.004,
+          "render_signed_correlation": -0.002,
+          "source_ild_db": 1.89,
+          "render_ild_db": -0.8,
+          "linked_gain_render_minus_source_bandpower_db": [
+            0.2,
+            2.9
+          ]
+        },
+        "200-500": {
+          "source_signed_correlation": -0.011,
+          "render_signed_correlation": -0.0,
+          "source_ild_db": 1.94,
+          "render_ild_db": -0.74,
+          "linked_gain_render_minus_source_bandpower_db": [
+            0.8,
+            3.5
+          ]
+        },
+        "500-1000": {
+          "source_signed_correlation": -0.011,
+          "render_signed_correlation": -0.002,
+          "source_ild_db": 5.09,
+          "render_ild_db": -0.47,
+          "linked_gain_render_minus_source_bandpower_db": [
+            2.9,
+            8.4
+          ]
+        },
+        "1000-4000": {
+          "source_signed_correlation": 0.371,
+          "render_signed_correlation": 0.051,
+          "source_ild_db": 1.82,
+          "render_ild_db": -0.88,
+          "linked_gain_render_minus_source_bandpower_db": [
+            7.4,
+            10.1
+          ]
+        },
+        "4000-8000": {
+          "source_signed_correlation": 0.035,
+          "render_signed_correlation": 0.153,
+          "source_ild_db": -0.67,
+          "render_ild_db": -0.81,
+          "linked_gain_render_minus_source_bandpower_db": [
+            1.5,
+            1.7
+          ]
+        },
+        "8000-16000": {
+          "source_signed_correlation": 0.786,
+          "render_signed_correlation": 0.84,
+          "source_ild_db": 0.37,
+          "render_ild_db": -0.8,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -7.1,
+            -5.9
+          ]
+        }
+      }
+    },
+    {
+      "focus": "focus-27",
+      "source_file": "LL-Free-Flow-F27.mp3",
+      "source_start_s": 1560,
+      "native_preview_start_s": 8,
+      "window_duration_s": 25,
+      "source_rms_dbfs": -30.3,
+      "native_rms_dbfs": -30.0,
+      "linked_comparison_gain_db": -0.3,
+      "bands": {
+        "20-80": {
+          "source_signed_correlation": -0.04,
+          "render_signed_correlation": 0.025,
+          "source_ild_db": -1.33,
+          "render_ild_db": -0.05,
+          "linked_gain_render_minus_source_bandpower_db": [
+            3.7,
+            2.4
+          ]
+        },
+        "80-200": {
+          "source_signed_correlation": -0.022,
+          "render_signed_correlation": -0.002,
+          "source_ild_db": -1.57,
+          "render_ild_db": -0.8,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -0.7,
+            -1.4
+          ]
+        },
+        "200-500": {
+          "source_signed_correlation": 0.005,
+          "render_signed_correlation": -0.0,
+          "source_ild_db": -1.24,
+          "render_ild_db": -0.74,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -1.0,
+            -1.5
+          ]
+        },
+        "500-1000": {
+          "source_signed_correlation": -0.001,
+          "render_signed_correlation": -0.002,
+          "source_ild_db": -0.84,
+          "render_ild_db": -0.47,
+          "linked_gain_render_minus_source_bandpower_db": [
+            5.2,
+            4.8
+          ]
+        },
+        "1000-4000": {
+          "source_signed_correlation": 0.385,
+          "render_signed_correlation": 0.051,
+          "source_ild_db": -1.33,
+          "render_ild_db": -0.88,
+          "linked_gain_render_minus_source_bandpower_db": [
+            5.2,
+            4.7
+          ]
+        },
+        "4000-8000": {
+          "source_signed_correlation": 0.045,
+          "render_signed_correlation": 0.153,
+          "source_ild_db": 1.66,
+          "render_ild_db": -0.81,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -3.4,
+            -0.9
+          ]
+        },
+        "8000-16000": {
+          "source_signed_correlation": 0.888,
+          "render_signed_correlation": 0.84,
+          "source_ild_db": -2.28,
+          "render_ild_db": -0.8,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -11.3,
+            -12.7
+          ]
+        }
+      }
+    },
+    {
+      "focus": "focus-27",
+      "source_file": "LLV-Intro-F27.mp3",
+      "source_start_s": 1620,
+      "native_preview_start_s": 8,
+      "window_duration_s": 25,
+      "source_rms_dbfs": -32.7,
+      "native_rms_dbfs": -30.0,
+      "linked_comparison_gain_db": -2.7,
+      "bands": {
+        "20-80": {
+          "source_signed_correlation": 0.005,
+          "render_signed_correlation": 0.025,
+          "source_ild_db": -1.65,
+          "render_ild_db": -0.05,
+          "linked_gain_render_minus_source_bandpower_db": [
+            4.3,
+            2.7
+          ]
+        },
+        "80-200": {
+          "source_signed_correlation": -0.007,
+          "render_signed_correlation": -0.002,
+          "source_ild_db": -1.79,
+          "render_ild_db": -0.8,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -0.7,
+            -1.6
+          ]
+        },
+        "200-500": {
+          "source_signed_correlation": -0.007,
+          "render_signed_correlation": -0.0,
+          "source_ild_db": -1.41,
+          "render_ild_db": -0.74,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -0.9,
+            -1.6
+          ]
+        },
+        "500-1000": {
+          "source_signed_correlation": 0.016,
+          "render_signed_correlation": -0.002,
+          "source_ild_db": -0.75,
+          "render_ild_db": -0.47,
+          "linked_gain_render_minus_source_bandpower_db": [
+            6.6,
+            6.4
+          ]
+        },
+        "1000-4000": {
+          "source_signed_correlation": 0.382,
+          "render_signed_correlation": 0.051,
+          "source_ild_db": -1.32,
+          "render_ild_db": -0.88,
+          "linked_gain_render_minus_source_bandpower_db": [
+            5.2,
+            4.8
+          ]
+        },
+        "4000-8000": {
+          "source_signed_correlation": 0.043,
+          "render_signed_correlation": 0.153,
+          "source_ild_db": 1.51,
+          "render_ild_db": -0.81,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -3.3,
+            -1.0
+          ]
+        },
+        "8000-16000": {
+          "source_signed_correlation": 0.882,
+          "render_signed_correlation": 0.84,
+          "source_ild_db": -2.28,
+          "render_ild_db": -0.8,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -11.1,
+            -12.6
+          ]
+        }
+      }
+    },
+    {
+      "focus": "focus-34-35",
+      "source_file": "SLIIV-Reset-Freeflow-34-35.mp3",
+      "source_start_s": 1500,
+      "native_preview_start_s": 8,
+      "window_duration_s": 25,
+      "source_rms_dbfs": -55.8,
+      "native_rms_dbfs": -37.3,
+      "linked_comparison_gain_db": -18.6,
+      "bands": {
+        "20-80": {
+          "source_signed_correlation": 0.857,
+          "render_signed_correlation": 0.844,
+          "source_ild_db": -20.37,
+          "render_ild_db": -18.44,
+          "linked_gain_render_minus_source_bandpower_db": [
+            18.9,
+            17.0
+          ]
+        },
+        "80-200": {
+          "source_signed_correlation": 0.225,
+          "render_signed_correlation": 0.859,
+          "source_ild_db": -21.13,
+          "render_ild_db": -20.71,
+          "linked_gain_render_minus_source_bandpower_db": [
+            19.8,
+            19.4
+          ]
+        },
+        "200-500": {
+          "source_signed_correlation": 0.269,
+          "render_signed_correlation": 0.705,
+          "source_ild_db": -11.78,
+          "render_ild_db": -16.2,
+          "linked_gain_render_minus_source_bandpower_db": [
+            14.7,
+            19.1
+          ]
+        },
+        "500-1000": {
+          "source_signed_correlation": 0.703,
+          "render_signed_correlation": 0.84,
+          "source_ild_db": -4.49,
+          "render_ild_db": -7.46,
+          "linked_gain_render_minus_source_bandpower_db": [
+            3.1,
+            6.1
+          ]
+        },
+        "1000-4000": {
+          "source_signed_correlation": 0.953,
+          "render_signed_correlation": 0.724,
+          "source_ild_db": 0.47,
+          "render_ild_db": 0.63,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -35.8,
+            -35.9
+          ]
+        },
+        "4000-8000": {
+          "source_signed_correlation": 0.192,
+          "render_signed_correlation": 0.95,
+          "source_ild_db": -0.71,
+          "render_ild_db": 0.6,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -21.4,
+            -22.7
+          ]
+        },
+        "8000-16000": {
+          "source_signed_correlation": 0.847,
+          "render_signed_correlation": 0.851,
+          "source_ild_db": 0.7,
+          "render_ild_db": 0.59,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -30.3,
+            -30.1
+          ]
+        }
+      }
+    },
+    {
+      "focus": "focus-34-35",
+      "source_file": "SLIIV-Reset-F34-F35.mp3",
+      "source_start_s": 1500,
+      "native_preview_start_s": 8,
+      "window_duration_s": 25,
+      "source_rms_dbfs": -74.5,
+      "native_rms_dbfs": -37.3,
+      "linked_comparison_gain_db": -37.3,
+      "bands": {
+        "20-80": {
+          "source_signed_correlation": -0.041,
+          "render_signed_correlation": 0.844,
+          "source_ild_db": 0.09,
+          "render_ild_db": -18.44,
+          "linked_gain_render_minus_source_bandpower_db": [
+            17.5,
+            36.0
+          ]
+        },
+        "80-200": {
+          "source_signed_correlation": -0.008,
+          "render_signed_correlation": 0.859,
+          "source_ild_db": 0.06,
+          "render_ild_db": -20.71,
+          "linked_gain_render_minus_source_bandpower_db": [
+            16.9,
+            37.7
+          ]
+        },
+        "200-500": {
+          "source_signed_correlation": -0.009,
+          "render_signed_correlation": 0.705,
+          "source_ild_db": -0.05,
+          "render_ild_db": -16.2,
+          "linked_gain_render_minus_source_bandpower_db": [
+            8.4,
+            24.5
+          ]
+        },
+        "500-1000": {
+          "source_signed_correlation": 0.006,
+          "render_signed_correlation": 0.84,
+          "source_ild_db": -0.15,
+          "render_ild_db": -7.46,
+          "linked_gain_render_minus_source_bandpower_db": [
+            1.2,
+            8.5
+          ]
+        },
+        "1000-4000": {
+          "source_signed_correlation": 0.937,
+          "render_signed_correlation": 0.724,
+          "source_ild_db": -0.17,
+          "render_ild_db": 0.63,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -35.5,
+            -36.3
+          ]
+        },
+        "4000-8000": {
+          "source_signed_correlation": 0.167,
+          "render_signed_correlation": 0.95,
+          "source_ild_db": -0.03,
+          "render_ild_db": 0.6,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -24.6,
+            -25.2
+          ]
+        },
+        "8000-16000": {
+          "source_signed_correlation": 0.027,
+          "render_signed_correlation": 0.851,
+          "source_ild_db": -0.0,
+          "render_ild_db": 0.59,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -30.9,
+            -31.5
+          ]
+        }
+      }
+    },
+    {
+      "focus": "focus-34-45",
+      "source_file": "X27-Intro-F34-45.mp3",
+      "source_start_s": 1500,
+      "native_preview_start_s": 8,
+      "window_duration_s": 25,
+      "source_rms_dbfs": -58.5,
+      "native_rms_dbfs": -45.8,
+      "linked_comparison_gain_db": -12.7,
+      "bands": {
+        "20-80": {
+          "source_signed_correlation": -0.017,
+          "render_signed_correlation": -0.011,
+          "source_ild_db": 0.16,
+          "render_ild_db": -0.46,
+          "linked_gain_render_minus_source_bandpower_db": [
+            48.6,
+            49.2
+          ]
+        },
+        "80-200": {
+          "source_signed_correlation": 0.027,
+          "render_signed_correlation": 0.017,
+          "source_ild_db": 0.31,
+          "render_ild_db": -0.45,
+          "linked_gain_render_minus_source_bandpower_db": [
+            48.3,
+            49.0
+          ]
+        },
+        "200-500": {
+          "source_signed_correlation": -0.015,
+          "render_signed_correlation": 0.001,
+          "source_ild_db": 0.11,
+          "render_ild_db": -0.63,
+          "linked_gain_render_minus_source_bandpower_db": [
+            42.5,
+            43.3
+          ]
+        },
+        "500-1000": {
+          "source_signed_correlation": -0.005,
+          "render_signed_correlation": -0.0,
+          "source_ild_db": 0.13,
+          "render_ild_db": -0.53,
+          "linked_gain_render_minus_source_bandpower_db": [
+            34.8,
+            35.5
+          ]
+        },
+        "1000-4000": {
+          "source_signed_correlation": 0.942,
+          "render_signed_correlation": 0.275,
+          "source_ild_db": -0.13,
+          "render_ild_db": -0.54,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -14.0,
+            -13.6
+          ]
+        },
+        "4000-8000": {
+          "source_signed_correlation": 0.651,
+          "render_signed_correlation": 0.939,
+          "source_ild_db": -2.79,
+          "render_ild_db": -0.5,
+          "linked_gain_render_minus_source_bandpower_db": [
+            10.1,
+            7.8
+          ]
+        },
+        "8000-16000": {
+          "source_signed_correlation": 0.264,
+          "render_signed_correlation": 0.255,
+          "source_ild_db": -1.27,
+          "render_ild_db": -0.48,
+          "linked_gain_render_minus_source_bandpower_db": [
+            6.0,
+            5.2
+          ]
+        }
+      }
+    },
+    {
+      "focus": "focus-42",
+      "source_file": "SLIV-Intro-F42-(Visit-AC-&-Sirius).mp3",
+      "source_start_s": 1110,
+      "native_preview_start_s": 4,
+      "window_duration_s": 12,
+      "source_rms_dbfs": -31.6,
+      "native_rms_dbfs": -26.0,
+      "linked_comparison_gain_db": -5.6,
+      "bands": {
+        "20-80": {
+          "source_signed_correlation": 0.995,
+          "render_signed_correlation": 0.983,
+          "source_ild_db": 0.04,
+          "render_ild_db": -0.01,
+          "linked_gain_render_minus_source_bandpower_db": [
+            0.3,
+            0.3
+          ]
+        },
+        "80-200": {
+          "source_signed_correlation": 0.931,
+          "render_signed_correlation": -0.021,
+          "source_ild_db": 0.03,
+          "render_ild_db": 0.24,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -2.1,
+            -2.3
+          ]
+        },
+        "200-500": {
+          "source_signed_correlation": 0.858,
+          "render_signed_correlation": -0.003,
+          "source_ild_db": -0.12,
+          "render_ild_db": -0.36,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -4.1,
+            -3.8
+          ]
+        },
+        "500-1000": {
+          "source_signed_correlation": 0.998,
+          "render_signed_correlation": 0.964,
+          "source_ild_db": 0.0,
+          "render_ild_db": 0.01,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -1.7,
+            -1.7
+          ]
+        },
+        "1000-4000": {
+          "source_signed_correlation": 0.987,
+          "render_signed_correlation": 0.737,
+          "source_ild_db": 0.0,
+          "render_ild_db": 0.03,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -0.3,
+            -0.3
+          ]
+        },
+        "4000-8000": {
+          "source_signed_correlation": 1.0,
+          "render_signed_correlation": 0.995,
+          "source_ild_db": 0.0,
+          "render_ild_db": -0.0,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -10.6,
+            -10.6
+          ]
+        },
+        "8000-16000": {
+          "source_signed_correlation": 1.0,
+          "render_signed_correlation": 0.99,
+          "source_ild_db": 0.0,
+          "render_ild_db": -0.0,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -9.4,
+            -9.4
+          ]
+        }
+      }
+    },
+    {
+      "focus": "focus-42",
+      "source_file": "SLIV-Intro-F42-(Visit-AC-&-Sirius).mp3",
+      "source_start_s": 1500,
+      "native_preview_start_s": 24,
+      "window_duration_s": 12,
+      "source_rms_dbfs": -32.1,
+      "native_rms_dbfs": -25.9,
+      "linked_comparison_gain_db": -6.1,
+      "bands": {
+        "20-80": {
+          "source_signed_correlation": 1.0,
+          "render_signed_correlation": 0.983,
+          "source_ild_db": -0.0,
+          "render_ild_db": -0.04,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -0.2,
+            -0.2
+          ]
+        },
+        "80-200": {
+          "source_signed_correlation": -0.731,
+          "render_signed_correlation": -0.047,
+          "source_ild_db": 2.3,
+          "render_ild_db": 0.06,
+          "linked_gain_render_minus_source_bandpower_db": [
+            8.7,
+            11.0
+          ]
+        },
+        "200-500": {
+          "source_signed_correlation": -0.029,
+          "render_signed_correlation": -0.0,
+          "source_ild_db": -0.36,
+          "render_ild_db": -0.31,
+          "linked_gain_render_minus_source_bandpower_db": [
+            4.3,
+            4.2
+          ]
+        },
+        "500-1000": {
+          "source_signed_correlation": -0.989,
+          "render_signed_correlation": -0.974,
+          "source_ild_db": -0.0,
+          "render_ild_db": 0.02,
+          "linked_gain_render_minus_source_bandpower_db": [
+            10.4,
+            10.4
+          ]
+        },
+        "1000-4000": {
+          "source_signed_correlation": -0.072,
+          "render_signed_correlation": -0.686,
+          "source_ild_db": -0.06,
+          "render_ild_db": -0.01,
+          "linked_gain_render_minus_source_bandpower_db": [
+            14.2,
+            14.2
+          ]
+        },
+        "4000-8000": {
+          "source_signed_correlation": -0.998,
+          "render_signed_correlation": -0.995,
+          "source_ild_db": -0.0,
+          "render_ild_db": -0.0,
+          "linked_gain_render_minus_source_bandpower_db": [
+            11.5,
+            11.5
+          ]
+        },
+        "8000-16000": {
+          "source_signed_correlation": -0.993,
+          "render_signed_correlation": -0.99,
+          "source_ild_db": -0.0,
+          "render_ild_db": -0.0,
+          "linked_gain_render_minus_source_bandpower_db": [
+            10.8,
+            10.8
+          ]
+        }
+      }
+    },
+    {
+      "focus": "focus-42",
+      "source_file": "SLIV-Intro-F42-(Visit-AC-&-Sirius).mp3",
+      "source_start_s": 1830,
+      "native_preview_start_s": 44,
+      "window_duration_s": 12,
+      "source_rms_dbfs": -31.6,
+      "native_rms_dbfs": -26.0,
+      "linked_comparison_gain_db": -5.6,
+      "bands": {
+        "20-80": {
+          "source_signed_correlation": 0.964,
+          "render_signed_correlation": 0.982,
+          "source_ild_db": 0.0,
+          "render_ild_db": 0.03,
+          "linked_gain_render_minus_source_bandpower_db": [
+            0.2,
+            0.1
+          ]
+        },
+        "80-200": {
+          "source_signed_correlation": 0.403,
+          "render_signed_correlation": -0.01,
+          "source_ild_db": -0.32,
+          "render_ild_db": 0.28,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -0.3,
+            -0.9
+          ]
+        },
+        "200-500": {
+          "source_signed_correlation": 0.73,
+          "render_signed_correlation": -0.017,
+          "source_ild_db": -0.12,
+          "render_ild_db": -0.22,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -3.1,
+            -3.0
+          ]
+        },
+        "500-1000": {
+          "source_signed_correlation": 0.961,
+          "render_signed_correlation": 0.712,
+          "source_ild_db": -0.03,
+          "render_ild_db": 0.02,
+          "linked_gain_render_minus_source_bandpower_db": [
+            5.6,
+            5.6
+          ]
+        },
+        "1000-4000": {
+          "source_signed_correlation": 0.92,
+          "render_signed_correlation": 0.56,
+          "source_ild_db": 0.03,
+          "render_ild_db": -0.02,
+          "linked_gain_render_minus_source_bandpower_db": [
+            4.8,
+            4.9
+          ]
+        },
+        "4000-8000": {
+          "source_signed_correlation": 0.998,
+          "render_signed_correlation": 0.708,
+          "source_ild_db": -0.0,
+          "render_ild_db": 0.01,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -8.0,
+            -8.0
+          ]
+        },
+        "8000-16000": {
+          "source_signed_correlation": 0.999,
+          "render_signed_correlation": 0.747,
+          "source_ild_db": 0.0,
+          "render_ild_db": -0.03,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -6.3,
+            -6.3
+          ]
+        }
+      }
+    },
+    {
+      "focus": "focus-49",
+      "source_file": "SLI-Freeflow-49.mp3",
+      "source_start_s": 1440,
+      "native_preview_start_s": 8,
+      "window_duration_s": 25,
+      "source_rms_dbfs": -51.5,
+      "native_rms_dbfs": -34.4,
+      "linked_comparison_gain_db": -17.1,
+      "bands": {
+        "20-80": {
+          "source_signed_correlation": 1.0,
+          "render_signed_correlation": 0.997,
+          "source_ild_db": 0.0,
+          "render_ild_db": 0.01,
+          "linked_gain_render_minus_source_bandpower_db": [
+            10.9,
+            10.9
+          ]
+        },
+        "80-200": {
+          "source_signed_correlation": 1.0,
+          "render_signed_correlation": 0.999,
+          "source_ild_db": -0.0,
+          "render_ild_db": -0.01,
+          "linked_gain_render_minus_source_bandpower_db": [
+            4.5,
+            4.5
+          ]
+        },
+        "200-500": {
+          "source_signed_correlation": 1.0,
+          "render_signed_correlation": 0.999,
+          "source_ild_db": -0.0,
+          "render_ild_db": -0.0,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -0.7,
+            -0.7
+          ]
+        },
+        "500-1000": {
+          "source_signed_correlation": 1.0,
+          "render_signed_correlation": 0.999,
+          "source_ild_db": 0.0,
+          "render_ild_db": 0.0,
+          "linked_gain_render_minus_source_bandpower_db": [
+            2.7,
+            2.7
+          ]
+        },
+        "1000-4000": {
+          "source_signed_correlation": 0.922,
+          "render_signed_correlation": 0.909,
+          "source_ild_db": -0.01,
+          "render_ild_db": -0.01,
+          "linked_gain_render_minus_source_bandpower_db": [
+            -0.6,
+            -0.6
+          ]
+        },
+        "4000-8000": {
+          "source_signed_correlation": 0.998,
+          "render_signed_correlation": 0.997,
+          "source_ild_db": -0.0,
+          "render_ild_db": -0.0,
+          "linked_gain_render_minus_source_bandpower_db": [
+            1.8,
+            1.8
+          ]
+        },
+        "8000-16000": {
+          "source_signed_correlation": 0.984,
+          "render_signed_correlation": 0.98,
+          "source_ild_db": -0.0,
+          "render_ild_db": -0.0,
+          "linked_gain_render_minus_source_bandpower_db": [
+            2.8,
+            2.8
+          ]
+        }
+      }
+    },
+    {
+      "focus": "focus-49",
+      "source_file": "SLIV-Intro-F49.mp3",
+      "source_start_s": 1620,
+      "native_preview_start_s": 8,
+      "window_duration_s": 25,
+      "source_rms_dbfs": -43.6,
+      "native_rms_dbfs": -34.4,
+      "linked_comparison_gain_db": -9.2,
+      "bands": {
+        "20-80": {
+          "source_signed_correlation": 1.0,
+          "render_signed_correlation": 0.997,
+          "source_ild_db": 0.0,
+          "render_ild_db": 0.01,
+          "linked_gain_render_minus_source_bandpower_db": [
+            10.6,
+            10.6
+          ]
+        },
+        "80-200": {
+          "source_signed_correlation": 1.0,
+          "render_signed_correlation": 0.999,
+          "source_ild_db": 0.0,
+          "render_ild_db": -0.01,
+          "linked_gain_render_minus_source_bandpower_db": [
+            6.3,
+            6.3
+          ]
+        },
+        "200-500": {
+          "source_signed_correlation": 1.0,
+          "render_signed_correlation": 0.999,
+          "source_ild_db": -0.0,
+          "render_ild_db": -0.0,
+          "linked_gain_render_minus_source_bandpower_db": [
+            2.5,
+            2.5
+          ]
+        },
+        "500-1000": {
+          "source_signed_correlation": 1.0,
+          "render_signed_correlation": 0.999,
+          "source_ild_db": 0.0,
+          "render_ild_db": 0.0,
+          "linked_gain_render_minus_source_bandpower_db": [
+            9.1,
+            9.1
+          ]
+        },
+        "1000-4000": {
+          "source_signed_correlation": 0.876,
+          "render_signed_correlation": 0.909,
+          "source_ild_db": -0.03,
+          "render_ild_db": -0.01,
+          "linked_gain_render_minus_source_bandpower_db": [
+            9.1,
+            9.0
+          ]
+        },
+        "4000-8000": {
+          "source_signed_correlation": 0.998,
+          "render_signed_correlation": 0.997,
+          "source_ild_db": 0.0,
+          "render_ild_db": -0.0,
+          "linked_gain_render_minus_source_bandpower_db": [
+            9.4,
+            9.4
+          ]
+        },
+        "8000-16000": {
+          "source_signed_correlation": 0.975,
+          "render_signed_correlation": 0.98,
+          "source_ild_db": -0.0,
+          "render_ild_db": -0.0,
+          "linked_gain_render_minus_source_bandpower_db": [
+            12.3,
+            12.3
+          ]
+        }
+      }
+    }
+  ]
+}
