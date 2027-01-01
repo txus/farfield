@@ -114,13 +114,15 @@ def _encode(tl: Timeline, magic: bytes) -> bytes:
     validate_timeline(tl)
     if not 0 < tl.sample_rate <= 384000 or not 0 < tl.total_samples <= 2**52:
         raise ValueError("Invalid native rate or frame count")
-    voices, beds = tones(tl), noises(tl)
+    voices = tones(tl)
+    beds, extra = noises(tl)
     if len(voices) > 65536 or len(beds) > 128:
         raise ValueError("Too many native voices or noise layers")
     return b"".join((
         _HEADER.pack(magic, _VERSION, tl.sample_rate, len(voices), len(beds), 0, tl.total_samples),
         voices.astype("<f8", copy=False).tobytes(),
         beds.astype("<f8", copy=False).tobytes(),
+        extra,
     ))
 
 

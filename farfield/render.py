@@ -174,6 +174,17 @@ def sidecar(session: Session, timeline: Timeline) -> dict:
             entry["stereo_depth_db"] = p.spec.stereo_depth_db
         if p.spec.interaural_delay_us is not None:
             entry["interaural_delay_us"] = p.spec.interaural_delay_us
+        if p.spec.interaural_level_db is not None:
+            entry["interaural_level_db"] = p.spec.interaural_level_db
+        if p.spec.correlated_bands:
+            entry["correlated_bands"] = [
+                {
+                    "band_hz": [lo, hi],
+                    "shared_fraction": fraction,
+                    "shared_polarity": polarity,
+                }
+                for lo, hi, fraction, polarity in p.spec.correlated_bands
+            ]
         return entry
 
     pink = [_bed_entry(p) for p in timeline.pink_layers]

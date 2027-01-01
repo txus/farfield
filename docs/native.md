@@ -143,6 +143,14 @@ an internal interchange format and retain the YAML for future recompilation.
 FFPL v1 uses a 32-byte little-endian header (`<4sIIIIIQ` in Python) with magic
 `FFPL`, version 1, sample rate, tone count, noise count, reserved zero and total
 frame count. Tone records (41 doubles) precede noise records (24 doubles).
+Independent stereo uses noise mode 4. In this mode the pan amplitude holds
+the fixed left-minus-right level in dB and the high cutoff slot holds a band
+count. After all fixed records, append each independent layer’s band records
+in order. Each record contains three little-endian doubles (low Hz, exclusive
+high Hz, signed correlation). Bands must be sorted and disjoint. Earlier
+plans have no extra records and keep the same layout. Older hosts must update
+their native library before playing plans that use independent stereo.
+
 Field order follows [Tone](../native/tone.zig) and [Noise](../native/noise.zig).
 The limit is 65,536 oscillators, 128 noise layers and 384 kHz. The host supplies
 the seed and playback gain. FFBD v1 uses the same layout with magic `FFBD`.

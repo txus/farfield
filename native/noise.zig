@@ -11,6 +11,21 @@ const pan = 0;
 const static = 1;
 const crossfade = 2;
 const texture = 3;
+pub const independent = 4;
+
+// For independent mode pan_amplitude is a fixed L-R level in dB. The
+// otherwise unused hi slot counts this layer's signed band rows.
+pub const Band = extern struct { lo: f64, hi: f64, rho: f64 };
+
+pub fn validBands(bands: []const Band, rate: f64) bool {
+    var lower: f64 = 20;
+    for (bands) |band| {
+        if (!(lower <= band.lo and band.lo < band.hi and band.hi < 20000 and
+            band.hi <= rate / 2 and @abs(band.rho) <= 1)) return false;
+        lower = band.hi;
+    }
+    return true;
+}
 
 pub const Noise = extern struct {
     start: f64,
@@ -52,7 +67,9 @@ pub fn valid(n: *const Noise, rate: f64, total: u64) bool {
         if (v < 0 or v > 0x1p53 or v != @floor(v)) return false;
     }
     if (n.length == 0 or n.start + n.length > float(total) or n.fade_in + n.fade_out > n.length) return false;
-    if (n.mode > texture or n.lfsr > 1 or n.comb > 1 or n.gain < 0 or n.gain > 1e12) return false;
+    if (n.mode > independent or n.lfsr > 1 or n.comb > 1 or n.gain < 0 or n.gain > 1e12) return false;
+    if (n.mode == independent and (n.lo != 0 or n.hi < 0 or n.hi > 65536 or n.hi != @floor(n.hi) or
+        n.shared != 0 or @abs(n.pan_amplitude) > 24)) return false;
     if (n.lfsr == 1 and (n.mode >= crossfade or n.peak != 0 or n.slope != -10)) return false;
     if (n.slope < -30 or n.slope > 0 or n.peak < 0 or n.peak >= rate / 2 or (n.peak > 0 and !(n.rise > 0 and n.fall < 0))) return false;
     if (n.mode == texture and !(n.lo > 0 and n.lo < n.hi and n.hi < rate / 2)) return false;
@@ -92,6 +109,14 @@ fn shape(n: Noise, hz: f64, rate: f64) f64 {
 const size = 32768;
 const hop = size / 2;
 
+const BandMix = struct {
+    begin: usize,
+    end: usize,
+    common: f64,
+    separate: f64,
+    polarity: f64,
+};
+
 fn reverse(k: usize) usize {
     return @bitReverse(@as(u15, @intCast(k)));
 }
@@ -104,6 +129,7 @@ const Spectrum = struct {
     tail: [hop]Pair,
     at: usize,
     seed: u64,
+    mixes: []BandMix,
 
     // Radix-2 unscaled inverse, with input written in bit-reversed order.
     fn inverse(self: *Spectrum) void {
@@ -163,9 +189,21 @@ const Spectrum = struct {
     fn generate(self: *Spectrum, stereo: bool) void {
         self.bins[0] = zero;
         self.bins[1] = zero;
+        var mixes = self.mixes;
         for (1..hop) |k| {
-            const l = mul(self.phase(), self.weights[k]);
-            const r = if (stereo) mul(self.phase(), self.weights[k]) else zero;
+            var l = mul(self.phase(), self.weights[k]);
+            var r = if (stereo) mul(self.phase(), self.weights[k]) else zero;
+            // Mix before conjugate packing. For unit-power inputs the two
+            // outputs still have unit expected power and covariance rho.
+            // Both channels then pass through the same overlap window.
+            while (mixes.len != 0 and k >= mixes[0].end) mixes = mixes[1..];
+            if (mixes.len != 0 and k >= mixes[0].begin) {
+                const band = mixes[0];
+                const a = mul(l, band.common);
+                const b = mul(r, band.separate);
+                l = a + b;
+                r = mul(a - b, band.polarity);
+            }
             // Two real streams in one complex transform.
             self.bins[reverse(k)] = .{ l[0] - r[1], l[1] + r[0] };
             self.bins[reverse(size - k)] = .{ l[0] + r[1], r[0] - l[1] };
@@ -231,8 +269,16 @@ pub const State = struct {
     comb: Delay,
     delay: Delay,
     phase: f64 = 0,
+    gains: Pair = zero,
 
     pub fn init(allocator: Allocator, n: *const Noise, rate: f64, seed: u64) !State {
+        return initBands(allocator, n, rate, seed, &.{});
+    }
+
+    pub fn initBands(allocator: Allocator, n: *const Noise, rate: f64, seed: u64, bands: []const Band) !State {
+        if (n.mode == independent) {
+            if (n.lfsr != 0 or n.hi != float(bands.len) or !validBands(bands, rate)) return error.InvalidSpectrum;
+        } else if (bands.len != 0) return error.InvalidSpectrum;
         const fft = if (n.lfsr == 0) try allocator.create(Spectrum) else null;
         errdefer if (fft) |s| allocator.destroy(s);
         const comb = try allocator.alloc(Pair, if (n.comb == 1) @as(usize, @intFromFloat(rate * 0.03)) + 2 else 0);
@@ -241,6 +287,21 @@ pub const State = struct {
         errdefer allocator.free(delay);
         var state: State = .{ .n = n.*, .rate = rate, .level = n.gain, .spectrum = fft, .comb = .{ .buf = comb }, .delay = .{ .buf = delay } };
         if (fft) |s| {
+            s.mixes = try allocator.alloc(BandMix, bands.len);
+            errdefer allocator.free(s.mixes);
+            for (s.mixes, bands) |*entry, band| {
+                entry.* = .{
+                    .begin = @intFromFloat(@ceil(band.lo * size / rate)),
+                    .end = @intFromFloat(@ceil(band.hi * size / rate)),
+                    .common = @sqrt((1 + @abs(band.rho)) / 2),
+                    .separate = @sqrt((1 - @abs(band.rho)) / 2),
+                    .polarity = if (band.rho < 0) -1 else 1,
+                };
+            }
+            if (n.mode == independent) {
+                const ratio = @exp2(n.pan_amplitude * (std.math.log2e * std.math.ln10 / 20.0));
+                state.gains = mul(.{ ratio, 1 }, 1 / @sqrt(1 + square(ratio)));
+            }
             try s.prepare(n.*, rate, seed);
             const power = state.expectedPower(s);
             if (!(power > 1e-250) or !std.math.isFinite(power)) return error.InvalidSpectrum;
@@ -269,7 +330,10 @@ pub const State = struct {
     pub fn deinit(self: *State, allocator: Allocator) void {
         allocator.free(self.delay.buf);
         allocator.free(self.comb.buf);
-        if (self.spectrum) |s| allocator.destroy(s);
+        if (self.spectrum) |s| {
+            allocator.free(s.mixes);
+            allocator.destroy(s);
+        }
     }
 
     fn envelope(self: *const State, t: f64) f64 {
@@ -313,6 +377,7 @@ pub const State = struct {
         var x = if (self.spectrum) |s| s.next(n.mode >= crossfade) else self.lfsr.next();
         if (n.comb == 1) x = mul(x + self.comb.push(x, self.sweep(t)), 0.5);
         x = mul(x, self.envelope(t));
+        if (n.mode == independent) return x * self.gains;
         if (n.mode == static) {
             const d = self.delay.push(x, @abs(n.delay_us) * 1e-6 * self.rate)[0];
             return if (n.delay_us < 0) .{ d, x[0] } else .{ x[0], d };
@@ -374,6 +439,64 @@ test "bounded noise state allocation" {
     var out = std.mem.zeroes([128][2]f64);
     state.mix(0, &out);
     try std.testing.expect(out[0][0] != 0);
+}
+
+test "independent noise rejects invalid bands, counts and fixed-seed LFSR" {
+    const expect = std.testing.expect;
+    const band = Band{ .lo = 20, .hi = 80, .rho = -1 };
+    try expect(validBands(&.{ band, .{ .lo = 80, .hi = 200, .rho = 1 } }, 48000));
+    try expect(!validBands(&.{ band, band }, 48000));
+    try expect(!validBands(&.{band}, 100));
+    try expect(!validBands(&.{.{ .lo = 50, .hi = 60, .rho = std.math.nan(f64) }}, 48000));
+    try expect(!validBands(&.{.{ .lo = 50, .hi = 60, .rho = -1.01 }}, 48000));
+    var n = std.mem.zeroes(Noise);
+    n.length = 48000;
+    n.slope = -10;
+    n.pan_period = 1;
+    n.mode = independent;
+    n.hi = 1;
+    try expect(valid(&n, 48000, 48000));
+    try std.testing.expectError(error.InvalidSpectrum, State.init(std.testing.allocator, &n, 48000, 0));
+    n.hi = 1.5;
+    try expect(!valid(&n, 48000, 48000));
+    n.hi = 0;
+    n.lfsr = 1;
+    try expect(!valid(&n, 48000, 48000));
+}
+
+test "full sharing polarity is localized and continuous across hops" {
+    var n = std.mem.zeroes(Noise);
+    n.length = hop;
+    n.gain = 1;
+    n.slope = -10;
+    n.pan_period = 1;
+    n.mode = independent;
+    n.hi = 2;
+    const bands = [_]Band{
+        .{ .lo = 20, .hi = 150, .rho = 1 },
+        .{ .lo = 150, .hi = 4000, .rho = -1 },
+    };
+    var bed = try State.initBands(std.testing.allocator, &n, 8000, 71, &bands);
+    defer bed.deinit(std.testing.allocator);
+    const s = bed.spectrum.?;
+    try std.testing.expectEqual(s.mixes[0].end, s.mixes[1].begin);
+    try std.testing.expectEqual(hop, s.mixes[1].end);
+    // The entire low band cancels on subtraction. Only the high band
+    // survives, so its relative step energy should be much larger.
+    var previous = zero;
+    var power = zero;
+    var steps = zero;
+    for (0..hop * 2 + 1) |i| {
+        const x = bed.sample(float(i) / 8000);
+        const y = Pair{ x[0] + x[1], x[0] - x[1] };
+        power += y * y;
+        const delta = y - previous;
+        steps += delta * delta;
+        previous = y;
+    }
+    try std.testing.expect(power[0] > 0 and power[1] > 0);
+    try std.testing.expect(steps[0] / power[0] < 0.02);
+    try std.testing.expect(steps[1] / power[1] > 0.2);
 }
 
 test "bed noise carries FFT overlap and delay through the glide boundary" {

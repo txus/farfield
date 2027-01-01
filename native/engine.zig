@@ -89,13 +89,27 @@ fn open(plan: []const u8, seed: u64, bed: bool) !*Stream {
     const total = take(u64, &buf);
     if (rate == 0 or rate > 384000 or total == 0 or total > 1 << 52 or nt > 65536 or nn > 128)
         return error.Invalid;
-    if (buf.len != nt * @sizeOf(tone.Tone) + nn * @sizeOf(noise.Noise)) return error.Invalid;
+    if (buf.len < nt * @sizeOf(tone.Tone) + nn * @sizeOf(noise.Noise)) return error.Invalid;
     const tones = try records(tone.Tone, &buf, nt);
     errdefer alloc.free(tones);
     const beds = try records(noise.Noise, &buf, nn);
     defer alloc.free(beds);
     for (tones) |*t| if (!tone.valid(t, @floatFromInt(rate), total)) return error.Invalid;
-    for (beds) |*n| if (!noise.valid(n, @floatFromInt(rate), total)) return error.Invalid;
+    // Optional tails follow the fixed rows in layer order. Validate lengths
+    // and all frequency ranges before allocating any FFT state.
+    var offsets: [129]usize = undefined;
+    offsets[0] = 0;
+    for (beds, 0..) |*n, i| {
+        if (!noise.valid(n, @floatFromInt(rate), total)) return error.Invalid;
+        const count: usize = if (n.mode == noise.independent) @intFromFloat(n.hi) else 0;
+        offsets[i + 1] = offsets[i] + count;
+    }
+    if (buf.len != offsets[nn] * @sizeOf(noise.Band)) return error.Invalid;
+    const bands = try records(noise.Band, &buf, offsets[nn]);
+    defer alloc.free(bands);
+    for (0..nn) |i| {
+        if (!noise.validBands(bands[offsets[i]..offsets[i + 1]], @floatFromInt(rate))) return error.Invalid;
+    }
     if (bed) {
         if (nt == 0 and nn == 0) return error.Invalid;
         const length: f64 = @floatFromInt(total);
@@ -107,7 +121,7 @@ fn open(plan: []const u8, seed: u64, bed: bool) !*Stream {
     var initialized: usize = 0;
     errdefer for (states[0..initialized]) |*state| state.deinit(alloc);
     for (states, beds, 0..) |*s, *n, i| {
-        s.* = try noise.State.init(alloc, n, @floatFromInt(rate), seed +% i);
+        s.* = try noise.State.initBands(alloc, n, @floatFromInt(rate), seed +% i, bands[offsets[i]..offsets[i + 1]]);
         initialized += 1;
     }
     const stream = try alloc.create(Stream);
