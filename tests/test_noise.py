@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
-from scipy.signal import welch
+from scipy.signal import correlate, welch
 
-from farfield.noise import (
+from tests.reference.noise import (
     LFSR_PERIOD,
     generate_pink,
     lfsr_white,
@@ -76,7 +76,7 @@ def test_pink_generators_return_the_requested_length():
         assert len(pink_lfsr(n)) == n
 
 
-from farfield.noise import phased_pan, render_pink, swept_comb
+from tests.reference.noise import phased_pan, render_pink, swept_comb
 
 
 def test_comb_introduces_spectral_notches():
@@ -133,8 +133,16 @@ def test_render_pink_is_stereo_and_peak_normalised():
     assert abs(float(np.max(np.abs(stereo))) - 1.0) < 1e-9
 
 
-from farfield.noise import render_bed, shaped_fft, surf_envelope
+from tests.reference.noise import shaped_fft, surf_envelope
 from farfield.session import PinkSpec
+
+
+def _bed(n, rate, spec, seed):
+    from farfield.render import render_timeline
+    from farfield.timeline import PinkLayer, Timeline
+
+    layer = PinkLayer(spec, 0, n, 0, 0)
+    return render_timeline(Timeline(rate, n, (), (layer,)), seed=seed)
 
 
 def _slope_of(signal: np.ndarray, sample_rate: int = 48000) -> float:
@@ -170,8 +178,7 @@ def test_render_bed_applies_surf_modulation():
     spec = PinkSpec(level_db=-14.0, comb_sweep_hz=0.125, pan_rate_hz=0.05,
                     algorithm="fft", color="brown",
                     surf_rate_hz=0.21, surf_depth=0.5)
-    rng = np.random.default_rng(23)
-    stereo = render_bed(48000 * 40, 48000, spec, rng)
+    stereo = _bed(48000 * 40, 48000, spec, 23)
     envelope = np.sqrt((stereo ** 2).sum(axis=1))
     smoothed = np.convolve(envelope, np.ones(4800) / 4800, mode="valid")
     spectrum = np.abs(np.fft.rfft(smoothed - smoothed.mean()))
@@ -190,8 +197,7 @@ def test_render_bed_applies_surf_modulation():
     spec_no_surf = PinkSpec(level_db=-14.0, comb_sweep_hz=0.125, pan_rate_hz=0.05,
                             algorithm="fft", color="brown",
                             surf_rate_hz=None, surf_depth=0.5)
-    rng2 = np.random.default_rng(23)
-    stereo_no_surf = render_bed(48000 * 40, 48000, spec_no_surf, rng2)
+    stereo_no_surf = _bed(48000 * 40, 48000, spec_no_surf, 23)
     envelope_no_surf = np.sqrt((stereo_no_surf ** 2).sum(axis=1))
     smoothed_no_surf = np.convolve(envelope_no_surf, np.ones(4800) / 4800, mode="valid")
     spectrum_no_surf = np.abs(np.fft.rfft(smoothed_no_surf - smoothed_no_surf.mean()))
@@ -205,13 +211,13 @@ def test_lfsr_with_non_pink_color_is_rejected():
     spec = PinkSpec(level_db=-10.0, comb_sweep_hz=0.125, pan_rate_hz=0.05,
                     algorithm="lfsr", color="brown")
     with pytest.raises(ValueError, match="lfsr"):
-        render_bed(4096, 48000, spec, np.random.default_rng(0))
+        _bed(4096, 48000, spec, 0)
 
 
 def test_render_bed_is_rms_normalized():
     spec = PinkSpec(level_db=0.0, comb_sweep_hz=0.125, pan_rate_hz=0.05,
                     algorithm="fft", color="brown")
-    stereo = render_bed(48000 * 10, 48000, spec, np.random.default_rng(31))
+    stereo = _bed(48000 * 10, 48000, spec, 31)
     rms = np.sqrt(((stereo ** 2).sum(axis=1) / 2).mean())
     assert abs(rms - 1 / np.sqrt(2)) < 0.01
 
@@ -220,7 +226,7 @@ def test_rms_bed_matches_equal_level_sine_loudness():
     # A 0 dB bed and a 0 dB single sine now carry the same power.
     spec = PinkSpec(level_db=0.0, comb_sweep_hz=0.125, pan_rate_hz=0.05,
                     algorithm="fft", color="pink")
-    stereo = render_bed(48000 * 10, 48000, spec, np.random.default_rng(32))
+    stereo = _bed(48000 * 10, 48000, spec, 32)
     sine_rms = 1 / np.sqrt(2)
     bed_rms = np.sqrt(((stereo ** 2).sum(axis=1) / 2).mean())
     assert abs(20 * np.log10(bed_rms / sine_rms)) < 0.1
@@ -243,7 +249,7 @@ def _coherence(stereo, fs, flo=1500.0, fhi=8000.0):
 def test_crossfade_streams_are_decorrelated():
     spec = _mk_spec(stereo_mode="crossfade", lfo_period_s=9.8,
                     stereo_depth_db=3.25, comb_enabled=False)
-    stereo = render_bed(48000 * 40, 48000, spec, np.random.default_rng(40))
+    stereo = _bed(48000 * 40, 48000, spec, 40)
     # Spec asked coherence < 0.2. This unit test holds the spec value (the
     # acceptance test on real presets relaxes to 0.25); measured here at
     # ~0.002-0.003, so the margin is enormous either way.
@@ -263,7 +269,7 @@ def test_pan_mode_stays_coherent():
     # coherence helper, its own test's params) ~0.002-0.003 -- a wide,
     # stable separation.
     spec = _mk_spec(stereo_mode="pan", comb_enabled=True, color="pink")
-    stereo = render_bed(48000 * 5, 48000, spec, np.random.default_rng(41))
+    stereo = _bed(48000 * 5, 48000, spec, 41)
     assert _coherence(stereo, 48000) > 0.4
 
 
@@ -283,7 +289,7 @@ def test_crossfade_ild_period_and_depth():
     spec = _mk_spec(stereo_mode="crossfade", lfo_period_s=9.8,
                     stereo_depth_db=4.5, comb_enabled=False)
     fs = 48000
-    stereo = render_bed(fs * 120, fs, spec, np.random.default_rng(42))
+    stereo = _bed(fs * 120, fs, spec, 42)
     sos = butter(4, [1500.0, 8000.0], btype="bandpass", fs=fs, output="sos")
     banded = sosfilt(sos, stereo, axis=0)
     hop = fs // 4
@@ -309,8 +315,8 @@ def test_static_delay_lands_at_the_configured_lag():
     spec = _mk_spec(stereo_mode="static", interaural_delay_us=145.0,
                     comb_enabled=False)
     fs = 48000
-    stereo = render_bed(fs * 10, fs, spec, np.random.default_rng(43))
-    xcorr = np.correlate(stereo[fs:fs * 5, 0], stereo[fs:fs * 5, 1], "full")
+    stereo = _bed(fs * 10, fs, spec, 43)
+    xcorr = correlate(stereo[fs:fs * 5, 0], stereo[fs:fs * 5, 1], mode="full", method="fft")
     lag = np.argmax(xcorr) - (len(stereo[fs:fs * 5, 0]) - 1)
     measured_us = -lag / fs * 1e6  # left leads => right is delayed => peak at negative lag
     # Spec asked +/-10 us; +/-25 because argmax resolves the lag only to
@@ -321,7 +327,7 @@ def test_static_delay_lands_at_the_configured_lag():
 def test_static_mode_is_fully_coherent():
     spec = _mk_spec(stereo_mode="static", interaural_delay_us=145.0,
                     comb_enabled=False)
-    stereo = render_bed(48000 * 10, 48000, spec, np.random.default_rng(44))
+    stereo = _bed(48000 * 10, 48000, spec, 44)
     assert _coherence(stereo, 48000, 200.0, 2000.0) > 0.95
 
 
@@ -338,7 +344,7 @@ def test_comb_bypass_respected_in_crossfade():
     # discriminating (measured ratio ~1.33 across seeds): use it as the
     # probe for whether comb_enabled actually gates the comb stage.
     def ripple_db(spec):
-        stereo = render_bed(48000 * 8, 48000, spec, np.random.default_rng(45))
+        stereo = _bed(48000 * 8, 48000, spec, 45)
         mono = stereo.sum(axis=1)
         spectrum = np.abs(np.fft.rfft(mono))
         freqs = np.fft.rfftfreq(len(mono), 1 / 48000)

@@ -15,14 +15,21 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 from scipy import signal
 
+try:
+    from scripts._research_output import check_output, write_report
+except ModuleNotFoundError:  # Running python scripts/<name>.py directly.
+    from _research_output import check_output, write_report
+
 BANDS = ((20,80),(80,120),(120,200),(200,500),(500,1000),(1000,4000),(4000,8000),(8000,16000))
+CANDIDATE_RADIUS_HZ = 0.12
+CENSUS_REDUCTION = 15
+CENSUS_WINDOW_S = 60
 CANDIDATES = {
     "early_ground_L": 49.75,
     "early_ground_R": 50.50,
@@ -81,7 +88,7 @@ def measure_continuum(x:np.ndarray,fs:int)->dict:
 
 def candidate_fit(spectrum: np.ndarray, frequency_axis: np.ndarray, windowed: np.ndarray,
                   sample_rate: float, window_normalization: float, reference: float,
-                  limit: float = .12) -> dict:
+                  limit: float = CANDIDATE_RADIUS_HZ) -> dict:
     """Refine a spectral peak quadratically, then project with its complex phase.
 
     This bounded FFT estimator avoids expensive whole-window optimizations.
@@ -119,12 +126,12 @@ def candidate_fit(spectrum: np.ndarray, frequency_axis: np.ndarray, windowed: np
     }
 
 
-def full_track_census(f:sf.SoundFile,step_s:float=60.0)->list[dict]:
+def full_track_census(f:sf.SoundFile,step_s:float=CENSUS_WINDOW_S)->list[dict]:
     sr=f.samplerate; count=int(step_s*sr); windows=[]
     for start in range(0,f.frames-count+1,count):
         f.seek(start);x=f.read(count,dtype='float64',always_2d=True)
-        reduced=signal.resample_poly(x,1,15,axis=0)
-        effective_sr=sr/15
+        reduced=signal.resample_poly(x,1,CENSUS_REDUCTION,axis=0)
+        effective_sr=sr/CENSUS_REDUCTION
         n=len(reduced); w=np.hanning(n)
         spec=np.fft.rfft(reduced*w[:,None],axis=0)*2/w.sum()
         freq=np.fft.rfftfreq(n,1/effective_sr)
@@ -157,16 +164,17 @@ def main()->int:
     parser.add_argument('--windows',required=True,help='start:end,.. ranges in decoded seconds')
     parser.add_argument('--out',type=Path,required=True)
     args=parser.parse_args()
+    check_output(parser, args.out, args.source_pcm)
     intervals=parse_windows(args.windows)
     with sf.SoundFile(args.source_pcm) as f:
         if f.channels!=2:raise ValueError('require true stereo audio')
         sr=f.samplerate
+        reduction = 35 if sr % 35 == 0 else 1
         census=full_track_census(f)
         fit_windows=[]
         for start,end in intervals:
             x=read_frames(f,start,end-start)
             # Each window shares one downsampled FFT for all candidates.
-            reduction = 35 if sr % 35 == 0 else 1
             down = signal.resample_poly(x, 1, reduction, axis=0)
             reduced_sr = sr / reduction
             n = len(down)
@@ -186,13 +194,22 @@ def main()->int:
         evidence={
           'schema_version':'1.0',
           'source':{'label':args.source_id,'original_sha256':args.original_sha256,'decoded_sample_rate_hz':sr,'decoded_frames':f.frames,'duration_s':f.frames/sr,'channels':2},
-          'analysis':{'census_window_s':60,'candidate_search_hz':'nominal±0.10','frequency_fit':'quadratic interpolated Hann FFT peak and one complex projection','spectral_power':'Welch PSD density integrated over linear frequency bins, not peak height', 'decimation':'polyphase anti-aliased /15 for full census and /35 for detailed candidates <=221Hz'},
+          'analysis': {
+              'census_window_s': CENSUS_WINDOW_S,
+              'candidate_search_hz': f'nominal±{CANDIDATE_RADIUS_HZ}',
+              'frequency_fit': 'quadratic interpolated Hann FFT peak and one complex projection',
+              'spectral_power': 'Welch PSD density integrated over linear frequency bins, not peak height',
+              'decimation': (
+                  f'polyphase anti-aliased /{CENSUS_REDUCTION} for full census and '
+                  + (f'/{reduction}' if reduction > 1 else 'native rate (/1)')
+                  + ' for detailed candidates'
+              ),
+          },
           'census':census,
           'detailed_windows':fit_windows,
-          'caveats':['Original file is MP3 256 kbps, and time origin follows FFmpeg decoded PCM.','Representative intervals may contain music/narration and therefore cannot uniquely identify original DSP components.','Candidate pair nomenclature is exploratory, not a proven binaural or neurological mechanism.','No source audio samples or invertible FFT coefficients are included.'],
+          'caveats':['Time origin follows the supplied PCM file.','Representative intervals may contain music/narration and therefore cannot uniquely identify original DSP components.','Candidate pair nomenclature is exploratory, not a proven binaural or neurological mechanism.','No source audio samples or invertible FFT coefficients are included.'],
         }
-    args.out.parent.mkdir(parents=True,exist_ok=True)
-    args.out.write_text(json.dumps(evidence,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+    write_report(args.out, evidence)
     print(f'Wrote {args.out} with {len(evidence["census"])} survey windows and {len(fit_windows)} detailed windows')
     return 0
 

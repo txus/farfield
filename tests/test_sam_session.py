@@ -139,7 +139,7 @@ def test_steps_outside_the_discontinuous_path_is_rejected():
     assert "steps" in message and "discontinuous" in message
 
 
-def test_steps_must_be_an_integer_of_at_least_two():
+def test_steps_must_be_an_integer_of_at_least_three():
     assert "steps" in _reject(
         {**BASE, "path": "discontinuous", "steps": 1}
     )

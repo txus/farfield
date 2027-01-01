@@ -6,12 +6,16 @@ adjusted level differences. Does not export audio or claim perceptual matches.
 """
 from __future__ import annotations
 import argparse
-import json
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 from scipy import signal
+
+try:
+    from scripts._research_output import check_output, write_report
+except ModuleNotFoundError:  # Running python scripts/<name>.py directly.
+    from _research_output import check_output, write_report
 
 BANDS = ((20,80),(80,120),(120,200),(200,500),(500,1000),(1000,4000),(4000,8000),(8000,16000))
 
@@ -51,6 +55,7 @@ def main()->int:
     p.add_argument('--duration',type=float,default=60)
     p.add_argument('--output',type=Path,required=True)
     args=p.parse_args()
+    check_output(p, args.output, args.source_pcm, args.render)
     a,sr=read_window(args.source_pcm,args.source_start,args.duration)
     b,sr_b=read_window(args.render,args.render_start,args.duration)
     if sr!=sr_b:raise ValueError('source and render sampling rates differ')
@@ -80,8 +85,7 @@ def main()->int:
             'limitations':['Gain-matched diagnostics cannot verify absolute source loudness.',
                            'Stochastic bed waveforms are not expected to cancel.',
                            'Original source may contain residual music/narration.']}
-    args.output.parent.mkdir(parents=True,exist_ok=True)
-    args.output.write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
+    write_report(args.output, result)
     print(f'wrote {args.output}; optional linked RMS-match gain = {result["linked_rms_matched_gain_db"]:+.3f} dB')
     return 0
 
