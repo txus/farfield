@@ -35,7 +35,7 @@ def expand_voices(group: Group) -> tuple[Voice, ...]:
     A SAM group emits NO voices: its single carrier is not an independent
     per-ear tone but one oscillator whose phase is split antiphase between
     the ears at render time, so it cannot be described as a Voice and is
-    rendered by its own path in render._render_sam. Callers that walk
+    rendered by the SAM path in native/tone.zig. Callers that walk
     voices to enumerate a group's tones must handle ``group.sam`` (see
     voice_frequencies below, and render.validate_timeline).
     """

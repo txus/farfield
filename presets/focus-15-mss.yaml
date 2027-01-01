@@ -168,25 +168,15 @@ notes: |
   equal-power crossfade does not have and that no common-mode swell can
   reproduce at any depth, since its sign is wrong.
 
-  OUTPUT LEVEL is DERIVED to match the source, and that is a mastering choice
-  recorded here rather than a measurement. peak_dbfs is -12.51, not the -3.0
-  this preset used to carry. Normalizing to -3 dBFS peak put the render
-  9.2-10.1 dB hotter in RMS than the recording it exists to be compared
-  against -- a default masquerading as a decision, and one that made every
-  A/B listening test dishonest, because the louder side always wins. The
-  target is the tape's LOUDNESS, not its peak, because the crest factors
-  differ: this track's voice-free 120 s windows measure -27.52 +- 0.08 dBFS RMS at
-  peaks of -12.8 to -13.2 dBFS, and peak-matching across the four tracks would
-  have missed the loudness by 0.2 to 1.9 dB. peak_dbfs was solved for the RMS
-  instead, and the rendered windows now sit at -27.53 dBFS, a residual under
-  0.01 dB against the tape's mean and far inside its own window-to-window
-  scatter. Each track carries its own number because each track's layer
-  census and crest factor differ. Calibration used the analysis's own
-  voice-free windows minus the one on Freeflow 12 (300 s) and the one on
-  Freeflow 21 (250 s) that abut music spans this preset does not render and
-  read 0.6-3.4 dB hot as a result. Nothing clips and the normalization chain
-  is untouched: peak normalization still runs last and the output peak is
-  -12.51 dBFS by construction.
+  OUTPUT LEVEL is a mastering choice. The tape's five voice-free 120 s
+  windows measure -27.52 ± 0.08 dBFS RMS. Peak normalization depends on the
+  highest sample across the whole session, which varies with the noise
+  generator and seed. The former Python renderer used -12.51 dBFS peak.
+  With Zig's overlapping FFT windows, that setting gave mean window levels
+  of -27.06, -26.98 and -27.45 dBFS RMS for seeds 0, 11 and 42 respectively.
+  Lowering the peak by 0.36 dB to -12.87 dBFS brings their mean to -27.52
+  dBFS RMS. The calibration uses ff15.voice_free_windows_used_s in
+  docs/tape-analysis/mss-results.json.
 
   THE WRAP, and what it replaces. Earlier revisions of this preset carried a
   note headed "ONE MEASURED DISCREPANCY" claiming the tape's moving texture
@@ -275,7 +265,7 @@ notes: |
   tracks (-40.5..-35.1 and -40.4..-35.0), take the midpoint.
 sample_rate: 48000
 output:
-  peak_dbfs: -12.51
+  peak_dbfs: -12.87
 
 defaults:
   harmonics: [1.0]

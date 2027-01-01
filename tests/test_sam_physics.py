@@ -13,7 +13,8 @@ from scipy.special import j1
 
 from farfield.analysis import demodulate_ipd, sam_signature
 from tests.support import load_preset
-from farfield.render import render_timeline, sam_modulator
+from farfield.render import render_timeline
+from tests.reference.render import sam_modulator
 from farfield.session import (
     SAM_HEAD_SEPARATION_M,
     SAM_SPEED_OF_SOUND_MS,
@@ -339,7 +340,7 @@ def _uninterrupted_sam(n, path="closed", steps=8):
     signal the two-segment render must reproduce if, and only if, its
     handoffs are correct.
     """
-    from farfield.oscillators import phase_track
+    from tests.reference.oscillators import phase_track
     from farfield.session import SamSpec
 
     spec = SamSpec(CARRIER, MOD_RATE, PHI_P, path, steps=steps)
@@ -359,7 +360,7 @@ def test_a_sam_seam_reproduces_one_uninterrupted_oscillator_pair(path):
     # accumulator jumped, and the discontinuous path's hold grid (anchored
     # to modulator phase, not to sample index) did not slip across the
     # handoff's mod-2*pi wrap either.
-    from farfield.oscillators import phase_track
+    from tests.reference.oscillators import phase_track
 
     audio = render_timeline(resolve(_two_segment_sam(path=path)))
     n = audio.shape[0]

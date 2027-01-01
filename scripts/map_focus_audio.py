@@ -15,13 +15,18 @@ Dependencies: numpy, scipy, soundfile (the same core stack as Farfield).
 from __future__ import annotations
 import argparse
 import hashlib
-import json
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 from scipy.signal import find_peaks, medfilt
 
+try:
+    from scripts._research_output import check_output, write_report
+except ModuleNotFoundError:  # Running python scripts/<name>.py directly.
+    from _research_output import check_output, write_report
+
+REPORT_PEAK_LIMIT = 55
 KNOWN_FAMILIES = {
     "f21_deep_16hz": ((592.0, 608.0), (747.0, 763.0), (892.0, 908.0)),
     "f23_high_4hz": ((597.94, 601.94), (752.9, 756.9), (897.9, 901.9)),
@@ -63,7 +68,7 @@ def signed_correlation_by_band(spec: np.ndarray, freqs: np.ndarray) -> dict:
     return data
 
 
-def line_peaks(freqs: np.ndarray, dbfs: np.ndarray, limit: int = 55) -> list[dict]:
+def line_peaks(freqs: np.ndarray, dbfs: np.ndarray, limit: int | None = None) -> list[dict]:
     """Select local narrow spectral maxima; never infer intent from a peak."""
     used = (freqs >= 24.0) & (freqs <= 1800.0)
     freq, level = freqs[used], dbfs[used]
@@ -130,7 +135,12 @@ def analyze_audio(
                 "start_seconds": round(float(t), 2),
                 "rms_dbfs": [round(float(20 * np.log10(np.sqrt(np.mean(audio[:,k]**2)) + 1e-12)), 2)
                              for k in (0, 1)],
-                "ear_line_peaks": {"left": left, "right": right},
+                # Limit only the display list. A weak known carrier can
+                # pass the local contrast test in a crowded spectrum.
+                "ear_line_peaks": {
+                    "left": left[:REPORT_PEAK_LIMIT],
+                    "right": right[:REPORT_PEAK_LIMIT],
+                },
                 "ear_assigned_prior_carriers": family_support(left, right),
                 "stereo_bands": signed_correlation_by_band(spectrum, freqs),
             })
@@ -157,11 +167,11 @@ def main() -> int:
     parser.add_argument("--end", type=float, default=None, help="End of source interval, seconds")
     parser.add_argument("--out", required=True, type=Path, help="Numerical JSON output")
     args = parser.parse_args()
+    check_output(parser, args.out, args.source)
     if not args.source.is_file():
         parser.error("source path does not exist")
     result = analyze_audio(args.source, args.window, args.hop, args.start, args.end, args.label)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    write_report(args.out, result)
     print(f"Wrote {args.out} with {len(result['windows'])} numerical source windows")
     return 0
 
