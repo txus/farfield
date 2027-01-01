@@ -166,9 +166,10 @@ the four-second window limit prevents a separate estimate for that tone.
 
 ## Adjustable Focus holds
 
-These eleven best-effort presets use Mik’s *Focus Level Signal Index*
-(edition 3). Each plays a steady passage for ten minutes by default.
-Change the length with `--duration`. There is no guided entry or return.
+The edition-specific holds use Mik’s *Focus Level Signal Index* and
+the accompanying recording analyses. Each best-effort preset models a
+steady passage without guided entry or return. Check `default_total`
+in the YAML or change the length with `--duration`.
 
 ```sh
 uv run farfield render presets/focus-25-voyager.yaml --duration 20:00 --json
@@ -177,6 +178,7 @@ uv run farfield describe presets/focus-42-sliv.yaml
 
 | Focus | Preset names | What differs |
 | --- | --- | --- |
+| 18 | `focus-18-heart-space`, `focus-18-hl-intro` | Rotating and fixed-ear holds. Compare the [four pairs](docs/tape-analysis/focus18-excerpt-analysis.md) and [background levels](docs/tape-analysis/focus18-band-audit.md). |
 | 21 | `focus-21-gaia`, `focus-21-gv`, `focus-21-x27` | Gaia exchanges tones between ears. GV and X27 use different upper pairs. |
 | 23 | `focus-23-voyager` | Five left-high pairs and a shared cluster near 1600 Hz. |
 | 25 | `focus-25-voyager` | Four upper pairs spaced about 3.966 Hz apart within each pair. |

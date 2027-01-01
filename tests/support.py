@@ -23,6 +23,8 @@ BEST_EFFORT = [
     "focus-11-synccreation-1-0",
     "focus-11-synccreation-2-0",
     "focus-11-older-flac",
+    "focus-18-heart-space",
+    "focus-18-hl-intro",
     "focus-21-gaia",
     "focus-21-gv",
     "focus-21-x27",

@@ -1,0 +1,104 @@
+name: focus-18-heart-space
+title: "Focus 18 — Heart Space, rotating MSS-style tones (best-effort, unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED, PROPOSED, NOT UPSTREAM-VERIFIED. Source: user-supplied
+  "The Heart Space Guided Meditation excerpt.wav" (106.387 s, 48 kHz, stereo).
+  Source SHA-256: cef1eeb85645ea0a6f1ab2665f5035fa8c8d5954cfd1185fcf036b8a15788aa2.
+
+  Primary Gaia Focus 18 reference. This hold models the overlap of all
+  four pairs. In the full Step 4 FLAC, the upper pair enters near 07:50
+  and continues for about two minutes after the lower trio fades near
+  25:00. It passed in 52/91 complete 20 s windows at 12 dB and 0/819
+  across the other nine Gaia practices at this tuning.
+
+  Four rotating pairs in Hz, lower/higher: 193.9981/197.9986, 244.9408/248.9422,
+  291.6646/295.6652 (approximately 4 Hz), and
+  365.2454/374.7461 (approximately 9.501 Hz). The first three match the
+  Farfield MSS theta pitch grid closely; that alone is not a uniquely
+  identifying Focus 18 signature. Unlike the HL excerpt, the same line is
+  present in both output ears because each carrier rotates between them.
+  Per-carrier differential-power traces fit a 30.0 s sinusoidal rotation
+  with R-squared approximately 0.991-0.993. Each pair's members rotate
+  in opposite directions. Phases below are fitted relative to this
+  excerpt's local sample zero, not the beginning of the original program.
+  The rotation depth of 0.98 is a compatible equal-power approximation;
+  close-to-null channel levels cannot identify the source's precise pan law.
+
+  An additional 7.5 s moving texture is visible in the excerpt.
+  Its 4500-6000 Hz ILD sine amplitude is about 7.29 dB (R2 0.966).
+  The 400-630 Hz common-level sine amplitude is about 0.77 dB (R2 0.78).
+  Their observed phases are approximately 90 degrees apart. The bed surf
+  and texture pan below are source-informed approximations; the texture's
+  intrinsic 8.5 dB depth is not the final mixed-band ILD. Do not interpret
+  the broadband 0.78 zero-lag L/R correlation as proof of mono audio.
+
+  A source-only two-slope continuum fit has peak 65.9 Hz, rise +23.6
+  and fall -29.0 dB/decade (about 2.4 dB spectral RMSE over the selected
+  fitting bands). Some correlated low-frequency program content and music
+  may be included. Frequency-local stereo sharing is approximated from
+  measured magnitude-squared coherence; above 420 Hz the measured
+  cross-spectrum is predominantly antiphase over some bands. The median
+  rendered pair levels relative to pair 1 were within 0.3 dB of the
+  recording. In the 4.5-6 kHz band, the 7.5 s ILD amplitude was 3.62 dB
+  in the render versus 6.79 dB in the full-track comparison. Texture,
+  bed and output peak remain provisional.
+
+  Confidence is high for the recorded tones and moderate for their
+  specificity to Focus 18. This hold omits narration and transitions.
+  See docs/tape-analysis/focus18-excerpt-analysis.md for full-track
+  checks and focus18-excerpt-measurements.json for the original fit.
+  Requires independent stereo with correlated bands, rotation, texture
+  and surf support.
+sample_rate: 48000
+default_total: "10:00"
+output:
+  peak_dbfs: -13.0
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: theta_194_198_rotating
+        level_db: 0.0
+        pairs: [{left: 193.9981, right: 197.9986}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: -111.9}
+      - name: theta_245_249_rotating
+        level_db: -2.2
+        pairs: [{left: 244.9408, right: 248.9422}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: -158.9}
+      - name: theta_292_296_rotating
+        level_db: -5.0
+        pairs: [{left: 291.6646, right: 295.6652}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: 157.1}
+      - name: faster_365_375_rotating
+        level_db: -9.5
+        pairs: [{left: 365.2454, right: 374.7461}]
+        rotation: {period_s: 30.0, depth: 0.98, phase_deg: -134.8}
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: 10.4
+      shape:
+        peak_hz: 65.9
+        rise_db_per_decade: 23.6
+        fall_db_per_decade: -29.0
+      surf: {rate_hz: 0.1333333333, depth: 0.16, phase_deg: 61.3}
+      stereo:
+        mode: independent
+        interaural_level_db: 0.0
+        correlated_bands:
+          - {band_hz: [20.0, 60.0], shared_fraction: 0.95}
+          - {band_hz: [60.0, 120.0], shared_fraction: 0.88}
+          - {band_hz: [120.0, 180.0], shared_fraction: 0.74}
+          - {band_hz: [180.0, 230.0], shared_fraction: 0.59}
+          - {band_hz: [230.0, 320.0], shared_fraction: 0.50}
+          - {band_hz: [320.0, 420.0], shared_fraction: 0.31}
+          - {band_hz: [420.0, 800.0], shared_fraction: 0.30, shared_polarity: -1}
+          - {band_hz: [800.0, 1400.0], shared_fraction: 0.26, shared_polarity: -1}
+    texture:
+      band_hz: [1000.0, 4800.0]
+      level_db: -19.5
+      pan: {period_s: 7.5, ild_amplitude_db: 8.5, phase_deg: 150.4}
+      surf: {rate_hz: 0.1333333333, depth: 0.11, phase_deg: 60.4}
+emerge: false
