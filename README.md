@@ -51,7 +51,9 @@ presets are measured numbers, re-synthesized from scratch.
 
 ## Quick start
 
-Requires Python ≥ 3.11.
+Requires Python ≥ 3.11. Building from source also requires Zig 0.17.1
+on your PATH. Both uv and pip build the library during installation.
+Platform wheels include the compiled engine.
 
 ```sh
 git clone https://github.com/txus/farfield && cd farfield
@@ -64,6 +66,19 @@ uv tool install .    # with uv
 pip install .        # with plain pip
 farfield render presets/focus-10.yaml
 ```
+
+## Synthesis engine
+
+Farfield uses Zig for both streaming and offline synthesis. Python loads
+YAML, resolves the timeline and compiles the plan. Native hosts can play
+that same plan without Python.
+
+```sh
+uv run farfield compile presets/focus-10.yaml -o focus-10.ffpl
+```
+
+See the [native guide](docs/native.md) for the Python API, cross-compilation
+and [benchmarks](docs/engine-benchmarks.md).
 
 ## Usage
 

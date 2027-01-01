@@ -252,6 +252,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="fade-in/out seconds (default 8, 0 disables)",
     )
 
+    compile_cmd = sub.add_parser("compile", help="compile a session plan for a native host")
+    compile_cmd.add_argument("source", help="path to a session YAML")
+    compile_cmd.add_argument("-o", "--output", required=True)
+    compile_cmd.add_argument("--duration", default=None)
+
     listing = sub.add_parser(
         "list", help="list the session YAMLs in a directory (default: ./presets)"
     )
@@ -306,6 +311,16 @@ def main(argv: list[str] | None = None) -> int:
                     file=sys.stderr,
                 )
 
+        if args.command == "compile":
+            from farfield.native import compile_plan
+
+            output = Path(args.output)
+            if output.resolve() == path.resolve():
+                raise ValueError("Choose an output path different from the source YAML")
+            output.write_bytes(compile_plan(session))
+            print(f"wrote {output}")
+            return 0
+
         if args.command == "describe":
             timeline = resolve(session)
             validate_timeline(timeline)
@@ -328,10 +343,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         write_wav(output, audio, session.sample_rate)
         if args.json:
-            output.with_suffix(".json").write_text(
-                json.dumps(sidecar(session, resolve(session)), indent=2)
-            )
-    except (FileNotFoundError, ValueError) as exc:
+            info = sidecar(session, resolve(session))
+            info["engine"] = "zig"
+            info["seed"] = args.seed
+            output.with_suffix(".json").write_text(json.dumps(info, indent=2))
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
 

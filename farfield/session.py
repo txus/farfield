@@ -404,7 +404,7 @@ MAX_GATE_EDGE_MS = 100.0
 
 
 def _parse_gate(raw: Any) -> Gate | None:
-    """Parse an isochronic gate. Absent means absent — see render._render_layer.
+    """Parse an isochronic gate. Absent gates leave carrier amplitude unchanged.
 
     Kept deliberately separate from tremolo rather than folded in as a
     "shape" option: the two have different parameters (a gate has duty and

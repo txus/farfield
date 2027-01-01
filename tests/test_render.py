@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 import soundfile as sf
 
+from tests.reference.render import fade_window
 from farfield.render import (
     db_to_gain,
-    fade_window,
     normalize,
     render_session,
     sidecar,

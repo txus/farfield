@@ -30,3 +30,15 @@ packages = ["farfield"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "hatch_build.py"
+
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "hatch_build.py" },
+    { file = "build.zig" },
+    { file = "build.zig.zon" },
+    { file = "native/*.zig" },
+]
