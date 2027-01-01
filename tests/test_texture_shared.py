@@ -6,10 +6,17 @@ import json
 import numpy as np
 import pytest
 
-from farfield.noise import render_texture
 from farfield.render import sidecar
 from farfield.session import Session, load_session_dict
 from farfield.timeline import resolve
+
+
+def _texture(n, rate, spec, seed):
+    from farfield.render import render_timeline
+    from farfield.timeline import TextureLayer, Timeline
+
+    layer = TextureLayer(spec, 0, n, 0, 0)
+    return render_timeline(Timeline(rate, n, (), (), (layer,)), seed=seed)
 
 
 def _session(shared: float | None = None) -> Session:
@@ -34,8 +41,8 @@ def _session(shared: float | None = None) -> Session:
 def test_default_mss_stereo_remains_bit_identical() -> None:
     initial = _session().segments[0].texture
     explicit = _session(0.0).segments[0].texture
-    a = render_texture(48000 * 4, 48000, initial, np.random.default_rng(903))
-    b = render_texture(48000 * 4, 48000, explicit, np.random.default_rng(903))
+    a = _texture(48000 * 4, 48000, initial, 903)
+    b = _texture(48000 * 4, 48000, explicit, 903)
     np.testing.assert_array_equal(a, b)
     assert abs(np.corrcoef(a.T)[0, 1]) < 0.08
 
@@ -45,7 +52,7 @@ def test_shared_stream_recovers_requested_stereo_correlation(shared: float) -> N
     spec = _session(shared).segments[0].texture
     assert spec is not None
     rate = 48000
-    audio = render_texture(rate * 5, rate, spec, np.random.default_rng(42))
+    audio = _texture(rate * 5, rate, spec, 42)
     assert audio.shape == (rate * 5, 2)
     assert np.isfinite(audio).all()
 

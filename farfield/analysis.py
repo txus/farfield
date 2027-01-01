@@ -23,7 +23,7 @@ ANALYSIS_NFFT = 4096
 
 def decimate_to(
     signal: np.ndarray, sample_rate: int, target_rate: int
-) -> tuple[np.ndarray, int]:
+) -> tuple[np.ndarray, float]:
     factor = int(round(sample_rate / target_rate))
     if factor <= 1:
         return np.asarray(signal, dtype=np.float64), sample_rate
@@ -36,12 +36,13 @@ def decimate_to(
             remaining //= stage
     if remaining > 1:
         out = decimate(out, remaining, ftype="fir", zero_phase=True)
-    return out, int(round(sample_rate / factor))
+    # Rounding here detunes narrow carrier measurements at fractional rates.
+    return out, sample_rate / factor
 
 
 def spectrogram(
     signal: np.ndarray,
-    sample_rate: int,
+    sample_rate: float,
     nfft: int,
     hop_samples: int,
     fmin: float,
@@ -83,29 +84,48 @@ def carrier_span(
     carriers = carrier_frequencies(timeline)
     if not carriers:
         return 0.0, float(ANALYSIS_RATE / 2)
-    return max(0.0, carriers[0] - pad_hz), carriers[-1] + pad_hz
+    low, high = carriers[0], carriers[-1]
+    for layer in timeline.layers:
+        fm = layer.group.fm
+        if fm is not None:
+            # Carson's rule includes the first sidebands even for narrow FM.
+            width = fm.deviation_hz + fm.rate_hz
+            tones = voice_frequencies(layer.group)
+            low = min(low, min(tones) - width)
+            high = max(high, max(tones) + width)
+    return max(0.0, low - pad_hz), high + pad_hz
 
 
 def goertzel_track(
     signal: np.ndarray,
-    sample_rate: int,
+    sample_rate: float,
     freq_hz: float,
     block: int,
     hop: int,
+    *,
+    centered: bool = False,
 ) -> np.ndarray:
     """Per-block magnitude at one exact frequency.
 
     With ``block = sample_rate / beat`` the neighbouring carriers in a stack
     land precisely on this filter's nulls, giving exact separation at a
-    quarter of the equivalent FFT's window length.
+    quarter of the equivalent FFT's window length. Centered tracks give
+    one estimate per display interval, clamping the first and last windows
+    inside the signal instead of advancing the display by half a window.
     """
     signal = np.asarray(signal, dtype=np.float64)
-    n_frames = 1 + max(0, (len(signal) - block) // hop)
+    if not len(signal) or block <= 0 or hop <= 0:
+        raise ValueError("meter needs a nonempty signal and positive block and hop")
+    block = min(block, len(signal))
+    if centered:
+        starts = np.arange(0, len(signal), hop) + (hop - block) // 2
+        starts = np.clip(starts, 0, len(signal) - block)
+    else:
+        starts = np.arange(0, len(signal) - block + 1, hop)
     k = 2.0 * np.pi * freq_hz / sample_rate
     reference = np.exp(-1j * k * np.arange(block))
-    out = np.empty(n_frames, dtype=np.float64)
-    for i in range(n_frames):
-        start = i * hop
+    out = np.empty(len(starts), dtype=np.float64)
+    for i, start in enumerate(starts):
         out[i] = abs(np.dot(signal[start : start + block], reference)) / block
     return out
 

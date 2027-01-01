@@ -1,12 +1,6 @@
-"""Block-boundary integrity of the blocked tonal renderer.
+"""Streaming block boundaries must leave the absolute sample clock untouched.
 
-render_timeline renders tonal layers block-by-block (RENDER_BLOCK_SECONDS)
-to bound the working set. Block size must be an implementation detail:
-every oscillator carries its wrapped phase across block edges and every
-other per-sample quantity (frequency ramps, fade windows, the rotation
-LFO) is a pure function of the absolute sample index, so the audio may
-not depend on where the boundaries fall — no click, no envelope step, no
-LFO reset. The block lengths used here (7997 = 11*727, 13001 prime,
+The block lengths used here (7997 = 11*727, 13001 prime,
 6001 prime) divide neither each other nor any segment boundary of the
 fixture, so every block edge lands mid-signal, mid-fade, mid-glide.
 """
@@ -84,22 +78,14 @@ def test_audio_is_invariant_to_block_size():
     timeline = resolve(_session())
     a = render_timeline(timeline, block_samples=7997)
     b = render_timeline(timeline, block_samples=13001)
-    assert np.max(np.abs(a - b)) < 1e-9
+    np.testing.assert_array_equal(a, b)
 
 
 def test_blocked_render_matches_a_single_block():
-    # block_samples beyond the longest layer renders each layer in one
-    # block — the mathematically unblocked path — so this pins the blocked
-    # render to the whole-layer computation, not just to itself. The
-    # tolerance is looser than the blocked-vs-blocked test's because the
-    # single-block path accumulates phase UNWRAPPED across the whole layer
-    # (thousands of radians), where float rounding per sample scales with
-    # the phase magnitude; the disagreement is the unblocked path's own
-    # rounding, at about -170 dBFS.
     timeline = resolve(_session())
     blocked = render_timeline(timeline, block_samples=6001)
     whole = render_timeline(timeline, block_samples=10**9)
-    assert np.max(np.abs(blocked - whole)) < 3e-8
+    np.testing.assert_array_equal(blocked, whole)
 
 
 def test_no_click_at_block_boundaries():
@@ -130,7 +116,7 @@ def test_handoff_is_block_size_invariant():
     # Comparison is circular: a phase landing at the wrap point may be
     # reported as ~0 or ~2*pi (or ~1.0 cycles for the gate) depending on
     # rounding, and those are the same angle, not a disagreement.
-    from farfield.render import _render_layer
+    from tests.reference.render import _render_layer
 
     def circular_delta(a, b, modulus):
         d = abs(a - b) % modulus
@@ -138,17 +124,16 @@ def test_handoff_is_block_size_invariant():
 
     timeline = resolve(_session())
     layer = timeline.layers[0]
-    reference = None
+    from farfield._tones import _layer
+
+    # Compiling the native descriptors publishes the analytic phase handoff.
+    reference = {}
+    list(_layer(layer, RATE, reference))
     for block in (7997, 13001, 10**9):
         out = np.zeros((timeline.total_samples, 2))
         phases: dict = {}
         _render_layer(out, layer, RATE, phases, block)
-        if reference is None:
-            reference = phases
-        else:
-            assert phases.keys() == reference.keys()
-            for key in reference:
-                modulus = 1.0 if "gate" in key else 2.0 * np.pi
-                assert circular_delta(
-                    phases[key], reference[key], modulus
-                ) < 1e-9, key
+        assert phases.keys() == reference.keys()
+        for key in reference:
+            modulus = 1.0 if "gate" in key else 2.0 * np.pi
+            assert circular_delta(phases[key], reference[key], modulus) < 1e-9, key
