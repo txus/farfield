@@ -252,6 +252,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="fade-in/out seconds (default 8, 0 disables)",
     )
 
+    play = sub.add_parser("play", help="stream a session to the default stereo output")
+    play.add_argument("source", help="path to a session YAML")
+    play.add_argument("--duration", help="size a hold or preview the start of a fixed session")
+    play.add_argument("--seed", type=int, default=0)
+    play.add_argument("--volume", type=float, default=0.2, help="linear gain from 0 to 1 (default 0.2)")
+
     compile_cmd = sub.add_parser("compile", help="compile a session plan for a native host")
     compile_cmd.add_argument("source", help="path to a session YAML")
     compile_cmd.add_argument("-o", "--output", required=True)
@@ -301,6 +307,12 @@ def main(argv: list[str] | None = None) -> int:
         if not path.is_file():
             raise FileNotFoundError(f"no such session file: {path}")
         session = load_session(path, total_duration_s=total)
+
+        if args.command == "play":
+            from farfield.playback import play
+
+            play(session, seed=args.seed, duration=total, volume=args.volume)
+            return 0
 
         if total is not None:
             actual = resolve(session).total_samples / session.sample_rate

@@ -25,6 +25,19 @@ Set `FARFIELD_LIBRARY` to an absolute file path to test a custom build.
 Rendering fails explicitly if the library cannot load. Compiling a plan needs
 only Python once the package is installed.
 
+## Listen to the stream
+
+```sh
+uv run farfield play presets/focus-10.yaml --duration 30 --volume 0.2
+```
+
+The [desktop player](../farfield/playback.py) pulls stereo float32 blocks
+on the main thread and queues up to 200 ms for the PortAudio callback.
+It fades the edges and applies fixed gain with a linked ceiling of 0.5.
+This preview will differ in level from a peak-normalized WAV. Ctrl-C fades
+the next 50 ms block and discards the rest of the queue. Playback uses the
+default device at the session rate. Linux requires a system PortAudio library.
+
 ## Python API
 
 ```python

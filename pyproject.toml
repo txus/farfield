@@ -10,6 +10,7 @@ dependencies = [
     "scipy>=1.11",
     "soundfile>=0.12",
     "PyYAML>=6.0",
+    "sounddevice>=0.5",
 ]
 
 [project.scripts]

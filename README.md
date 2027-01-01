@@ -85,10 +85,17 @@ and [benchmarks](docs/engine-benchmarks.md).
 ```sh
 farfield list                          # list the presets in ./presets
 farfield list path/to/dir              # or in any directory
+farfield play presets/focus-10.yaml --duration 30  # listen to the first 30 seconds
 farfield render presets/focus-10.yaml  # render a session to WAV
 farfield describe presets/focus-10-mss.yaml   # print a session timeline
 farfield plot presets/focus-10-mss.yaml       # self-contained HTML visualizer
 ```
+
+`play` streams to the default stereo output. Start with low device volume.
+Press Ctrl-C to fade out and stop. Use `--volume` for linear gain (0 to 1,
+default 0.2) and `--seed` for reproducibility. For a fixed schedule,
+`--duration` limits playback to a preview. For adjustable sessions it sizes
+the hold as in `render`. Linux playback needs PortAudio (e.g. `libportaudio2`).
 
 The CLI takes plain paths — sessions are YAML files, and the bundled
 presets in [`presets/`](presets/) are ordinary examples of them, not a
@@ -181,8 +188,7 @@ and make no prediction about a listener’s state.
   The rendered JSON records the resolved rate, deviation and phase.
 - [ ] **Arbitrary SAM spatial paths** — any periodic azimuth trajectory
   θ(t) via ITD(θ) = (d/c)·sin θ
-- [ ] **Real-time streaming output** — render to an audio device instead
-  of a file
+- [x] **Real-time streaming output** with `farfield play`
 
 ## License
 
