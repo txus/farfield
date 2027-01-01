@@ -11,6 +11,8 @@ from __future__ import annotations
 import numpy as np
 from scipy.signal import butter, lfilter, sosfilt
 
+from farfield.session import validate_lfsr_bed
+
 LFSR_PERIOD = 65535
 """Period of a maximal-length 16-bit shift register, per US5356368A."""
 
@@ -358,10 +360,8 @@ def render_bed(
     Returns an RMS-normalized bed (per-channel power average = a full-scale sine's RMS),
     so level_db is a power ratio against the tonal reference.
     """
-    if spec.algorithm == "lfsr" and spec.color != "pink":
-        raise ValueError(
-            "lfsr algorithm only supports pink noise; non-pink color with lfsr is not supported"
-        )
+    if spec.algorithm == "lfsr":
+        validate_lfsr_bed(spec)
 
     def _generate(generator_rng: np.random.Generator) -> np.ndarray:
         if spec.algorithm == "lfsr":

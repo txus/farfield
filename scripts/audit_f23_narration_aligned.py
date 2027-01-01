@@ -15,7 +15,6 @@ Example:
 from __future__ import annotations
 import argparse
 import hashlib
-import json
 import math
 import subprocess
 import tempfile
@@ -24,6 +23,11 @@ from pathlib import Path
 
 import numpy as np
 import yaml
+
+try:
+    from scripts._research_output import check_output, write_report
+except ModuleNotFoundError:  # Running python scripts/<name>.py directly.
+    from _research_output import check_output, write_report
 
 SAMPLE_RATE = 4000
 WINDOW_S = 45
@@ -205,6 +209,8 @@ def main() -> int:
     p.add_argument('--raw-f32-4k',action='store_true',help='inputs are private FFmpeg 4 kHz stereo interleaved float32 files')
     p.add_argument('--output',type=Path,required=True)
     args=p.parse_args()
+    check_output(p, args.output, args.intro, args.free_flow,
+                 *args.reference_dir.glob("focus-*.yaml"))
     refs=known_pairs(args.reference_dir)
     annotated={'intro':(args.intro,seconds(args.intro_cue)),
                'free_flow':(args.free_flow,seconds(args.free_flow_cue))}
@@ -223,8 +229,7 @@ def main() -> int:
     for name,(path,cue) in annotated.items():
         print('Analyzing',name,'cue',cue,flush=True)
         result['source_scan'][name]=inspect(path,cue,seconds(args.return_candidate),args.raw_f32_4k,refs)
-    args.output.parent.mkdir(parents=True,exist_ok=True)
-    args.output.write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+    write_report(args.output, result)
     print('Wrote',args.output)
     for name,v in result['source_scan'].items():
         print(name, v['narration_F23_entry_s'], {k:d['pairs_present'] for k,d in v['groups'].items() if k in ('earlier_preparation','candidate_F23_body')})

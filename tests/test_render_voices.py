@@ -3,6 +3,7 @@ import pytest
 
 from farfield.render import render_session
 from farfield.session import load_session_dict
+from tests.reference import render as reference
 
 RATE = 48000
 
@@ -32,7 +33,7 @@ def _peak_freqs(channel, n_peaks, lo=20.0, hi=1400.0):
     return sorted(freqs[band][peaks[order]])
 
 
-def test_byte_identity_of_stack_form_with_legacy_engine():
+def test_stack_form_matches_legacy_engine():
     # Back-compat guarantee: a stack-form session must render bit-for-bit
     # identical audio to the pre-voices engine. PINNED_FIRST_8 was captured
     # by rendering this exact session at base commit d6422ca, before any
@@ -42,9 +43,12 @@ def test_byte_identity_of_stack_form_with_legacy_engine():
     session = _session([{"name": "A", "beat": 4.0, "carrier_base": 200.0,
                          "pairs": 3, "harmonics": [1.0, 0.35, 0.15]}],
                         output={"edge_fade_s": 0.0})
-    audio = render_session(session, seed=3)
+    audio = reference.render_session(session, seed=3)
     expected = np.array(PINNED_FIRST_8, dtype=np.float64)
     assert np.array_equal(audio[:8, 0], expected)
+    # Analytic phase integration avoids NumPy's accumulated rounding.
+    # Require agreement within one tenth of a 24-bit PCM step throughout.
+    np.testing.assert_allclose(render_session(session, seed=3), audio, atol=1e-8, rtol=0)
 
 
 # Pinned at head after the shaped_fft 1/sqrt(f) fix. This covers the two
@@ -86,13 +90,29 @@ def test_gliding_stack_over_a_pink_bed_is_pinned():
             "pink": {"level_db": -20.0},
         }],
     }
-    audio = render_session(load_session_dict(data), seed=3)
+    session = load_session_dict(data)
+    audio = reference.render_session(session, seed=3)
     assert np.allclose(audio[:8, 0], np.array(GLIDE_BED_FIRST_8),
                        rtol=0, atol=1e-12)
     assert abs(float(np.max(np.abs(audio))) - GLIDE_BED_PEAK) <= 1e-12
     for index, (left, right) in GLIDE_BED_SCATTERED.items():
         assert abs(audio[index, 0] - left) <= 1e-12
         assert abs(audio[index, 1] - right) <= 1e-12
+
+    # Zig uses overlapping FFT windows and its own deterministic phase
+    # sequence. Pin both ears across several independent FFT hops.
+    native = render_session(session, seed=3)
+    np.testing.assert_allclose(native[:8, 0], [
+        0.044429022888492056, 0.009100486222377274, 0.06032114237262752,
+        0.06299446148554297, 0.06448075607891042, 0.08654201120272788,
+        0.1179802748717922, 0.14192978950093924,
+    ], rtol=0, atol=1e-12)
+    np.testing.assert_allclose(native[[0, 12345, 99999]], [
+        [0.044429022888492056, 0.044429479658423206],
+        [0.011349235718575641, -0.06877636277313429],
+        [-0.15144273681028367, 0.16726266064327813],
+    ], rtol=0, atol=1e-12)
+    assert abs(float(np.max(np.abs(native))) - GLIDE_BED_PEAK) <= 1e-12
 
 
 def test_center_pair_polarity_swaps_ears():
@@ -151,8 +171,9 @@ def test_tremolo_modulates_both_ears_in_phase():
     assert env_peak(1) == pytest.approx(0.5, abs=0.05)
     left_sm = np.convolve(np.abs(audio[:, 0]), np.ones(2400) / 2400, "valid")
     right_sm = np.convolve(np.abs(audio[:, 1]), np.ones(2400) / 2400, "valid")
-    lag = np.argmax(np.correlate(left_sm - left_sm.mean(),
-                                 right_sm - right_sm.mean(), "same"))
+    from scipy.signal import correlate
+    lag = np.argmax(correlate(left_sm - left_sm.mean(), right_sm - right_sm.mean(),
+                              mode="same", method="fft"))
     assert abs(lag - len(left_sm) // 2) < RATE // 10  # in phase
 
 

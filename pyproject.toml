@@ -10,7 +10,11 @@ dependencies = [
     "scipy>=1.11",
     "soundfile>=0.12",
     "PyYAML>=6.0",
+    "sounddevice>=0.5",
 ]
+
+[project.optional-dependencies]
+lsl = ["pylsl>=1.17,<2"]
 
 [project.scripts]
 farfield = "farfield.cli:main"
@@ -30,3 +34,15 @@ packages = ["farfield"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "hatch_build.py"
+
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "hatch_build.py" },
+    { file = "build.zig" },
+    { file = "build.zig.zon" },
+    { file = "native/*.zig" },
+]

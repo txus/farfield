@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Check the Heart Space noise bed across correlated-band FFT joins."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
-from farfield.noise import render_bed
+from farfield.native import BedStream, Stream, render_timeline
 from farfield.session import load_session_dict
+from farfield.timeline import PinkLayer, Timeline
 
 
 BED = {'algorithm': 'fft',
@@ -44,14 +47,19 @@ def test_heart_space_join_and_signed_band_correlations() -> None:
     spec = session.segments[0].pink
     assert spec is not None and spec.correlated_bands
     rate = session.sample_rate
-    bed = render_bed(65 * rate, rate, spec, np.random.default_rng(72))
+    n = 65 * rate
+    layer = PinkLayer(spec, 0, n, 0, 0)
+    bed = render_timeline(Timeline(rate, n, (), (layer,)), seed=72)
 
-    # This seed used to have a 5.9x outlier on the right at exactly 60 s.
-    # Include both edges of the overlap so moving the click also fails.
+    # Cover the original 60 s seam plus every native overlap boundary.
+    # A discontinuous restart has a much larger step than shaped noise.
     steps = np.abs(np.diff(bed, axis=0))
     reference = steps[:59 * rate - 1].max(axis=0)
     join = steps[59 * rate - 1:60 * rate]
     assert np.all(join.max(axis=0) < 1.5 * reference)
+
+    hop_steps = steps[16384 - 1::16384]
+    assert np.all(hop_steps.max(axis=0) < 1.5 * reference)
 
     # Normalized real cross-power preserves the sign of each band.
     around_join = bed[57 * rate:63 * rate]
@@ -71,10 +79,34 @@ def test_correlated_bands_one_sample_past_join(seconds: int) -> None:
     count = seconds * rate + 1
     spec = _heart_space().segments[0].pink
     assert spec is not None
-    bed = render_bed(count, rate, spec, np.random.default_rng(15))
+    layer = PinkLayer(spec, 0, count, 0, 0)
+    plan = Timeline(rate, count, (), (layer,))
+    bed = render_timeline(plan, seed=15)
     assert bed.shape == (count, 2)
     assert np.isfinite(bed).all()
     steps = np.abs(np.diff(bed, axis=0))
     assert np.all(steps[-rate:].max(axis=0) < 1.5 * steps[:-rate].max(axis=0))
-    again = render_bed(count, rate, spec, np.random.default_rng(15))
+    again = render_timeline(plan, seed=15, block_samples=257)
     np.testing.assert_array_equal(bed, again)
+
+
+def test_signed_quick_play_matches_finite_after_attack() -> None:
+    session = _heart_space()
+    # Quick Play authors a 20-minute section. Match the finite layer length
+    # because the surf normalization depends on the authored duration.
+    section = replace(session.segments[0], duration_s=1200)
+    session = replace(session, segments=(section,), emerge=None)
+    hop = 16384
+    with Stream(session, seed=123) as finite, BedStream(session, seed=123) as live:
+        expected = finite.read(6 * hop + 1)
+        first = live.read(hop - 1)
+        live.set_hold(5)
+        boundary = live.read(2)
+        live.set_hold(None)
+        actual = np.vstack((first, boundary, live.read(len(expected) - live.position)))
+
+    assert np.any(expected) and np.isfinite(actual).all()
+    assert not actual[0].any()
+    # The standalone bed has a 30 ms attack. Later PCM must match even
+    # with hold changes and different buffer boundaries.
+    np.testing.assert_array_equal(actual[2048:], expected[2048:])

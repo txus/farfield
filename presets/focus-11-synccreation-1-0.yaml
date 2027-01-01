@@ -1,0 +1,82 @@
+name: focus-11-synccreation-1-0
+title: "Focus 11 — SyncCreation 1.0 Access Channel (best-effort, unverified)"
+fidelity: best-effort
+notes: |
+  BEST-EFFORT, UNVERIFIED. Farfield has not re-measured this recording.
+  The contributor identified the Access Channel by narration on track 04
+  of their SyncCreation 1.0 copy, despite a Focus 12 title. The separate
+  track 03 guides Free Flow Focus 10. This hold models 14:00-18:00 on 04.
+
+  Thirteen strong lines recur in all four one-minute spectra. Each pitch
+  goes to both ears. The separations near 4 and 7.5 Hz are within-channel
+  spacings. None of the three 2.0 carrier-plus-flank groups passed the
+  12 dB screen in any of the 102 complete 20-second windows on track 04.
+  No 40 Hz modulation is added. This is separate from the Sleep profile.
+
+  Frequencies are fitted peaks rounded to 0.0001 Hz. Tone levels are
+  relative to the strongest mid-channel peak at 49.9997 Hz. The independent
+  bed and band-limited noise approximate broad levels below 1 kHz. The
+  texture's 0.01 dB pan is a near-static synthesis choice. The upper noise
+  spectrum, phases, small channel imbalances and timing are approximate.
+  The source audio, speech, entry and return are excluded.
+sample_rate: 44100
+default_total: "04:00"
+output:
+  peak_dbfs: -16.0
+defaults:
+  harmonics: [1.0]
+segments:
+  - duration: hold
+    groups:
+      - name: shared_49_7496
+        level_db: -5.41
+        pairs: [{mono: 49.7496}]
+      - name: shared_49_9997
+        level_db: 0.00
+        pairs: [{mono: 49.9997}]
+      - name: shared_50_4996
+        level_db: -6.83
+        pairs: [{mono: 50.4996}]
+      - name: shared_99_2492
+        level_db: -5.98
+        pairs: [{mono: 99.2492}]
+      - name: shared_100_7491
+        level_db: -7.02
+        pairs: [{mono: 100.7491}]
+      - name: shared_197_9985
+        level_db: -3.86
+        pairs: [{mono: 197.9985}]
+      - name: shared_201_9985
+        level_db: -4.89
+        pairs: [{mono: 201.9985}]
+      - name: shared_256_9981
+        level_db: -5.94
+        pairs: [{mono: 256.9981}]
+      - name: shared_260_9981
+        level_db: -6.72
+        pairs: [{mono: 260.9981}]
+      - name: shared_297_9978
+        level_db: -6.41
+        pairs: [{mono: 297.9978}]
+      - name: shared_301_9978
+        level_db: -7.33
+        pairs: [{mono: 301.9978}]
+      - name: shared_396_2472
+        level_db: -3.43
+        pairs: [{mono: 396.2472}]
+      - name: shared_403_7471
+        level_db: -4.41
+        pairs: [{mono: 403.7471}]
+    bed:
+      algorithm: fft
+      color: brown
+      level_db: 10.61
+      shape: {peak_hz: 30.0, rise_db_per_decade: 24.0, fall_db_per_decade: -31.25}
+      stereo:
+        mode: independent
+        interaural_level_db: -0.8
+    texture:
+      band_hz: [50.14, 219.29]
+      level_db: 9.90
+      pan: {period_s: 60.0, ild_amplitude_db: 0.01, phase_deg: 0.0}
+emerge: false

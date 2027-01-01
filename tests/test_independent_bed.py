@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Small numerical controls for independent stereo noise beds."""
 from dataclasses import replace
+import struct
 
 import numpy as np
 import pytest
 from scipy.signal import butter, sosfilt
 
-from farfield.noise import render_bed
+from farfield.native import Stream, compile_plan, render_timeline
 from farfield.render import sidecar
-from farfield.timeline import resolve
+from farfield.timeline import PinkLayer, Timeline, resolve
 from farfield.session import PinkSpec, load_session_dict
 
 
@@ -26,21 +27,34 @@ def _fixture_spec(*, ild_db: float, bands=()) -> PinkSpec:
     )
 
 
-def test_independent_noise_stereo_tilt() -> None:
-    bed = render_bed(48000 * 3, 48000, _fixture_spec(ild_db=-2.3),
-                     np.random.default_rng(72))
+def _render(spec, seconds, seed):
+    n = 48000 * seconds
+    layer = PinkLayer(spec, 0, n, 0, 0)
+    return render_timeline(Timeline(48000, n, (), (layer,)), seed=seed)
+
+
+@pytest.mark.parametrize("target", [-2.3, 3.5, 24.0, -24.0])
+def test_independent_noise_stereo_tilt(target) -> None:
+    bed = _render(_fixture_spec(ild_db=target), 3, 72)
+    control = _render(_fixture_spec(ild_db=0), 3, 72)
+    # Streaming FFTs normalize expected power. Compare the same seed at
+    # zero tilt to remove random short-window channel imbalance.
     rms = np.sqrt(np.mean(bed * bed, axis=0))
-    ild = 20 * np.log10(rms[0] / rms[1])
-    assert ild == pytest.approx(-2.3, abs=0.03)
+    relative = rms / np.sqrt(np.mean(control * control, axis=0))
+    assert 20 * np.log10(relative[0] / relative[1]) == pytest.approx(target, abs=0.03)
+    assert 10 * np.log10(np.sum(rms**2)) == pytest.approx(-12.0, abs=0.25)
+    assert abs(np.corrcoef(bed.T)[0, 1]) < 0.15
 
 
 def test_negative_band_sharing_does_not_invert_other_bands() -> None:
     spec = _fixture_spec(ild_db=0, bands=((55.0, 80.0, 0.9, -1),))
-    bed = render_bed(48000 * 5, 48000, spec, np.random.default_rng(123))
+    bed = _render(spec, 5, 123)
+
     def correlation(lo: float, hi: float) -> float:
         sos = butter(4, [lo, hi], "bandpass", fs=48000, output="sos")
         filtered = sosfilt(sos, bed, axis=0)
         return float(np.corrcoef(filtered[48000:, 0], filtered[48000:, 1])[0, 1])
+
     assert correlation(55, 80) < -0.55
     assert abs(correlation(200, 400)) < 0.35
 
@@ -77,7 +91,7 @@ def test_independent_lfsr_rejected_at_load(with_band):
 def test_independent_lfsr_rejected_for_programmatic_spec():
     spec = replace(_fixture_spec(ild_db=0), algorithm="lfsr")
     with pytest.raises(ValueError, match="lfsr.*independent.*fft"):
-        render_bed(2 * 48000, 48000, spec, np.random.default_rng(42))
+        _render(spec, 2, 42)
 
 
 def test_lfsr_still_accepts_single_stream_modes():
@@ -94,7 +108,7 @@ def test_independent_fft_honors_negative_band_target():
             {"band_hz": [100, 500], "shared_fraction": 0.75, "shared_polarity": -1}
         ],
     })
-    bed = render_bed(2 * 48000, 48000, spec, np.random.default_rng(42))
+    bed = _render(spec, 2, 42)
     hz = np.fft.rfftfreq(len(bed), 1 / 48000)
     left, right = np.fft.rfft(bed, axis=0)[(hz >= 100) & (hz < 500)].T
     correlation = np.vdot(left, right).real / (np.linalg.norm(left) * np.linalg.norm(right))
@@ -143,3 +157,45 @@ def test_sidecar_includes_bed_level_difference_and_resolved_sharing():
     bed = sidecar(session, resolve(session))["pink"][0]
     assert bed["interaural_level_db"] == 0.0
     assert bed["correlated_bands"] == [{**bands[0], "shared_polarity": 1}, bands[1]]
+
+
+def test_native_rejects_malformed_independent_plan():
+    spec = _fixture_spec(ild_db=0, bands=((40, 100, 1, -1), (100, 500, 0.6, 1)))
+    layer = PinkLayer(spec, 0, 4096, 0, 0)
+    plan = compile_plan(Timeline(4096, 4096, (), (layer,)))
+    with Stream(plan) as s:
+        assert np.isfinite(s.read(1)).all()
+
+    # 32-byte header, one record of 24 doubles, then (lo, hi, signed
+    # correlation) triples. Reject both partial and unclaimed payloads.
+    for bad in (plan[:-1], plan[:-24], plan + bytes(24)):
+        with pytest.raises(ValueError):
+            Stream(bad)
+    for column, value in (
+        (6, 1),                           # LFSR
+        (18, 24.5),                       # excessive level difference
+        (22, -1), (22, 1.5), (22, 3),    # invalid band count
+        (24, np.nan), (25, 30),          # invalid interval
+        (26, -1.01), (26, np.nan),       # invalid correlation
+        (27, 99), (28, 2049),            # overlap, above Nyquist
+    ):
+        bad = bytearray(plan)
+        struct.pack_into("<d", bad, 32 + column * 8, value)
+        with pytest.raises(ValueError):
+            Stream(bytes(bad))
+
+
+def test_each_layer_reads_its_own_signed_band_table():
+    n = 48000
+    layers = []
+    for i, sign in enumerate((1, -1)):
+        spec = _fixture_spec(ild_db=0, bands=((100, 1000, 1.0, sign),))
+        layers.append(PinkLayer(spec, i * n, n, 0, 0))
+    plan = Timeline(n, 2 * n, (), tuple(layers))
+    audio = render_timeline(plan, seed=2, block_samples=509)
+    for section, sign in zip(np.split(audio, 2), (1, -1), strict=True):
+        # Exclude spectral leakage at the band edges and clip boundaries.
+        windowed = section * np.hanning(n)[:, None]
+        left, right = np.fft.rfft(windowed, axis=0)[120:980].T
+        assert np.linalg.norm(left) > 0
+        assert np.linalg.norm(left - sign * right) < 0.01 * np.linalg.norm(left)

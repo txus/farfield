@@ -3,7 +3,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from farfield.oscillators import TWO_PI, frequency_ramp, render_tone
+from tests.reference.oscillators import TWO_PI, frequency_ramp, render_tone
 from tests.support import load_preset
 from farfield.render import render_session, render_timeline
 from farfield.session import load_session_dict

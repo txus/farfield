@@ -33,6 +33,7 @@ from farfield.timeline import Timeline, resolve
 MAX_FRAMES = 4000
 DYNAMIC_RANGE_DB = 60.0
 METER_HOP_S = 0.25
+MAX_METER_WINDOW_S = 4.0  # Longer windows would obscure changes during a hold.
 TEMPLATE_PATH = Path(__file__).parent / "viz_template.html"
 
 
@@ -87,7 +88,7 @@ def build_payload(
     carriers = carrier_frequencies(timeline)
     target_rate = ANALYSIS_RATE
     factor = max(1, round(rate / target_rate))
-    if carriers and fmax > rate / (2 * factor):
+    if carriers and fmax > rate / (2.5 * factor):
         factor = max(1, int(rate / (2.5 * fmax)))
         target_rate = rate // factor
 
@@ -95,7 +96,10 @@ def build_payload(
     # size of the bitmap that the browser must decode for each channel.
     nfft = ANALYSIS_NFFT * min(4, max(1, round(target_rate / ANALYSIS_RATE)))
     channels = []
-    for column in (0, 1):
+    meter_ceiling = 1e-12
+    tracks = []
+    gaps = np.diff([-np.inf, *carriers, np.inf])
+    for column, name in ((0, "left"), (1, "right")):
         decimated, analysis_rate = decimate_to(
             audio[:, column], rate, target_rate
         )
@@ -106,20 +110,29 @@ def build_payload(
         )
         channels.append((freqs, mags, hop / analysis_rate))
 
+        # Reuse the filtered signal for the longer meter windows. Place
+        # the nearest other carrier at the first null of the projection.
+        # Keep the display cadence independent of the measurement duration.
+        meter_hop = max(1, round(analysis_rate * METER_HOP_S))
+        limit = min(len(decimated), round(analysis_rate * MAX_METER_WINDOW_S))
+        for i, freq in enumerate(carriers):
+            required = round(analysis_rate / min(gaps[i], gaps[i + 1]))
+            block = min(limit, max(meter_hop, required))
+            if required > limit:
+                # Do not let an unresolved estimate set the global scale.
+                track = np.zeros((len(decimated) + meter_hop - 1) // meter_hop)
+            else:
+                track = goertzel_track(
+                    decimated, analysis_rate, freq, block, meter_hop, centered=True
+                )
+                meter_ceiling = max(meter_ceiling, float(track.max()))
+            tracks.append({"freq": freq, "channel": name, "raw": track,
+                           "window_s": block / analysis_rate,
+                           "resolved": required <= limit})
+
     ceiling = max(float(mags.max()) for _, mags, _ in channels) or 1.0
     left_freqs, left_mags, hop_s = channels[0]
     _, right_mags, _ = channels[1]
-
-    meter_block = max(1, int(rate * METER_HOP_S))
-    meter_ceiling = 1e-12
-    tracks = []
-    for freq in carriers:
-        for column, name in ((0, "left"), (1, "right")):
-            track = goertzel_track(
-                audio[:, column], rate, freq, meter_block, meter_block
-            )
-            meter_ceiling = max(meter_ceiling, float(track.max()))
-            tracks.append({"freq": freq, "channel": name, "raw": track})
 
     return {
         "session": sidecar(session, timeline),
@@ -134,11 +147,13 @@ def build_payload(
             "right": _encode(_to_bytes(right_mags, ceiling)),
         },
         "meters": {
-            "hop_s": METER_HOP_S,
+            "hop_s": meter_hop / analysis_rate,
             "carriers": [
                 {
                     "freq": t["freq"],
                     "channel": t["channel"],
+                    "window_s": t["window_s"],
+                    "resolved": t["resolved"],
                     "track": _encode(
                         np.clip(t["raw"] / meter_ceiling * 255.0, 0, 255)
                         .astype(np.uint8)
