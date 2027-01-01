@@ -1,7 +1,6 @@
 """Stereo FFT noise specified by power density and slow per-band motion.
 
-A one-second FFT gives 1 Hz spacing at even sample rates. Adjacent independent
-frames overlap by half a second using complementary *power* windows. The
+The Zig engine uses overlapping FFT frames with complementary power windows. The
 signal keeps its specified level relative to other layers, including on
 partial frames and on either side of a movement cycle.
 """
@@ -12,7 +11,7 @@ import math
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.fft import irfft, rfft
+
 
 
 @dataclass(frozen=True)
@@ -94,48 +93,14 @@ def parse_spectrum(raw, sample_rate: int | None = None) -> Spectrum | None:
 def render_spectrum(
     n_samples: int, sample_rate: int, spec: Spectrum, rng: np.random.Generator
 ) -> np.ndarray:
-    """Synthesize a stereo bed with fixed-size scratch space and no looped audio."""
+    """Render a standalone spectral layer through the same native engine."""
+    from .native import render_timeline
+    from .session import PinkSpec
+    from .timeline import PinkLayer, Timeline
+
     if n_samples < 1 or sample_rate < 2:
         raise ValueError("spectral noise needs positive length and sample_rate >= 2")
-    if spec.density_db[-1][0] > sample_rate / 2:
-        raise ValueError("spectrum.density_db extends above Nyquist")
-    hop = sample_rate // 2
-    size = 2 * hop
-    window = np.sin(np.pi * (np.arange(size) + 0.5) / size)[:, None]
-    freqs = np.fft.rfftfreq(size, 1.0 / sample_rate)
-    knots = np.asarray(spec.density_db)
-    # Unit-variance white noise has a one-sided density of 2 / sample_rate.
-    # Use the same calibration for both channels, without peak normalization.
-    density = np.column_stack([
-        np.interp(freqs, knots[:, 0], values, left=-np.inf, right=-np.inf)
-        for values in knots[:, 1:].T
-    ])
-    scale = np.sqrt(sample_rate / 2.0) * 10.0 ** (density / 20.0)
-    scale[[0, -1]] = 0.0
-    shared = slice(np.searchsorted(freqs, spec.correlation_above_hz), None)
-    rho = spec.correlation
-    private = math.sqrt(1.0 - rho**2)
-    bands = [slice(*np.searchsorted(freqs, row[:2])) for row in spec.motion]
-    if bands:
-        rows = np.asarray(spec.motion)
-        rates = 2 * np.pi * (rows[:, 2:3] / spec.period_s)
-        phases = np.deg2rad(rows[:, 5:7])
-        depths = rows[:, 3:5]
-
-    out = np.zeros((n_samples, 2))
-    # Center the first window at sample zero. Include the next frame even
-    # when only one of its samples falls inside the requested duration.
-    for start in range(-hop, n_samples, hop):
-        z = rfft(rng.standard_normal((size, 2)), axis=0)
-        if rho:
-            z[shared, 1] = private * z[shared, 1] + rho * z[shared, 0]
-        z *= scale
-        if bands:
-            center_s = (start + hop) / sample_rate
-            gains = 10.0 ** (depths * np.sin(rates * center_s + phases) / 20.0)
-            for band, gain in zip(bands, gains):
-                z[band] *= gain
-        frame = irfft(z, n=size, axis=0) * window
-        lo, hi = max(0, start), min(n_samples, start + size)
-        out[lo:hi] += frame[lo - start : hi - start]
-    return out
+    bed = PinkSpec(0, 0, 0, "fft", color="spectrum", spectrum=spec, comb_enabled=False)
+    layer = PinkLayer(bed, 0, n_samples, 0, 0)
+    return render_timeline(Timeline(sample_rate, n_samples, (), (layer,)),
+                           seed=int(rng.bit_generator.random_raw()))

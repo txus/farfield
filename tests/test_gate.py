@@ -8,7 +8,7 @@ its rate AND its harmonics, a sinusoidal tremolo has energy only at its rate.
 import numpy as np
 import pytest
 
-from farfield.oscillators import gate_envelope
+from tests.reference.oscillators import gate_envelope
 from farfield.render import render_session
 from farfield.session import load_session_dict
 

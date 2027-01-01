@@ -107,42 +107,11 @@ def parse_tonal_swells(raw: dict | None, sample_rate: int) -> TonalSwells | None
 def render_tonal_swells(
     spec: TonalSwells, n_samples: int, sample_rate: int, seed: int = 0,
 ) -> np.ndarray:
-    """Render one cycle (or a short prefix) and repeat it before mix normalization."""
-    out = np.zeros((n_samples, 2), dtype=np.float64)
-    if not spec.enabled or not n_samples:
-        return out
-    level = validate_swell_level(spec.level_db)
-    period = round(spec.period_s * sample_rate)
-    if period < 1:
-        raise ValueError("tonal_swells period_s must span at least one sample")
-    count = min(n_samples, period)
-    rng = np.random.default_rng(seed)
-    block = 131072
-    for event in spec.events:
-        for tone in event.tones:
-            _validate_frequency(tone.hz, sample_rate)
-        start, full, release, end = event.window_s
-        phases = rng.uniform(0.0, math.tau, len(event.tones))
-        # Use unwrapped event time on both sides of a period boundary. A
-        # sustained partial need not complete an integer number of cycles.
-        for offset in (0, period):
-            lo = max(0, math.ceil(start * sample_rate) - offset)
-            hi = min(count, math.ceil(end * sample_rate) - offset)
-            for first in range(lo, hi, block):
-                last = min(first + block, hi)
-                t = (np.arange(first, last) + offset) / sample_rate
-                ramp = np.minimum((t - start) / (full - start),
-                                  (end - t) / (end - release))
-                envelope = 0.5 - 0.5 * np.cos(math.pi * np.clip(ramp, 0, 1))
-                for tone, phase in zip(event.tones, phases):
-                    angle = math.tau * tone.hz * (t - start) + phase
-                    left, right = (10 ** ((v + level) / 20) for v in tone.peaks_db)
-                    out[first:last, 0] += left * envelope * np.sin(angle)
-                    angle += math.radians(tone.right_phase_deg)
-                    out[first:last, 1] += right * envelope * np.sin(angle)
-    # Double the filled prefix to avoid a Python loop per short period.
-    while count < n_samples:
-        length = min(count, n_samples - count)
-        out[count:count + length] = out[:length]
-        count += length
-    return out
+    """Render an isolated layer using the native playback path."""
+    from .native import render_timeline
+    from .timeline import SwellLayer, Timeline
+
+    if not n_samples:
+        return np.zeros((0, 2))
+    layer = SwellLayer(spec, 0, n_samples, 0, 0)
+    return render_timeline(Timeline(sample_rate, n_samples, (), (), swell_layers=(layer,)), seed=seed)

@@ -1,17 +1,17 @@
 # 🌌 farfield
 
-[![tests](https://github.com/txus/farfield/actions/workflows/test.yml/badge.svg)](https://github.com/txus/farfield/actions/workflows/test.yml)
+[![tests](https://github.com/kybos-science/farfield/actions/workflows/test.yml/badge.svg)](https://github.com/kybos-science/farfield/actions/workflows/test.yml)
 
-Mind awake, body asleep — binaural-beat synthesis and analysis engine.
+Mind awake, body asleep.
 
-An open-source engine for the territory Robert Monroe mapped — from his
-expired patents and our own spectral analysis of the classic gateway-era
-programs.
+Farfield is an open-source engine for binaural beats. Play a session in
+real time, render it to an audio file or analyze its spectrum. You can
+also try [experimental EEG neurofeedback](#experimental-eeg-neurofeedback)
+with a simulated signal or a Muse S Athena headset.
 
-Farfield renders layered binaural-beat sessions from plain YAML
-descriptions, and ships the measurement pipeline its presets were built
-with. It exists for personal experimentation and research: render your
-own custom meditation sessions and have fun with it.
+The presets draw on Robert Monroe’s expired patents and our spectral
+analysis of classic Gateway-era recordings. Each session is a plain YAML
+file you can edit and measure with the same tools we used to build it.
 
 ## What it does
 
@@ -51,7 +51,9 @@ presets are measured numbers, re-synthesized from scratch.
 
 ## Quick start
 
-Requires Python ≥ 3.11.
+Requires Python ≥ 3.11. Building from source also requires Zig 0.17.1
+on your PATH. Both uv and pip build the library during installation.
+Platform wheels include the compiled engine.
 
 ```sh
 git clone https://github.com/txus/farfield && cd farfield
@@ -65,15 +67,68 @@ pip install .        # with plain pip
 farfield render presets/focus-10.yaml
 ```
 
+## Synthesis engine
+
+Farfield uses Zig for both streaming and offline synthesis. Python loads
+YAML, resolves the timeline and compiles the plan. Native hosts can play
+that same plan without Python.
+
+```sh
+uv run farfield compile presets/focus-10.yaml -o focus-10.ffpl
+```
+
+See the [native guide](docs/native.md) for the Python API, cross-compilation
+and [benchmarks](docs/engine-benchmarks.md).
+
+## Lab Streaming Layer
+
+Use `--lsl` with `farfield play` to stream optional playback and feedback
+markers to LabRecorder alongside other lab streams. With `--bed`, use
+`--lsl-input SESSION` to follow an existing libeeg publisher without
+opening a second headset connection. See the [LSL setup
+and timing guide](docs/lsl.md) for recording and event fields.
+
+## Experimental EEG neurofeedback
+
+A live sound bed can respond to one EEG measurement at a time. For
+example, choose alpha power and Farfield will gently lower the volume in
+both ears as it rises above your baseline. The pitches and beat frequency
+stay the same. If the signal drops out or fails quality checks, the
+volume returns to its original level.
+
+Try the [simulated demo or live setup](docs/neurofeedback.md) with
+[libeeg](https://github.com/kybos-science/libeeg) (driver ABI 2, analysis
+API 1). Live input uses a Muse S Athena. Neither mode records EEG.
+A change in alpha power alone cannot tell you whether you have reached a
+particular mental state. Ordinary playback and rendering work without
+libeeg.
+
 ## Usage
 
 ```sh
 farfield list                          # list the presets in ./presets
 farfield list path/to/dir              # or in any directory
+farfield play presets/focus-10.yaml --duration 30  # listen to the first 30 seconds
+farfield play presets/focus-10.yaml --bed       # sustain the Focus 10 section
+farfield play presets/focus-10.yaml --bed --duration 5:00
 farfield render presets/focus-10.yaml  # render a session to WAV
 farfield describe presets/focus-10-mss.yaml   # print a session timeline
 farfield plot presets/focus-10-mss.yaml       # self-contained HTML visualizer
 ```
+
+`play` streams to the default stereo output. Start with low device volume.
+Press Ctrl-C to fade out and stop. Use `--volume` for linear gain (0 to 1,
+default 0.2) and `--seed` for reproducibility. For a fixed schedule,
+`--duration` limits playback to a preview. For adjustable sessions it sizes
+the hold as in `render`. Linux playback needs PortAudio (e.g. `libportaudio2`).
+
+**Bed playback** starts directly in the sustained section, skipping the
+introduction and return. With no timer it continues until stopped. During
+playback type a remaining duration like `2:30`, `forever` to remove the timer,
+or `stop` to fade out, then press Enter. Glides run once over 20 minutes
+and stay at their final rates. Changing the timer leaves the sound running.
+Use `--segment INDEX` with `--bed` to choose another section (counting from
+zero). Sleep 90 and SAM Gamma require an explicit section.
 
 The CLI takes plain paths — sessions are YAML files, and the bundled
 presets in [`presets/`](presets/) are ordinary examples of them, not a
@@ -88,6 +143,26 @@ same noise and retain separate pan gains. For example, `shared_fraction: 0.46`
 mixes 0.46 times the left stream with √(1 − 0.46²) times the independent
 right stream. The final mix can have a different correlation. The JSON
 sidecar includes the setting when it is nonzero.
+
+## Checking a session
+
+Use `farfield describe` to check a session before rendering. If a requested
+duration cannot fit the fixed passages and crossfades, the error gives the
+minimum length. Adjustable holds share the available time to within one sample.
+
+- Set `output.peak_dbfs` to a finite value at or below 0. WAV export rejects
+  nonfinite samples and levels outside the PCM range.
+- Keep tones, harmonics and texture bands below half the sample rate.
+  For FM, leave room above the carrier for the deviation plus the modulation
+  rate. This bandwidth estimate does not cover every higher sideband.
+- Use `algorithm: fft` for two-stream crossfades or custom spectral shaping.
+  The fixed LFSR generator supports pink noise with pan or static stereo.
+- Discontinuous SAM requires at least three steps. SAM supports tremolo
+  but rejects isochronic gates.
+
+The visualizer uses longer windows for closely spaced tones. Hover over a
+meter for its measurement duration. A dash means the available audio or
+the four-second window limit prevents a separate estimate for that tone.
 
 ## Adjustable Focus holds
 
@@ -148,8 +223,7 @@ and make no prediction about a listener’s state.
   The rendered JSON records the resolved rate, deviation and phase.
 - [ ] **Arbitrary SAM spatial paths** — any periodic azimuth trajectory
   θ(t) via ITD(θ) = (d/c)·sin θ
-- [ ] **Real-time streaming output** — render to an audio device instead
-  of a file
+- [x] **Real-time streaming output** with `farfield play`
 
 ## License
 

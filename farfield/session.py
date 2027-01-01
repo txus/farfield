@@ -316,6 +316,16 @@ class Session:
     edge_fade_s: float = DEFAULT_EDGE_FADE_S
 
 
+def _finite(value: Any, field_name: str) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"{field_name} must be a finite number") from exc
+    if isinstance(value, bool) or not math.isfinite(number):
+        raise ValueError(f"{field_name} must be a finite number")
+    return number
+
+
 def parse_duration(value: str | int | float) -> float:
     """Seconds from a number, ``M:SS``, or ``H:MM:SS``."""
     if isinstance(value, bool):
@@ -340,6 +350,8 @@ def parse_duration(value: str | int | float) -> float:
             raise ValueError(f"invalid duration {value!r}")
     else:
         raise ValueError(f"invalid duration {value!r}")
+    if not math.isfinite(seconds):
+        raise ValueError("duration must be finite")
     if seconds < 0.0:
         raise ValueError(f"duration must not be negative: {value!r}")
     return seconds
@@ -358,11 +370,11 @@ def _parse_beat(raw: Any) -> float | Glide:
 
 def _parse_rate(raw: Any) -> float | Glide:
     if isinstance(raw, dict):
-        rate = Glide(float(raw["from"]), float(raw["to"]))
+        rate = Glide(_finite(raw["from"], "rate_hz"), _finite(raw["to"], "rate_hz"))
         if rate.start <= 0.0 or rate.end <= 0.0:
             raise ValueError("tremolo rate must be positive")
         return rate
-    rate = float(raw)
+    rate = _finite(raw, "rate_hz")
     if rate <= 0.0:
         raise ValueError("tremolo rate must be positive")
     return rate
@@ -399,7 +411,7 @@ MAX_GATE_EDGE_MS = 100.0
 
 
 def _parse_gate(raw: Any) -> Gate | None:
-    """Parse an isochronic gate. Absent means absent — see render._render_layer.
+    """Parse an isochronic gate. Absent gates leave carrier amplitude unchanged.
 
     Kept deliberately separate from tremolo rather than folded in as a
     "shape" option: the two have different parameters (a gate has duty and
@@ -505,7 +517,7 @@ def _parse_rotation(raw: Any) -> Rotation | None:
     for key in ("period_s", "depth", "phase_deg"):
         if key not in raw:
             raise ValueError(f"rotation needs {key!r}")
-    period_s = float(raw["period_s"])
+    period_s = _finite(raw["period_s"], "period_s")
     if period_s <= 0.0:
         raise ValueError(f"rotation period_s must be positive, got {period_s}")
     depth = float(raw["depth"])
@@ -553,7 +565,7 @@ def _parse_sam(raw: Any) -> SamSpec | None:
             "(the patents' own examples are 300 and 440 Hz)"
         )
 
-    rate_hz = float(raw["rate_hz"])
+    rate_hz = _finite(raw["rate_hz"], "rate_hz")
     if rate_hz <= 0.0:
         raise ValueError(f"sam rate_hz must be positive, got {rate_hz}")
     if rate_hz >= carrier_hz / 2.0:
@@ -610,8 +622,9 @@ def _parse_sam(raw: Any) -> SamSpec | None:
         if isinstance(raw_steps, bool) or not isinstance(raw_steps, int):
             raise ValueError(f"sam steps must be an integer, got {raw_steps!r}")
         steps = int(raw_steps)
-        if steps < 2:
-            raise ValueError(f"sam steps must be at least 2, got {steps}")
+        if steps < 3:
+            # Two steps sample the sine at 0 and pi, cancelling the sweep.
+            raise ValueError(f"sam steps must be at least 3, got {steps}")
 
     offset_left_deg = 0.0
     offset_right_deg = 0.0
@@ -672,12 +685,12 @@ def _parse_texture(raw: Any, has_bed: bool) -> TextureSpec | None:
         raise ValueError(
             f"texture band_hz values must be in (20, 20000), got {band_hz!r}"
         )
-    level_db = float(raw["level_db"])
+    level_db = _finite(raw["level_db"], "level_db")
     pan = raw["pan"]
     for key in ("period_s", "ild_amplitude_db", "phase_deg"):
         if key not in pan:
             raise ValueError(f"texture pan needs {key!r}")
-    period_s = float(pan["period_s"])
+    period_s = _finite(pan["period_s"], "period_s")
     if period_s <= 0.0:
         raise ValueError(f"texture pan period_s must be positive, got {period_s}")
     # Named ild_amplitude_db, not depth_db: a bed's stereo.depth_db is a
@@ -699,7 +712,7 @@ def _parse_texture(raw: Any, has_bed: bool) -> TextureSpec | None:
     surf_phase_deg = 0.0
     if "surf" in raw:
         surf = raw["surf"]
-        surf_rate_hz = float(surf["rate_hz"])
+        surf_rate_hz = _finite(surf["rate_hz"], "rate_hz")
         surf_depth = float(surf["depth"])
         surf_phase_deg = float(surf.get("phase_deg", 0.0))
         if surf_rate_hz <= 0.0:
@@ -803,6 +816,8 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
     if sam is not None:
         if "ear_levels_db" in raw:
             raise ValueError("ear_levels_db is not supported on a sam group")
+        if "gate" in raw:
+            raise ValueError("gate is not supported on a sam group")
         # sam: is a third group FORM, alternative to the stack and pairs
         # forms rather than an addition to either: it emits exactly one
         # carrier, whose two ears are the modulation itself, so every key
@@ -834,7 +849,7 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
             carrier_base=DEFAULT_CARRIER_BASE,
             pairs=DEFAULT_PAIRS,
             harmonics=(1.0,),
-            level_db=float(raw.get("level_db", defaults.get("level_db", 0.0))),
+            level_db=_finite(raw.get("level_db", defaults.get("level_db", 0.0)), "level_db"),
             tremolo=_parse_tremolo(raw.get("tremolo")),
             pairs_spec=None,
             sam=sam,
@@ -872,8 +887,8 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
         raise ValueError("ear_levels_db must contain finite values within [-24, 24]")
     common = dict(
         name=str(raw["name"]),
-        harmonics=tuple(float(h) for h in harmonics),
-        level_db=float(raw.get("level_db", defaults.get("level_db", 0.0))),
+        harmonics=tuple(_finite(h, "harmonics") for h in harmonics),
+        level_db=_finite(raw.get("level_db", defaults.get("level_db", 0.0)), "level_db"),
         high_ear=high_ear,
         tremolo=tremolo,
         gate=gate,
@@ -933,6 +948,16 @@ def _parse_group(raw: dict, defaults: dict) -> Group:
     )
 
 
+def validate_lfsr_bed(spec: PinkSpec) -> None:
+    """The patent generator has one fixed stream and a fixed pink filter."""
+    if spec.color != "pink":
+        raise ValueError("the lfsr algorithm only generates pink noise")
+    if spec.stereo_mode not in ("static", "pan"):
+        raise ValueError(f"lfsr cannot produce independent streams for {spec.stereo_mode}. Use fft")
+    if getattr(spec, "shape", None) is not None or spec.slope_db_per_decade is not None:
+        raise ValueError("lfsr does not support shape or slope_db_per_decade. Use fft")
+
+
 def _parse_pink(
     raw: dict | None, is_alias: bool = False, *, sample_rate: int = DEFAULT_SAMPLE_RATE
 ) -> PinkSpec | None:
@@ -978,11 +1003,6 @@ def _parse_pink(
         raise ValueError(
             f"unknown bed algorithm {algorithm!r}; expected 'fft' or 'lfsr'"
         )
-    if algorithm == "lfsr" and color != "pink":
-        raise ValueError(
-            f"the lfsr algorithm only generates pink noise; color {color!r} "
-            "requires the fft algorithm"
-        )
 
     # Parse slope_db_per_decade with validation
     slope = None
@@ -1008,7 +1028,7 @@ def _parse_pink(
     surf_phase_deg = 0.0
     if "surf" in raw:
         surf = raw["surf"]
-        surf_rate_hz = float(surf["rate_hz"])
+        surf_rate_hz = _finite(surf["rate_hz"], "rate_hz")
         surf_depth = float(surf["depth"])
         surf_phase_deg = float(surf.get("phase_deg", 0.0))
         if surf_rate_hz <= 0.0:
@@ -1080,7 +1100,7 @@ def _parse_pink(
                 if "depth_db" not in stereo_raw:
                     raise ValueError("crossfade mode requires 'depth_db'")
 
-                lfo_period_s = float(stereo_raw["lfo_period_s"])
+                lfo_period_s = _finite(stereo_raw["lfo_period_s"], "lfo_period_s")
                 if lfo_period_s <= 0.0:
                     raise ValueError(
                         f"lfo_period_s must be positive, got {lfo_period_s}"
@@ -1119,10 +1139,10 @@ def _parse_pink(
             )
     # With no "stereo" key at all, every field keeps its initialization above.
 
-    return PinkSpec(
-        level_db=float(raw["level_db"]),
-        comb_sweep_hz=float(raw.get("comb_sweep_hz", DEFAULT_COMB_SWEEP_HZ)),
-        pan_rate_hz=float(raw.get("pan_rate_hz", DEFAULT_PAN_RATE_HZ)),
+    spec = PinkSpec(
+        level_db=_finite(raw["level_db"], "level_db"),
+        comb_sweep_hz=_finite(raw.get("comb_sweep_hz", DEFAULT_COMB_SWEEP_HZ), "comb_sweep_hz"),
+        pan_rate_hz=_finite(raw.get("pan_rate_hz", DEFAULT_PAN_RATE_HZ), "pan_rate_hz"),
         algorithm=algorithm,
         color=color,
         slope_db_per_decade=slope,
@@ -1136,6 +1156,9 @@ def _parse_pink(
         interaural_delay_us=interaural_delay_us,
         comb_enabled=comb_enabled,
     )
+    if algorithm == "lfsr":
+        validate_lfsr_bed(spec)
+    return spec
 
 
 def _parse_emerge(raw: Any) -> Emerge | None:
@@ -1149,10 +1172,26 @@ def _parse_emerge(raw: Any) -> Emerge | None:
     )
 
 
+def _overlap_samples(
+    segments: list[Segment], emerge: Emerge | None, sample_rate: int,
+) -> list[int]:
+    """Clamp each crossfade to its neighbours, ignoring still-unsized holds."""
+    durations = [s.duration_s for s in segments]
+    requests = [s.overlap_s for s in segments[:-1]]
+    if emerge is not None:
+        durations.append(emerge.duration_s)
+        requests.append(EMERGE_FADE_IN_S)
+    return [
+        round(sample_rate * min(t for t in (request, left, right) if t is not None))
+        for request, left, right in zip(requests, durations, durations[1:])
+    ]
+
+
 def _size_hold_segments(
     segments: list[Segment],
     total_duration_s: float | None,
     emerge: Emerge | None,
+    sample_rate: int,
 ) -> tuple[Segment, ...]:
     hold_indices = [i for i, s in enumerate(segments) if s.duration_s is None]
     if not hold_indices:
@@ -1162,25 +1201,46 @@ def _size_hold_segments(
             "this session has 'hold' segments, so it needs a total duration "
             "(pass --duration or set default_total)"
         )
-    fixed = sum(s.duration_s for s in segments if s.duration_s is not None)
-    emerge_s = emerge.duration_s if emerge else 0.0
-    # Each crossfade pulls the following segment earlier, so the declared
-    # overlaps are added back to keep the resolved total on target. The last
-    # segment's own overlap never applies to a following segment, but the
-    # emerge block joins with a fixed crossfade of its own.
-    overlap_total = sum(s.overlap_s for s in segments[:-1])
-    if emerge is not None:
-        overlap_total += EMERGE_FADE_IN_S
-    remaining = total_duration_s - fixed - emerge_s + overlap_total
-    if remaining <= 0.0:
+    overlaps = _overlap_samples(segments, emerge, sample_rate)
+    fixed = sum(
+        round(s.duration_s * sample_rate) for s in segments if s.duration_s is not None
+    )
+    if emerge:
+        fixed += round(emerge.duration_s * sample_rate)
+    # For equal hold length x, each adjacent crossfade consumes min(cap, x).
+    # Start with every cap in full. Whenever x would be shorter, one hold
+    # cancels against that crossfade and we divide the balance again.
+    free = set(hold_indices)
+    caps = sorted(
+        ((cap, i) for i, cap in enumerate(overlaps)
+         if cap and (i in free or i + 1 in free)),
+        reverse=True,
+    )
+    count = len(hold_indices)
+    base = fixed - sum(overlaps)
+    target = round(_finite(total_duration_s, "total duration") * sample_rate)
+    # Shortening x saves one sample per hold but also loses one sample
+    # of overlap per cap above x. Stop at the count-th largest cap, or
+    # at one sample per hold if there are fewer caps than holds.
+    minimum = base + sum(cap for cap, _ in caps[:count]) + max(0, count - len(caps))
+    if target < minimum:
         raise ValueError(
-            f"total duration {total_duration_s:.0f}s is too short: fixed "
-            f"segments and emerge already take {fixed + emerge_s:.0f}s"
+            f"total duration {total_duration_s:g}s is too short: "
+            f"minimum duration is {minimum / sample_rate:.9g}s"
         )
-    share = remaining / len(hold_indices)
+    remaining = target - base
+    for cap, i in caps:
+        if remaining >= count * cap:
+            break
+        remaining -= cap
+        count -= 1
+        # Keep one end at x so rounding up cannot extend this overlap.
+        free.discard(i if segments[i].duration_s is None else i + 1)
+    share, extra = divmod(remaining, count)
+    round_up = set(sorted(free)[:extra])
     sized = list(segments)
     for i in hold_indices:
-        sized[i] = replace(segments[i], duration_s=share)
+        sized[i] = replace(segments[i], duration_s=(share + (i in round_up)) / sample_rate)
     return tuple(sized)
 
 
@@ -1198,7 +1258,10 @@ def load_session_dict(
     if not raw_segments:
         raise ValueError("a session needs at least one segment")
 
-    sample_rate = int(data.get("sample_rate", DEFAULT_SAMPLE_RATE))
+    rate = _finite(data.get("sample_rate", DEFAULT_SAMPLE_RATE), "sample_rate")
+    if rate <= 0 or not rate.is_integer():
+        raise ValueError("sample_rate must be a positive integer")
+    sample_rate = int(rate)
     defaults = data.get("defaults") or {}
     segments: list[Segment] = []
     for raw in raw_segments:
@@ -1271,14 +1334,18 @@ def load_session_dict(
             f"output.edge_fade_s must be in [0.0, 5.0], got {edge_fade_s}"
         )
 
+    peak_dbfs = _finite(output.get("peak_dbfs", DEFAULT_PEAK_DBFS), "output.peak_dbfs")
+    if peak_dbfs > 0:
+        raise ValueError("output.peak_dbfs cannot exceed 0 dBFS")
+
     return Session(
         name=str(data.get("name", "untitled")),
         title=str(data.get("title", data.get("name", "untitled"))),
         fidelity=fidelity,
         notes=str(data.get("notes", "")),
         sample_rate=sample_rate,
-        peak_dbfs=float(output.get("peak_dbfs", DEFAULT_PEAK_DBFS)),
-        segments=_size_hold_segments(segments, total, emerge),
+        peak_dbfs=peak_dbfs,
+        segments=_size_hold_segments(segments, total, emerge, sample_rate),
         emerge=emerge,
         edge_fade_s=edge_fade_s,
     )

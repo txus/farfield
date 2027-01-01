@@ -15,3 +15,6 @@ uv.lock
 # Local analysis and listening outputs must never be staged.
 .farfield-work/
 venv/
+.zig-cache/
+zig-out/
+dist/
