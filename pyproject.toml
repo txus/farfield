@@ -13,6 +13,9 @@ dependencies = [
     "sounddevice>=0.5",
 ]
 
+[project.optional-dependencies]
+lsl = ["pylsl>=1.17,<2"]
+
 [project.scripts]
 farfield = "farfield.cli:main"
 

@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: kybos-science/libeeg
-          ref: ba206ce8b7d2df4348d2f571398a8d003de2b5ca
+          ref: 40ace28d27d1f792f56d6edab103bd933e4dc3e8
           persist-credentials: false
           path: .zig-cache/libeeg
       - name: Build optional EEG driver for replay tests

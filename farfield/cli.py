@@ -262,13 +262,19 @@ def _build_parser() -> argparse.ArgumentParser:
                           help="drive bed gain from synthetic EEG through libeeg")
     feedback.add_argument("--muse", metavar="DEVICE",
                           help="use a Muse S Athena Bluetooth identifier for experimental bed gain")
-    play.add_argument("--eeg-slot", type=int, default=0, choices=range(8),
+    feedback.add_argument("--lsl-input", metavar="SESSION",
+                          help="drive bed gain from a libeeg LSL feature publisher")
+    play.add_argument("--eeg-slot", type=int, choices=range(8),
                       help="raw input slot for feedback (default 0)")
     from farfield.eeg import FEATURES
     play.add_argument("--eeg-feature", choices=FEATURES,
                       help="gain input (default rms). Band power uses a personal baseline")
     play.add_argument("--baseline-windows", type=int,
                       help="clean one-second windows for baseline (bands default 4, rms 0)")
+    play.add_argument("--lsl", action="store_true",
+                      help="publish optional network playback and feedback markers via pylsl")
+    play.add_argument("--lsl-session", metavar="ID",
+                      help="anonymous marker session ID (requires --lsl, default random)")
     play.add_argument("--seed", type=int, default=0)
     play.add_argument("--volume", type=float, default=0.2, help="linear gain from 0 to 1 (default 0.2)")
 
@@ -338,6 +344,7 @@ def main(argv: list[str] | None = None) -> int:
 
             play(session, seed=args.seed, duration=total, volume=args.volume,
                  bed=bed, segment=args.segment, muse=args.muse,
+                 lsl=args.lsl, lsl_session=args.lsl_session, lsl_input=args.lsl_input,
                  feedback_demo=args.feedback_demo, eeg_slot=args.eeg_slot,
                  eeg_feature=args.eeg_feature, baseline_windows=args.baseline_windows)
             return 0
